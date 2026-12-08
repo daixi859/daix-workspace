@@ -1,0 +1,93 @@
+/* 语义色：按用途命名，每一项用 light-dark() 同时给出亮色与暗色的值。
+   主题切换只改根元素的 color-scheme，不改这里的任何一行。 */
+:root {
+  color-scheme: light dark;
+
+  /* 背景：窗口外框 → 侧栏 → 内容 → 浮起 → 浮层 */
+  --color-bg-app: light-dark(var(--neutral-150), var(--neutral-1000));
+  --color-bg-panel: light-dark(var(--neutral-100), var(--neutral-975));
+  --color-bg-canvas: light-dark(var(--neutral-50), var(--neutral-950));
+  --color-bg-raised: light-dark(var(--neutral-0), var(--neutral-925));
+  --color-bg-sunken: light-dark(var(--neutral-150), var(--neutral-1050));
+  --color-bg-overlay: light-dark(var(--neutral-0), var(--neutral-900));
+
+  --color-bg-hover: light-dark(oklch(0 0 0 / 0.04), oklch(1 0 0 / 0.045));
+  --color-bg-active: light-dark(oklch(0 0 0 / 0.075), oklch(1 0 0 / 0.08));
+  --color-bg-selected: var(--accent-soft);
+  --color-bg-backdrop: light-dark(oklch(0.2 0.01 250 / 0.32), oklch(0 0 0 / 0.56));
+
+  /* 边框：细线分结构，控件边框保证 3:1 的对比度 */
+  --color-border-subtle: light-dark(var(--neutral-200), var(--neutral-900));
+  --color-border-default: light-dark(var(--neutral-300), var(--neutral-850));
+  --color-border-control: light-dark(var(--neutral-500), var(--neutral-550));
+  --color-border-strong: light-dark(var(--neutral-600), var(--neutral-500));
+
+  /* 文字 */
+  --color-text-primary: light-dark(var(--neutral-950), var(--neutral-150));
+  --color-text-secondary: light-dark(var(--neutral-700), var(--neutral-400));
+  --color-text-tertiary: light-dark(var(--neutral-600), var(--neutral-500));
+  --color-text-disabled: light-dark(var(--neutral-500), var(--neutral-700));
+  --color-text-on-solid: var(--accent-on-solid);
+
+  /* 焦点环 */
+  --color-focus: var(--accent-ring);
+
+  /* 状态：只用红、琥珀、绿、蓝四种 */
+  --color-danger: light-dark(oklch(0.5 0.17 25), oklch(0.72 0.15 25));
+  --color-danger-soft: light-dark(oklch(0.95 0.025 25), oklch(0.28 0.055 25));
+  --color-warning: light-dark(oklch(0.52 0.12 65), oklch(0.78 0.115 75));
+  --color-warning-soft: light-dark(oklch(0.95 0.04 75), oklch(0.29 0.05 75));
+  --color-success: light-dark(oklch(0.48 0.11 150), oklch(0.75 0.12 150));
+  --color-success-soft: light-dark(oklch(0.94 0.035 150), oklch(0.28 0.045 150));
+  --color-info: light-dark(oklch(0.5 0.13 255), oklch(0.74 0.105 255));
+  --color-info-soft: light-dark(oklch(0.94 0.03 255), oklch(0.28 0.05 255));
+
+  /* 标签：每种颜色一对「底色 + 文字」 */
+  --tag-slate-soft: light-dark(oklch(0.93 0.004 250), oklch(0.29 0.008 250));
+  --tag-slate-text: light-dark(oklch(0.42 0.012 250), oklch(0.76 0.012 250));
+  --tag-red-soft: light-dark(oklch(0.95 0.025 25), oklch(0.29 0.055 25));
+  --tag-red-text: light-dark(oklch(0.47 0.15 25), oklch(0.76 0.12 25));
+  --tag-amber-soft: light-dark(oklch(0.95 0.04 75), oklch(0.29 0.05 75));
+  --tag-amber-text: light-dark(oklch(0.47 0.11 65), oklch(0.8 0.11 75));
+  --tag-green-soft: light-dark(oklch(0.94 0.035 150), oklch(0.28 0.045 150));
+  --tag-green-text: light-dark(oklch(0.44 0.1 150), oklch(0.78 0.11 150));
+  --tag-teal-soft: light-dark(oklch(0.93 0.03 190), oklch(0.285 0.04 190));
+  --tag-teal-text: light-dark(oklch(0.42 0.075 190), oklch(0.8 0.085 190));
+  --tag-blue-soft: light-dark(oklch(0.94 0.03 255), oklch(0.28 0.05 255));
+  --tag-blue-text: light-dark(oklch(0.44 0.12 255), oklch(0.78 0.1 255));
+  --tag-violet-soft: light-dark(oklch(0.94 0.03 295), oklch(0.285 0.055 295));
+  --tag-violet-text: light-dark(oklch(0.43 0.12 295), oklch(0.8 0.1 295));
+
+  /* 头像：6 个色相，底色 + 文字成对 */
+  --avatar-1-bg: light-dark(oklch(0.9 0.05 190), oklch(0.33 0.05 190));
+  --avatar-1-fg: light-dark(oklch(0.38 0.08 190), oklch(0.82 0.08 190));
+  --avatar-2-bg: light-dark(oklch(0.92 0.06 75), oklch(0.33 0.05 75));
+  --avatar-2-fg: light-dark(oklch(0.4 0.1 65), oklch(0.84 0.1 78));
+  --avatar-3-bg: light-dark(oklch(0.91 0.05 22), oklch(0.33 0.055 22));
+  --avatar-3-fg: light-dark(oklch(0.42 0.12 22), oklch(0.82 0.1 22));
+  --avatar-4-bg: light-dark(oklch(0.91 0.05 295), oklch(0.33 0.06 295));
+  --avatar-4-fg: light-dark(oklch(0.42 0.12 295), oklch(0.82 0.1 295));
+  --avatar-5-bg: light-dark(oklch(0.91 0.05 258), oklch(0.33 0.06 258));
+  --avatar-5-fg: light-dark(oklch(0.42 0.12 258), oklch(0.82 0.1 258));
+  --avatar-6-bg: light-dark(oklch(0.91 0.05 150), oklch(0.33 0.05 150));
+  --avatar-6-fg: light-dark(oklch(0.4 0.1 150), oklch(0.82 0.1 150));
+
+  /* 滚动条滑块：对背景至少 3:1 */
+  --color-scrollbar: light-dark(var(--neutral-500), oklch(0.54 0.011 250));
+
+  /* 图表 */
+  --chart-grid: var(--color-border-subtle);
+  --chart-axis: var(--color-text-tertiary);
+  --chart-1: var(--accent-solid);
+  --chart-2: light-dark(oklch(0.55 0.13 255), oklch(0.72 0.115 258));
+  --chart-3: light-dark(oklch(0.52 0.12 65), oklch(0.78 0.12 75));
+}
+
+/* 主题三态：跟随系统（light dark）/ 亮色 / 暗色。
+   根默认保持 light dark；显式选择时由 <meta name="color-scheme"> 映射回这里。 */
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}

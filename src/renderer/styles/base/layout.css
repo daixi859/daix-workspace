@@ -1,0 +1,116 @@
+/* 模块页面的共用骨架：工具栏 + 滚动区 */
+.module {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.module__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: none;
+  min-height: var(--toolbar-h);
+  padding-inline: var(--page-pad);
+  border-block-end: var(--hairline) solid var(--color-border-subtle);
+}
+
+.module__toolbar-title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.module__toolbar-count {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.module__toolbar-spacer {
+  flex: 1;
+  min-width: var(--space-4);
+}
+
+.module__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.module__pad {
+  padding: var(--page-pad);
+}
+
+.section-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.sidebar-section__title {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--sidebar-item-h);
+  padding-inline: var(--space-3);
+  border-radius: var(--sidebar-item-radius);
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
+  text-align: start;
+}
+
+.sidebar-item:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.sidebar-item.is-active {
+  background: var(--color-bg-selected);
+  color: var(--color-text-primary);
+}
+
+.sidebar-item__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-item__count {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-item__count.is-danger {
+  color: var(--color-danger);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

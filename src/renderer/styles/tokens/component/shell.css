@@ -1,0 +1,30 @@
+/* 组件变量：标题栏、导航栏、模块侧边栏、检查器、状态栏。 */
+:root {
+  --titlebar-bg: var(--color-bg-app);
+  --titlebar-border: var(--color-border-subtle);
+  --titlebar-fg: var(--color-text-secondary);
+  --window-control-w: 46px;
+  --window-close-hover: oklch(0.55 0.2 25);
+
+  --rail-bg: var(--color-bg-app);
+  --rail-border: var(--color-border-subtle);
+  --rail-item: 36px;
+  --rail-active-bg: var(--color-bg-active);
+  --rail-active-fg: var(--color-text-primary);
+
+  --sidebar-bg: var(--color-bg-panel);
+  --sidebar-border: var(--color-border-subtle);
+  --sidebar-item-h: var(--control-h);
+  --sidebar-item-radius: var(--radius-md);
+  --sidebar-group-gap: var(--space-6);
+
+  --inspector-bg: var(--color-bg-panel);
+  --inspector-border: var(--color-border-subtle);
+
+  --statusbar-bg: var(--color-bg-app);
+  --statusbar-border: var(--color-border-subtle);
+  --statusbar-fg: var(--color-text-tertiary);
+
+  --page-bg: var(--color-bg-canvas);
+  --page-max-w: 1320px;
+}

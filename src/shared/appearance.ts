@@ -1,0 +1,131 @@
+/** 外观：用户可调整的全部视觉维度。 */
+import type { ModuleId } from './types'
+
+export type ThemePreference = 'system' | 'light' | 'dark'
+export type AccentId = 'celadon' | 'amber' | 'coral' | 'violet' | 'cobalt'
+export type DensityId = 'compact' | 'standard' | 'relaxed'
+export type RadiusId = 'sharp' | 'small' | 'medium' | 'large'
+export type FontScaleId = 90 | 100 | 110 | 125
+
+export interface Appearance {
+  theme: ThemePreference
+  accent: AccentId
+  density: DensityId
+  radius: RadiusId
+  fontScale: FontScaleId
+}
+
+export const THEME_OPTIONS = [
+  { id: 'system', label: '跟随系统' },
+  { id: 'light', label: '亮色' },
+  { id: 'dark', label: '暗色' },
+] as const satisfies readonly { id: ThemePreference; label: string }[]
+
+export const ACCENT_OPTIONS = [
+  { id: 'celadon', label: '青瓷' },
+  { id: 'amber', label: '琥珀' },
+  { id: 'coral', label: '珊瑚' },
+  { id: 'violet', label: '堇紫' },
+  { id: 'cobalt', label: '钴蓝' },
+] as const satisfies readonly { id: AccentId; label: string }[]
+
+export const DENSITY_OPTIONS = [
+  { id: 'compact', label: '紧凑' },
+  { id: 'standard', label: '标准' },
+  { id: 'relaxed', label: '宽松' },
+] as const satisfies readonly { id: DensityId; label: string }[]
+
+export const RADIUS_OPTIONS = [
+  { id: 'sharp', label: '直角' },
+  { id: 'small', label: '小' },
+  { id: 'medium', label: '中' },
+  { id: 'large', label: '大' },
+] as const satisfies readonly { id: RadiusId; label: string }[]
+
+export const FONT_SCALE_OPTIONS = [
+  { id: 90, label: '90%' },
+  { id: 100, label: '100%' },
+  { id: 110, label: '110%' },
+  { id: 125, label: '125%' },
+] as const satisfies readonly { id: FontScaleId; label: string }[]
+
+export const DEFAULT_APPEARANCE: Appearance = {
+  theme: 'dark',
+  accent: 'celadon',
+  density: 'standard',
+  radius: 'small',
+  fontScale: 100,
+}
+
+/**
+ * 窗口底色，必须与 styles/tokens/semantic/color.css 里的 --color-bg-app 保持一致。
+ * 主进程在建窗前用它避免首帧闪白。
+ */
+export const THEME_BACKGROUND = {
+  dark: '#0f1113',
+  light: '#eff0f2',
+} as const
+
+/** 模块管理：导航栏顺序与被禁用的模块。 */
+export interface ModulesState {
+  order: ModuleId[]
+  disabled: ModuleId[]
+}
+
+export const DEFAULT_MODULES: ModulesState = {
+  order: ['overview', 'tasks', 'docs', 'projects', 'settings'],
+  disabled: [],
+}
+
+const has = <T extends string | number>(list: readonly T[], value: unknown): value is T =>
+  (list as readonly unknown[]).includes(value)
+
+export function sanitizeAppearance(input: unknown): Appearance {
+  const raw = (input ?? {}) as Partial<Record<keyof Appearance, unknown>>
+  const theme = has(
+    THEME_OPTIONS.map((o) => o.id),
+    raw.theme,
+  )
+    ? raw.theme
+    : DEFAULT_APPEARANCE.theme
+  const accent = has(
+    ACCENT_OPTIONS.map((o) => o.id),
+    raw.accent,
+  )
+    ? raw.accent
+    : DEFAULT_APPEARANCE.accent
+  const density = has(
+    DENSITY_OPTIONS.map((o) => o.id),
+    raw.density,
+  )
+    ? raw.density
+    : DEFAULT_APPEARANCE.density
+  const radius = has(
+    RADIUS_OPTIONS.map((o) => o.id),
+    raw.radius,
+  )
+    ? raw.radius
+    : DEFAULT_APPEARANCE.radius
+  const fontScale = has(
+    FONT_SCALE_OPTIONS.map((o) => o.id),
+    raw.fontScale,
+  )
+    ? raw.fontScale
+    : DEFAULT_APPEARANCE.fontScale
+  return { theme, accent, density, radius, fontScale }
+}
+
+export function sanitizeModules(input: unknown): ModulesState {
+  const raw = (input ?? {}) as Partial<Record<keyof ModulesState, unknown>>
+  const known: ModuleId[] = ['overview', 'tasks', 'docs', 'projects', 'settings']
+  const order = Array.isArray(raw.order)
+    ? raw.order.filter((id): id is ModuleId => has(known, id))
+    : []
+  for (const id of known) if (!order.includes(id)) order.push(id)
+  const disabled = Array.isArray(raw.disabled)
+    ? raw.disabled.filter(
+        (id): id is ModuleId => has(known, id) && id !== 'overview' && id !== 'settings',
+      )
+    : []
+  return { order, disabled: [...new Set(disabled)] }
+}

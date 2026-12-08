@@ -1,0 +1,31 @@
+/* 基础尺度：间距、动效时长、阴影。 */
+:root {
+  --space-0: 0px;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 16px;
+  --space-8: 20px;
+  --space-9: 24px;
+  --space-10: 32px;
+  --space-11: 40px;
+  --space-12: 48px;
+
+  /* 1 个设备像素。--dpr 由脚本写在根元素上，缩放变化时更新。 */
+  --hairline: calc(1px / var(--dpr, 1));
+
+  /* 动效默认关闭，只有用户没有要求减少动态效果时才启用。 */
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --duration-fast: 90ms;
+    --duration-base: 140ms;
+  }
+}

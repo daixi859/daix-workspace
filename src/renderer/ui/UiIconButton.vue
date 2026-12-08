@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import type { Component } from 'vue'
+
+withDefaults(
+  defineProps<{
+    icon: Component
+    label: string
+    active?: boolean
+    disabled?: boolean
+    size?: 'md' | 'sm'
+  }>(),
+  { active: false, disabled: false, size: 'md' },
+)
+
+defineEmits<{ click: [event: MouseEvent] }>()
+</script>
+
+<template>
+  <button
+    type="button"
+    class="ui-icon-button"
+    :class="['is-' + size, { 'is-active': active }]"
+    :aria-label="label"
+    :disabled="disabled"
+    @click="$emit('click', $event)"
+  >
+    <component :is="icon" class="ui-icon-button__icon" aria-hidden="true" />
+  </button>
+</template>
+
+<style>
+.ui-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 交互目标不小于 24×24 */
+  min-width: 24px;
+  min-height: 24px;
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: var(--button-radius);
+  color: var(--button-ghost-fg);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.ui-icon-button.is-sm {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+}
+
+.ui-icon-button:hover:not(:disabled) {
+  background: var(--button-ghost-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.ui-icon-button.is-active {
+  background: var(--color-bg-active);
+  color: var(--color-text-primary);
+}
+
+.ui-icon-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ui-icon-button__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.ui-icon-button.is-sm .ui-icon-button__icon {
+  width: 14px;
+  height: 14px;
+}
+</style>

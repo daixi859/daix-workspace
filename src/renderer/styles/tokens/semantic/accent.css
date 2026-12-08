@@ -1,0 +1,47 @@
+/* 强调色角色：选中、主操作、焦点环、进度。
+   强调色只影响这一组变量；其余界面全部交给中性色。 */
+:root,
+:root[data-accent='celadon'] {
+  --accent-solid: light-dark(var(--celadon-600), var(--celadon-300));
+  --accent-on-solid: light-dark(oklch(0.99 0.004 190), oklch(0.17 0.028 190));
+  --accent-text: light-dark(var(--celadon-650), var(--celadon-200));
+  --accent-soft: light-dark(var(--celadon-100), var(--celadon-800));
+  --accent-border: light-dark(var(--celadon-750), var(--celadon-700));
+  --accent-ring: light-dark(var(--celadon-500), var(--celadon-400));
+}
+
+:root[data-accent='amber'] {
+  --accent-solid: light-dark(var(--amber-600), var(--amber-300));
+  --accent-on-solid: light-dark(oklch(0.99 0.004 75), oklch(0.2 0.04 70));
+  --accent-text: light-dark(var(--amber-650), var(--amber-200));
+  --accent-soft: light-dark(var(--amber-100), var(--amber-800));
+  --accent-border: light-dark(var(--amber-750), var(--amber-700));
+  --accent-ring: light-dark(var(--amber-500), var(--amber-400));
+}
+
+:root[data-accent='coral'] {
+  --accent-solid: light-dark(var(--coral-600), var(--coral-300));
+  --accent-on-solid: light-dark(oklch(0.99 0.004 22), oklch(0.19 0.035 22));
+  --accent-text: light-dark(var(--coral-650), var(--coral-200));
+  --accent-soft: light-dark(var(--coral-100), var(--coral-800));
+  --accent-border: light-dark(var(--coral-750), var(--coral-700));
+  --accent-ring: light-dark(var(--coral-500), var(--coral-400));
+}
+
+:root[data-accent='violet'] {
+  --accent-solid: light-dark(var(--violet-600), var(--violet-300));
+  --accent-on-solid: light-dark(oklch(0.99 0.004 295), oklch(0.19 0.04 295));
+  --accent-text: light-dark(var(--violet-650), var(--violet-200));
+  --accent-soft: light-dark(var(--violet-100), var(--violet-800));
+  --accent-border: light-dark(var(--violet-750), var(--violet-700));
+  --accent-ring: light-dark(var(--violet-500), var(--violet-400));
+}
+
+:root[data-accent='cobalt'] {
+  --accent-solid: light-dark(var(--cobalt-600), var(--cobalt-300));
+  --accent-on-solid: light-dark(oklch(0.99 0.004 258), oklch(0.19 0.04 258));
+  --accent-text: light-dark(var(--cobalt-650), var(--cobalt-200));
+  --accent-soft: light-dark(var(--cobalt-100), var(--cobalt-800));
+  --accent-border: light-dark(var(--cobalt-750), var(--cobalt-700));
+  --accent-ring: light-dark(var(--cobalt-500), var(--cobalt-400));
+}

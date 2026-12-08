@@ -1,0 +1,19 @@
+/* 设计变量分三层：基础（无含义的值）→ 语义（按用途命名）→ 组件（局部覆盖）。
+   @layer 固定了覆盖顺序，后面的层不需要靠导入顺序或选择器权重取胜。 */
+@layer tokens.primitive, tokens.semantic, tokens.component, base;
+
+@import './tokens/primitive/palette.css' layer(tokens.primitive);
+@import './tokens/primitive/scale.css' layer(tokens.primitive);
+@import './tokens/semantic/color.css' layer(tokens.semantic);
+@import './tokens/semantic/accent.css' layer(tokens.semantic);
+@import './tokens/semantic/density.css' layer(tokens.semantic);
+@import './tokens/semantic/radius.css' layer(tokens.semantic);
+@import './tokens/semantic/font.css' layer(tokens.semantic);
+@import './tokens/component/controls.css' layer(tokens.component);
+@import './tokens/component/overlay.css' layer(tokens.component);
+@import './tokens/component/data.css' layer(tokens.component);
+@import './tokens/component/shell.css' layer(tokens.component);
+@import './base/reset.css' layer(base);
+@import './base/typography.css' layer(base);
+@import './base/utilities.css' layer(base);
+@import './base/layout.css' layer(base);

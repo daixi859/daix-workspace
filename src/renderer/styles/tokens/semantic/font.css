@@ -1,0 +1,43 @@
+/* 字体：拉丁字符与数字用 Inter，中文用系统字体。字号用 rem，随字号缩放联动；
+   间距用 px，不跟着字号变。 */
+:root {
+  --font-scale: 1;
+  --font-sans:
+    'Inter Variable', 'Segoe UI Variable Text', 'Microsoft YaHei UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-mono:
+    'Cascadia Mono', 'SF Mono', Consolas, 'Noto Sans Mono CJK SC', ui-monospace, monospace;
+
+  --text-xs: 0.846rem;
+  --text-sm: 0.923rem;
+  --text-md: 1rem;
+  --text-lg: 1.154rem;
+  --text-xl: 1.385rem;
+  --text-2xl: 1.846rem;
+  --text-3xl: 2.462rem;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+}
+
+:root[data-font-scale='90'] {
+  --font-scale: 0.9;
+}
+:root[data-font-scale='100'] {
+  --font-scale: 1;
+}
+:root[data-font-scale='110'] {
+  --font-scale: 1.1;
+}
+:root[data-font-scale='125'] {
+  --font-scale: 1.25;
+}
+
+html {
+  font-size: calc(13px * var(--font-scale));
+}

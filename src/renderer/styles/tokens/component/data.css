@@ -1,0 +1,36 @@
+/* 组件变量：列表行、表格、看板、进度条。 */
+:root {
+  --row-bg-hover: var(--color-bg-hover);
+  --row-bg-selected: var(--color-bg-selected);
+  --row-border: var(--color-border-subtle);
+  --row-radius: var(--radius-sm);
+
+  --table-head-bg: var(--color-bg-raised);
+  --table-head-fg: var(--color-text-secondary);
+  --table-head-h: var(--control-h-sm);
+  --table-cell-px: var(--cell-px);
+  --table-cell-py: var(--cell-py);
+  --table-border: var(--color-border-subtle);
+
+  --board-col-w: 264px;
+  --board-col-gap: var(--space-6);
+  --board-card-pad: var(--space-5);
+  --board-card-gap: var(--space-3);
+  --board-card-bg: var(--color-bg-raised);
+  --board-card-border: var(--color-border-default);
+  --board-card-radius: var(--radius-md);
+  --board-drop-bg: var(--accent-soft);
+
+  --progress-h: 4px;
+  --progress-bg: var(--color-border-default);
+  --progress-fill: var(--accent-solid);
+  --progress-radius: var(--radius-full);
+
+  --tag-h: 18px;
+  --tag-px: 6px;
+  --tag-radius: var(--radius-sm);
+  --tag-font: var(--text-xs);
+
+  --avatar-bg: var(--avatar-1-bg);
+  --avatar-fg: var(--avatar-1-fg);
+}

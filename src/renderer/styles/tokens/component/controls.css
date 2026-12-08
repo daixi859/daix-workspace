@@ -1,0 +1,51 @@
+/* 组件变量：按钮、输入、选择、复选框、开关。 */
+:root {
+  --button-h: var(--control-h);
+  --button-h-sm: var(--control-h-sm);
+  --button-px: var(--control-px);
+  --button-gap: var(--control-gap);
+  --button-radius: var(--radius-md);
+  --button-font: var(--text-md);
+
+  --button-primary-bg: var(--accent-solid);
+  --button-primary-bg-hover: light-dark(
+    color-mix(in oklch, var(--accent-solid) 86%, black),
+    color-mix(in oklch, var(--accent-solid) 88%, white)
+  );
+  --button-primary-fg: var(--accent-on-solid);
+
+  --button-secondary-bg: var(--color-bg-raised);
+  --button-secondary-bg-hover: light-dark(
+    color-mix(in oklch, var(--color-bg-raised) 94%, black),
+    color-mix(in oklch, var(--color-bg-raised) 92%, white)
+  );
+  --button-secondary-fg: var(--color-text-primary);
+  --button-secondary-border: var(--color-border-control);
+
+  --button-ghost-fg: var(--color-text-secondary);
+  --button-ghost-bg-hover: var(--color-bg-hover);
+
+  --button-danger-bg: var(--color-danger);
+  --button-danger-fg: light-dark(oklch(0.99 0 0), oklch(0.16 0.03 25));
+
+  --input-h: var(--control-h);
+  --input-px: var(--control-px);
+  --input-radius: var(--radius-md);
+  --input-bg: var(--color-bg-sunken);
+  --input-fg: var(--color-text-primary);
+  --input-placeholder: var(--color-text-tertiary);
+  --input-border: var(--color-border-control);
+  --input-border-hover: var(--color-border-strong);
+  --input-font: var(--text-md);
+
+  --checkbox-size: 14px;
+  --checkbox-radius: var(--radius-sm);
+  --switch-w: 30px;
+  --switch-h: 16px;
+
+  --segmented-h: var(--control-h);
+  --segmented-bg: var(--color-bg-sunken);
+  --segmented-active-bg: var(--color-bg-raised);
+  --segmented-radius: var(--radius-md);
+  --segmented-item-radius: calc(var(--radius-md) - 1px);
+}

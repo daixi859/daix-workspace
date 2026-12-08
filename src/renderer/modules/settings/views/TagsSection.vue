@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { Trash2 } from '@lucide/vue'
+import type { TagColor } from '@shared/types'
+import { actions, entities } from '@renderer/data/entities'
+import { toast } from '@renderer/shell/state'
+import UiButton from '@renderer/ui/UiButton.vue'
+import UiIconButton from '@renderer/ui/UiIconButton.vue'
+import UiInput from '@renderer/ui/UiInput.vue'
+import UiSelect from '@renderer/ui/UiSelect.vue'
+import UiTag from '@renderer/ui/UiTag.vue'
+
+const tags = computed(() => entities.tags.value)
+const drafts = ref<Record<string, string>>({})
+const newName = ref('')
+const newColor = ref<TagColor>('slate')
+
+const COLOR_OPTIONS: { value: TagColor; label: string }[] = [
+  { value: 'slate', label: '石墨' },
+  { value: 'red', label: '红' },
+  { value: 'amber', label: '琥珀' },
+  { value: 'green', label: '绿' },
+  { value: 'teal', label: '青' },
+  { value: 'blue', label: '蓝' },
+  { value: 'violet', label: '紫' },
+]
+
+function draftFor(id: string, name: string): string {
+  return drafts.value[id] ?? name
+}
+
+async function save(id: string, name: string): Promise<void> {
+  const next = (drafts.value[id] ?? '').trim()
+  delete drafts.value[id]
+  if (!next || next === name) return
+  await actions.tags.update(id, { name: next })
+  toast('标签已更新', 'success')
+}
+
+async function add(): Promise<void> {
+  const name = newName.value.trim()
+  if (!name) return
+  await actions.tags.create({ name, color: newColor.value })
+  newName.value = ''
+  toast('已添加标签', 'success')
+}
+
+async function remove(id: string, name: string): Promise<void> {
+  await actions.tags.remove(id)
+  toast('已删除标签 ' + name)
+}
+
+async function recolor(id: string, color: TagColor): Promise<void> {
+  await actions.tags.update(id, { color })
+}
+</script>
+
+<template>
+  <section class="settings__group">
+    <h2 class="settings__group-title">标签</h2>
+    <p class="settings__group-hint">全工作台共用一个标签池，任务、文档、项目都可以打标签。</p>
+
+    <ul class="roster">
+      <li v-for="tag in tags" :key="tag.id" class="roster__row">
+        <UiTag :color="tag.color" class="roster__tag">{{ tag.name }}</UiTag>
+        <UiInput
+          class="roster__name"
+          :model-value="draftFor(tag.id, tag.name)"
+          :label="'标签名称 ' + tag.name"
+          @update:model-value="(value) => (drafts = { ...drafts, [tag.id]: value })"
+          @enter="save(tag.id, tag.name)"
+          @blur="save(tag.id, tag.name)"
+        />
+        <UiSelect
+          class="roster__color"
+          :model-value="tag.color"
+          :options="COLOR_OPTIONS"
+          :label="'标签颜色 ' + tag.name"
+          size="sm"
+          @update:model-value="(value) => recolor(tag.id, value as TagColor)"
+        />
+        <UiIconButton
+          :icon="Trash2"
+          :label="'删除标签 ' + tag.name"
+          size="sm"
+          @click="remove(tag.id, tag.name)"
+        />
+      </li>
+    </ul>
+
+    <div class="roster__add">
+      <UiInput v-model="newName" label="新标签名称" placeholder="新标签名称" @enter="add" />
+      <UiSelect
+        v-model="newColor"
+        :options="COLOR_OPTIONS"
+        label="新标签颜色"
+        size="md"
+        @update:model-value="(value) => (newColor = value as TagColor)"
+      />
+      <UiButton variant="primary" :disabled="!newName.trim()" @click="add">添加标签</UiButton>
+    </div>
+  </section>
+</template>
+
+<style>
+.roster__tag {
+  flex: 0 0 auto;
+  min-width: 56px;
+  justify-content: center;
+}
+
+.roster__color {
+  flex: 0 0 110px;
+}
+</style>

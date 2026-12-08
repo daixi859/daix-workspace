@@ -1,0 +1,9 @@
+# electron 的安装脚本负责下载运行时二进制，必须放行
+onlyBuiltDependencies:
+  - electron
+
+# vite 8.4.2 与 @lucide/vue 1.89.0 发布于 2026-12-08，落在 pnpm 11 的最小发布时长策略之内。
+# 这两条是 pnpm 首次安装时自动写入的；去掉它们需要改用前一个版本。
+minimumReleaseAgeExclude:
+  - '@lucide/vue@1.89.0'
+  - vite@8.4.2

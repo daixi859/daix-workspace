@@ -1,0 +1,33 @@
+/* 组件变量：菜单、对话框、提示、命令面板。 */
+:root {
+  --menu-bg: var(--color-bg-overlay);
+  --menu-border: var(--color-border-default);
+  --menu-radius: var(--radius-lg);
+  --menu-pad: 4px;
+  --menu-item-h: var(--control-h-sm);
+  --menu-item-px: 8px;
+  --menu-item-radius: var(--radius-sm);
+  --menu-item-fg: var(--color-text-primary);
+  --menu-item-bg-hover: var(--color-bg-hover);
+  --menu-item-bg-active: var(--color-bg-active);
+  --menu-separator: var(--color-border-subtle);
+  --menu-shadow:
+    0 14px 34px -12px light-dark(oklch(0 0 0 / 0.26), oklch(0 0 0 / 0.62)),
+    0 2px 6px -2px light-dark(oklch(0 0 0 / 0.1), oklch(0 0 0 / 0.4));
+
+  --dialog-bg: var(--color-bg-overlay);
+  --dialog-border: var(--color-border-default);
+  --dialog-radius: var(--radius-lg);
+  --dialog-pad: var(--space-7);
+  --dialog-shadow: var(--menu-shadow);
+  --dialog-w: 480px;
+
+  --tooltip-bg: light-dark(var(--neutral-900), var(--neutral-800));
+  --tooltip-fg: light-dark(var(--neutral-50), var(--neutral-50));
+  --tooltip-radius: var(--radius-sm);
+  --tooltip-font: var(--text-sm);
+
+  --palette-w: 560px;
+  --palette-item-h: var(--control-h);
+  --palette-bg-active: var(--color-bg-active);
+}
