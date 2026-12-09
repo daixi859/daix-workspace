@@ -2,6 +2,9 @@
 # 但 electron-vite 只读 path.txt，读不到就报 "Electron uninstall"，不会触发该懒加载。
 # 因此由根 package.json 的 postinstall（install-electron）负责下载运行时二进制。
 # 此处保留 electron 条目，以兼容降级到仍带安装脚本的旧版本。
+packages:
+  - '.'
+
 onlyBuiltDependencies:
   - electron
 

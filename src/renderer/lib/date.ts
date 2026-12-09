@@ -38,6 +38,11 @@ export function endOfWeek(iso: string): string {
   return addDays(startOfWeek(iso), 6)
 }
 
+/** MM-DD：跨月区间里省掉年份，只留月日。 */
+export function shortDay(iso: string): string {
+  return iso.slice(5)
+}
+
 export function formatDay(iso: string, now: string = today()): string {
   const delta = diffDays(iso, now)
   if (delta === 0) return '今天'

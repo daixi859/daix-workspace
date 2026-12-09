@@ -1,6 +1,6 @@
 # Workspace
 
-只支持桌面的模块化工作台：一个外壳加三个模块（概览、文档、设置），外观完全由 CSS 自定义属性驱动，数据统一存本机 SQLite。
+只支持桌面的模块化工作台：一个外壳加四个模块（概览、CRM、文档、设置），外观完全由 CSS 自定义属性驱动，数据统一存本机 SQLite。
 
 ![概览](docs/screenshots/01-overview-dark.png)
 
@@ -33,6 +33,7 @@ pnpm install
 pnpm dev      # 启动 Vite 开发服务器与 Electron 窗口
 pnpm build    # 产出 out/main、out/preload、out/renderer
 pnpm shot     # 用 Playwright 驱动真实窗口，产出 docs/screenshots/*.png
+pnpm dist     # 打 Windows 安装版与便携版，产物在 dist/
 ```
 
 检查：
@@ -54,6 +55,24 @@ pnpm smoke       # 驱动真实窗口做一次功能冒烟（新建文档、切�
 
 `typescript@7.0.2` 是 Go 重写版，npm 包里只有 `tsc` 二进制，没有 `lib/typescript.js`，而 `vue-tsc` 依赖的 `@volar/typescript` 明确要求 `typescript <7`。用 TS 7 就失去单文件组件（SFC）的类型检查。这里锁 `6.0.3`（最后一个 JS 版），等 Volar 4 发布后再升。
 
+## 打包
+
+```bash
+pnpm dist       # 安装版 + 便携版，产物在 dist/
+pnpm dist:dir   # 只解出免安装目录 dist/win-unpacked，用来快速验证
+```
+
+- 配置在 `electron-builder.yml`：NSIS 安装版（可选安装目录、建桌面与开始菜单快捷方式）和 portable 便携版各一份。
+- 主进程、预加载与渲染层都已由 electron-vite 打成 bundle，`files` 因此排除了 `node_modules`，包体只含 `out/` 与 `package.json`。
+- `electronDist` 指向 `node_modules/electron/dist`，用的是开发时的同一个运行时，离线也能打。重装依赖后该目录可能被清掉，先跑 `node node_modules/electron/install.js` 补回。
+- 图标在 `resources/`，由 `extraResources` 放到安装包的 `resources` 根目录；`resourcePath()` 开发时读项目根，打包后读 `process.resourcesPath`。
+
+## 关闭与退出
+
+点窗口的关闭按钮只是把窗口收进通知区域的托盘图标，应用继续运行；托盘图标左键单击叫回窗口，右键菜单里有「显示主窗口」与「退出」。
+
+退出要走 `app.quit()`：`before-quit` 里先 `markQuitting()` 打标记，`close` 事件才放行，否则窗口会被拦截、应用退不掉。
+
 ## 目录结构
 
 ```
@@ -65,6 +84,7 @@ src/
 │  ├─ store.ts      数据存储：文档与标签的读写（SQLite 实现）
 │  ├─ settings.ts   外观与模块开关（存 app_kv）
 │  ├─ seed.ts       演示数据（文档树 + 标签）
+│  ├─ services/     CRM 客户端、凭证、工时登记与钉钉考勤统计
 │  └─ ipc.ts        所有 IPC handler
 ├─ preload/         contextBridge：一条消息一个方法
 ├─ shared/          主进程、预加载、渲染进程共用的类型与通道名
@@ -73,7 +93,7 @@ src/
    ├─ shell/        外壳：标题栏、导航栏、侧边栏、检查器、状态栏、注册表
    ├─ ui/           手写的界面组件（菜单与弹层用平台原生能力）
    ├─ data/         数据服务、实体缓存、派生选择器
-   ├─ modules/      概览、文档、设置三个模块，每个模块有自己的 manifest
+   ├─ modules/      概览、CRM、文档、设置四个模块，每个模块有自己的 manifest
    └─ lib/          日期、快捷键、文本等小工具
 ```
 
@@ -110,6 +130,7 @@ src/
   inspector?, inspectorTitle?, hasInspector?,
   status?,              // 状态栏条目
   shortcuts?,           // 模块内的快捷键
+  settingsSections?,    // 模块自己的设置分区，随模块启用而出现
   reveal?,              // 从别的模块打开某个实体
   routes,               // 路由
 }
@@ -118,6 +139,8 @@ src/
 `src/renderer/modules/index.ts` 是唯一的收集处，`shell/registry.ts` 据此生成导航栏与路由。模块之间不互相引用：模块需要的跨模块数据都从共享的实体缓存读（见 `data/entities.ts`），改数都走数据服务。
 
 设置的「模块」页可以启用 / 禁用、调整顺序。被禁用的模块会从导航栏和路由里一起消失，数据保留；概览与设置固定不可动。
+
+模块需要的配置页由模块自己用清单里的 `settingsSections` 注册（CRM 的账号与钉钉考勤地址就是这样注册的），不由设置模块硬编码；模块被禁用后该分区一并消失，配置本身仍留在本机。
 
 ## 数据流
 
@@ -137,7 +160,7 @@ src/
 | `Ctrl/⌘ B`   | 展开 / 收起模块侧边栏    |
 | `Ctrl/⌘ \`   | 展开 / 收起检查器        |
 | `Ctrl/⌘ ,`   | 打开外观设置             |
-| `Ctrl/⌘ 1…3` | 按顺序切换模块           |
+| `Ctrl/⌘ 1…4` | 按顺序切换模块           |
 | `Ctrl/⌘ N`   | 新建文档                 |
 | `F12`        | 打开 / 关闭开发者工具    |
 

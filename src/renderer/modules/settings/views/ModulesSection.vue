@@ -5,7 +5,7 @@ import { manifestById } from '@renderer/shell/registry'
 import { isModuleLocked, modules, moveModule, setModuleEnabled } from '@renderer/shell/state'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSwitch from '@renderer/ui/UiSwitch.vue'
-import SettingsSection from '../components/SettingsSection.vue'
+import SettingsSection from '@renderer/shell/components/SettingsSection.vue'
 
 const rows = computed(() =>
   modules.value.order

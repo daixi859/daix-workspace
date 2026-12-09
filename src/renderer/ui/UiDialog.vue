@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { X } from '@lucide/vue'
 import UiIconButton from './UiIconButton.vue'
 
@@ -18,16 +18,17 @@ const emit = defineEmits<{ 'update:open': [open: boolean] }>()
 
 const el = ref<HTMLDialogElement>()
 
-watch(
-  () => props.open,
-  (open) => {
-    const dialog = el.value
-    if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    else if (!open && dialog.open) dialog.close()
-  },
-  { immediate: true, flush: 'post' },
-)
+/** 把 open 同步到原生 dialog；挂载前 el 还是空，会静默跳过。 */
+function syncOpen(): void {
+  const dialog = el.value
+  if (!dialog) return
+  if (props.open && !dialog.open) dialog.showModal()
+  else if (!props.open && dialog.open) dialog.close()
+}
+
+watch(() => props.open, syncOpen, { immediate: true, flush: 'post' })
+// open 初始就是 true 时那次 watch 跑在挂载前，这里补一次，否则弹窗永远不 show
+onMounted(syncOpen)
 
 onBeforeUnmount(() => {
   if (el.value?.open) el.value.close()

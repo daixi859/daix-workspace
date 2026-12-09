@@ -17,4 +17,4 @@
 ## 纪律
 
 - 跨模块数据从实体缓存（`src/renderer/data/entities.ts`）读，改数一律走数据服务；模块之间保持零 import（ADR 0003、0004）。
-- 新增颜色、尺寸、圆角先进 `src/renderer/styles/tokens/` 对应层的设计变量，组件只引用变量（ADR 0002）。
+- 新增颜色、间距、圆角先进 `src/renderer/styles/tokens/` 对应层的设计变量，组件只引用变量（ADR 0002）。

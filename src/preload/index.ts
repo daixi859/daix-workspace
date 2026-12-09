@@ -30,6 +30,16 @@ const api: WorkbenchApi = {
     update: (id, patch) => ipcRenderer.invoke(IPC.tagsUpdate, id, patch),
     remove: (id) => ipcRenderer.invoke(IPC.tagsRemove, id),
   },
+  crm: {
+    session: () => ipcRenderer.invoke(IPC.crmSession),
+    login: () => ipcRenderer.invoke(IPC.crmLogin),
+    setCredentials: (input) => ipcRenderer.invoke(IPC.crmCredentialsSet, input),
+    tasks: (period) => ipcRenderer.invoke(IPC.crmTasks, period),
+    overtime: (period) => ipcRenderer.invoke(IPC.crmOvertime, period),
+    weekHours: (input) => ipcRenderer.invoke(IPC.crmWeekHours, input),
+    fillHours: (input) => ipcRenderer.invoke(IPC.crmFillHours, input),
+    unsubmitted: (input) => ipcRenderer.invoke(IPC.crmUnsubmitted, input),
+  },
   window: {
     minimize: () => ipcRenderer.send(IPC.windowMinimize),
     toggleMaximize: () => ipcRenderer.send(IPC.windowToggleMaximize),

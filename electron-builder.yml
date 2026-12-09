@@ -1,0 +1,45 @@
+appId: com.daix.workspace
+productName: Workspace
+copyright: Copyright © 2026 Daix
+
+directories:
+  output: dist
+  buildResources: resources
+
+# 主进程、预加载与渲染层都已由 electron-vite 打成 bundle，运行时不再需要 node_modules
+files:
+  - out/**/*
+  - package.json
+  - '!node_modules/**/*'
+
+asar: true
+
+# 直接用仓库里已安装的 Electron 运行时，离线也能打包（版本同为 45.6.1）
+electronDist: node_modules/electron/dist
+
+# 任务栏与托盘图标：安装后放在 <app>/resources 下，由 resourcePath() 读取
+extraResources:
+  - from: resources/icon.ico
+    to: icon.ico
+  - from: resources/icon.png
+    to: icon.png
+
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Workspace
+  artifactName: ${productName}-${version}-setup.${ext}
+
+portable:
+  artifactName: ${productName}-${version}-portable.${ext}

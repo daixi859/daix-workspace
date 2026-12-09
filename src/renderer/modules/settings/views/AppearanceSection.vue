@@ -12,7 +12,7 @@ import {
 import UiInput from '@renderer/ui/UiInput.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
 import { appearance, setAppearance } from '@renderer/shell/state'
-import SettingsSection from '../components/SettingsSection.vue'
+import SettingsSection from '@renderer/shell/components/SettingsSection.vue'
 
 const theme = computed<string>({
   get: () => appearance.value.theme,

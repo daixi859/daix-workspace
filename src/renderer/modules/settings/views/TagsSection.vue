@@ -9,7 +9,7 @@ import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiInput from '@renderer/ui/UiInput.vue'
 import UiSelect from '@renderer/ui/UiSelect.vue'
 import UiTag from '@renderer/ui/UiTag.vue'
-import SettingsSection from '../components/SettingsSection.vue'
+import SettingsSection from '@renderer/shell/components/SettingsSection.vue'
 
 const tags = computed(() => entities.tags.value)
 const drafts = ref<Record<string, string>>({})

@@ -14,4 +14,9 @@ export function moduleIdFromPath(path: string): ModuleId {
 
 export const manifestById = new Map<ModuleId, ModuleManifest>(manifests.map((m) => [m.id, m]))
 
+/** 各模块注册的设置分区，带归属模块，供设置页按启用状态筛选。 */
+export const moduleSettingSections = manifests.flatMap((manifest) =>
+  (manifest.settingsSections ?? []).map((section) => ({ ...section, moduleId: manifest.id })),
+)
+
 export { manifests }

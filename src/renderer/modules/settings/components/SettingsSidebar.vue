@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { SETTINGS_SECTIONS } from '../sections'
+import { settingsSections } from '../sections'
 
 const route = useRoute()
 const current = computed(() => (route.params.section as string) || 'appearance')
@@ -10,7 +10,7 @@ const current = computed(() => (route.params.section as string) || 'appearance')
 <template>
   <nav class="settings-nav" aria-label="设置分组">
     <RouterLink
-      v-for="section in SETTINGS_SECTIONS"
+      v-for="section in settingsSections"
       :key="section.id"
       :to="'/settings/' + section.id"
       class="settings-nav__item"

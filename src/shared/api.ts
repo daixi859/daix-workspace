@@ -1,6 +1,35 @@
 /** 主进程暴露给渲染进程的能力。预加载脚本按「一条消息一个方法」封装，不暴露 ipcRenderer。 */
 import type { Appearance, LayoutState, ModulesState } from './appearance'
+import type {
+  CrmCredentialsInput,
+  CrmResult,
+  CrmSessionInfo,
+  CrmTask,
+  FillHoursInput,
+  FillHoursResult,
+  HoursPeriod,
+  IterationPeriod,
+  OvertimeSummary,
+  WeekHoursInfo,
+} from './types'
 import type { Doc, Snapshot, Tag } from './types'
+
+export type {
+  CrmCredentialsInput,
+  CrmResult,
+  CrmSessionInfo,
+  CrmTask,
+  FillHoursInput,
+  FillHoursItem,
+  FillHoursResult,
+  HoursPeriod,
+  IterationPeriod,
+  OvertimeDay,
+  OvertimeStatus,
+  OvertimeSummary,
+  WeekHoursInfo,
+  WorkHourTask,
+} from './types'
 
 export type NewDoc = Pick<Doc, 'title' | 'kind'> &
   Partial<Omit<Doc, 'id' | 'createdAt' | 'updatedAt'>>
@@ -50,6 +79,24 @@ export interface WorkbenchApi {
     update(id: string, patch: Partial<Tag>): Promise<Tag>
     remove(id: string): Promise<void>
   }
+  crm: {
+    /** 登录态与配置状态；密码与令牌不出主进程。 */
+    session(): Promise<CrmSessionInfo>
+    /** 用已保存的凭证登录；失败时返回 ok=false 与原因。 */
+    login(): Promise<CrmResult<CrmSessionInfo>>
+    /** 保存集成配置；密码留空表示保留已保存的密码。 */
+    setCredentials(input: CrmCredentialsInput): Promise<CrmResult<CrmSessionInfo>>
+    /** 迭代周期（21~20）内的任务。 */
+    tasks(period: IterationPeriod): Promise<CrmResult<CrmTask[]>>
+    /** 工时月账期（26~25）的加班日明细。 */
+    overtime(period: HoursPeriod): Promise<CrmResult<OvertimeSummary>>
+    /** 一周内的工时填报状态（含登记单行值）。 */
+    weekHours(input: { startDay: string; endDay: string }): Promise<CrmResult<WeekHoursInfo>>
+    /** 把工时写进周登记单；可同时标记任务完成。 */
+    fillHours(input: FillHoursInput): Promise<CrmResult<FillHoursResult>>
+    /** 工时月账期内未提交的登记条数。 */
+    unsubmitted(input: { startDate: string; endDate: string }): Promise<CrmResult<number>>
+  }
   window: {
     minimize(): void
     toggleMaximize(): void
@@ -74,6 +121,14 @@ export const IPC = {
   tagsCreate: 'tags:create',
   tagsUpdate: 'tags:update',
   tagsRemove: 'tags:remove',
+  crmSession: 'crm:session',
+  crmLogin: 'crm:login',
+  crmCredentialsSet: 'crm:credentials:set',
+  crmTasks: 'crm:tasks',
+  crmOvertime: 'crm:overtime',
+  crmWeekHours: 'crm:week-hours',
+  crmFillHours: 'crm:fill-hours',
+  crmUnsubmitted: 'crm:unsubmitted',
   windowMinimize: 'window:minimize',
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',

@@ -3,7 +3,7 @@ withDefaults(
   defineProps<{
     modelValue: string
     placeholder?: string
-    type?: 'text' | 'search' | 'date'
+    type?: 'text' | 'search' | 'date' | 'password'
     label?: string
     disabled?: boolean
     autofocus?: boolean

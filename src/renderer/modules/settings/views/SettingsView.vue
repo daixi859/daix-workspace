@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { SETTINGS_SECTIONS } from '../sections'
+import { computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { settingsSections } from '../sections'
 import AboutSection from './AboutSection.vue'
 import AppearanceSection from './AppearanceSection.vue'
 import ModulesSection from './ModulesSection.vue'
@@ -9,9 +9,23 @@ import ShortcutsSection from './ShortcutsSection.vue'
 import TagsSection from './TagsSection.vue'
 
 const route = useRoute()
+const router = useRouter()
 const section = computed(() => (route.params.section as string) || 'appearance')
 const meta = computed(
-  () => SETTINGS_SECTIONS.find((item) => item.id === section.value) ?? SETTINGS_SECTIONS[0],
+  () =>
+    settingsSections.value.find((item) => item.id === section.value) ?? settingsSections.value[0],
+)
+const moduleSection = computed(() => meta.value?.component)
+
+// 模块被禁用后它注册的分区会消失，停在上面时退回第一个可用分区
+watch(
+  settingsSections,
+  (list) => {
+    if (list.length > 0 && !list.some((item) => item.id === section.value)) {
+      void router.replace('/settings/' + list[0].id)
+    }
+  },
+  { immediate: true },
 )
 </script>
 
@@ -25,7 +39,9 @@ const meta = computed(
       <ModulesSection v-else-if="section === 'modules'" />
       <TagsSection v-else-if="section === 'tags'" />
       <ShortcutsSection v-else-if="section === 'shortcuts'" />
-      <AboutSection v-else />
+      <AboutSection v-else-if="section === 'about'" />
+      <component :is="moduleSection" v-else-if="moduleSection" />
+      <AppearanceSection v-else />
     </div>
   </div>
 </template>

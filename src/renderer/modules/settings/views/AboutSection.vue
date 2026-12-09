@@ -7,7 +7,7 @@ import { service } from '@renderer/data/service'
 import { toast } from '@renderer/shell/state'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiDialog from '@renderer/ui/UiDialog.vue'
-import SettingsSection from '../components/SettingsSection.vue'
+import SettingsSection from '@renderer/shell/components/SettingsSection.vue'
 
 const info = ref<AppInfo | null>(null)
 const confirming = ref(false)

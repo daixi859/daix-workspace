@@ -10,6 +10,14 @@ interface StatusItem {
 
 type EntityKind = 'doc'
 
+/** 模块声明的设置分区：只有模块启用时才出现在设置页。 */
+export interface ModuleSettingSection {
+  id: string
+  label: string
+  icon: Component
+  component: Component
+}
+
 /** 模块清单：模块对外声明的全部内容。外壳只认这份清单，不认识模块内部。 */
 export interface ModuleManifest {
   id: ModuleId
@@ -26,6 +34,8 @@ export interface ModuleManifest {
   /** 状态栏左侧的条目，在渲染期间调用，响应式依赖会被跟踪 */
   status?: () => StatusItem[]
   shortcuts?: () => { key: string; run: () => void }[]
+  /** 模块自己的设置分区；模块被禁用后分区随之消失，配置仍留在本机 */
+  settingsSections?: ModuleSettingSection[]
   /** 从别的模块打开某个实体 */
   reveal?: (kind: EntityKind, id: string) => void
   routes: RouteRecordRaw[]

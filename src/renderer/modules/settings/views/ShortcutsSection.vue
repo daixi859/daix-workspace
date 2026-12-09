@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatShortcut } from '@renderer/lib/shortcut'
 import UiKbd from '@renderer/ui/UiKbd.vue'
-import SettingsSection from '../components/SettingsSection.vue'
+import SettingsSection from '@renderer/shell/components/SettingsSection.vue'
 
 const GROUPS = [
   {

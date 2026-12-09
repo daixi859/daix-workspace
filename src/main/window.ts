@@ -1,12 +1,20 @@
-import { app, BrowserWindow, nativeTheme, screen, shell } from 'electron'
+import { BrowserWindow, nativeTheme, screen, shell } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { THEME_BACKGROUND, type Appearance } from '@shared/appearance'
 import { kvGet, kvSet } from './db'
+import { resourcePath } from './paths'
 import { settings } from './settings'
 
 const WINDOW_KEY = 'window'
 const SAVE_DEBOUNCE = 500
+
+/** 托盘「退出」会先打这个标记；只有打过标记，close 事件才真的销毁窗口。 */
+let quitting = false
+
+export function markQuitting(): void {
+  quitting = true
+}
 
 /**
  * 上次会话的窗口几何：还原尺寸加是否最大化。
@@ -117,7 +125,7 @@ export function createMainWindow(): BrowserWindow {
   const saved = loadWindowState()
   const restorePosition = saved !== null && isOnScreen(saved)
   // 任务栏图标：随仓库放在 resources/；缺失时回落到可执行文件的默认图标。
-  const iconPath = join(app.getAppPath(), 'resources/icon.ico')
+  const iconPath = resourcePath('icon.ico')
   const win = new BrowserWindow({
     width: saved?.width ?? 1440,
     height: saved?.height ?? 900,
@@ -148,6 +156,13 @@ export function createMainWindow(): BrowserWindow {
   })
 
   bindWindowState(win)
+
+  // 关闭按钮只把窗口收进托盘：真正退出在托盘图标的右键菜单里
+  win.on('close', (event) => {
+    if (quitting) return
+    event.preventDefault()
+    win.hide()
+  })
 
   // F12 切换 DevTools：走主进程拦截，不受页面焦点与输入框影响。
   win.webContents.on('before-input-event', (event, input) => {
