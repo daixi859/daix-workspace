@@ -1,6 +1,6 @@
 import type { InjectionKey } from 'vue'
 
-export interface MenuContext {
+interface MenuContext {
   close: () => void
 }
 

@@ -30,6 +30,28 @@ await app.evaluate(({ BrowserWindow }) => {
 })
 await page.waitForTimeout(900)
 
+// 1.5 F12 切换 DevTools（主进程 before-input-event 拦截）。
+// Playwright 的 keyboard.press 走 CDP 注入渲染进程、绕过主进程输入管线，
+// 所以用 sendInputEvent 走与真实键盘相同的分发路径。
+const pressF12 = () =>
+  app.evaluate(({ BrowserWindow }) => {
+    const wc = BrowserWindow.getAllWindows()[0].webContents
+    wc.sendInputEvent({ type: 'keyDown', keyCode: 'F12' })
+    wc.sendInputEvent({ type: 'keyUp', keyCode: 'F12' })
+  })
+await pressF12()
+await page.waitForTimeout(800)
+const devtoolsOpened = await app.evaluate(({ BrowserWindow }) =>
+  BrowserWindow.getAllWindows()[0].webContents.isDevToolsOpened(),
+)
+check('F12 打开开发者工具', devtoolsOpened === true)
+await pressF12()
+await page.waitForTimeout(400)
+const devtoolsClosed = await app.evaluate(({ BrowserWindow }) =>
+  BrowserWindow.getAllWindows()[0].webContents.isDevToolsOpened(),
+)
+check('F12 关闭开发者工具', devtoolsClosed === false)
+
 // 2. 新建文档
 await page.click('.rail__item[aria-label="文档"]')
 await page.waitForSelector('.docs-sidebar')
@@ -70,6 +92,13 @@ const railLabels = await page
   .locator('.rail__item')
   .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))
 check('禁用后导航栏没有文档', !railLabels.includes('文档'), railLabels.join('/'))
+
+// 4.5 外观:填入自定义字体,失焦提交
+await page.click('.settings-nav__item:has-text("外观")')
+await page.waitForTimeout(300)
+await page.fill('input[aria-label="界面字体"]', 'Verdana')
+await page.keyboard.press('Tab')
+await page.waitForTimeout(400)
 await page.evaluate(() => (window.location.hash = '#/docs'))
 await page.waitForTimeout(500)
 const path = await page.evaluate(() => window.location.hash)
@@ -89,6 +118,11 @@ check(
   size.width === 1300 && size.height === 800,
   size.width + 'x' + size.height,
 )
+
+const fontApplied = await page.evaluate(() =>
+  document.documentElement.style.getPropertyValue('--font-sans'),
+)
+check('重启后自定义字体仍在', fontApplied.includes('Verdana'), fontApplied || '(空)')
 
 await page.click('.rail__item[aria-label="设置"]')
 await page.waitForSelector('.settings')

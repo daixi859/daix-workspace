@@ -2,9 +2,12 @@
    间距用 px，不跟着字号变。 */
 :root {
   --font-scale: 1;
-  --font-sans:
+  /* 用户在设置里填了字体时，applyAppearance 会以内联样式覆盖 --font-sans：
+     用户栈在前、这里兜底，缺字自然回退到 Inter 与系统中文。 */
+  --font-sans-default:
     'Inter Variable', 'Segoe UI Variable Text', 'Microsoft YaHei UI', 'PingFang SC',
     'Hiragino Sans GB', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-sans: var(--font-sans-default);
   --font-mono:
     'Cascadia Mono', 'SF Mono', Consolas, 'Noto Sans Mono CJK SC', ui-monospace, monospace;
 
@@ -20,7 +23,6 @@
   --leading-normal: 1.5;
   --leading-relaxed: 1.7;
 
-  --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
 }

@@ -12,7 +12,7 @@
 
 ## 交付一条改动
 
-`pnpm typecheck` 与 `pnpm lint` 通过即完成；改了窗口、命令面板或外观，另跑 `pnpm smoke`，并用 `pnpm shot` 刷新 `docs/screenshots/`。
+`pnpm typecheck` 与 `pnpm lint` 通过即完成；改了窗口或外观，另跑 `pnpm smoke`，并用 `pnpm shot` 刷新 `docs/screenshots/`。
 
 ## 纪律
 

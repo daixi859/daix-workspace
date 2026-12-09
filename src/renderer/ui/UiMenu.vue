@@ -182,16 +182,4 @@ provide(menuKey, { close })
   }
 }
 
-.ui-menu__label {
-  padding: 6px var(--menu-item-px) 4px;
-  color: var(--color-text-tertiary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-}
-
-.ui-menu__separator {
-  height: var(--hairline);
-  margin: 4px 0;
-  background: var(--menu-separator);
-}
 </style>

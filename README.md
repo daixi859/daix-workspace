@@ -1,4 +1,4 @@
-# Daix Workspace
+# Workspace
 
 只支持桌面的模块化工作台：一个外壳加三个模块（概览、文档、设置），外观完全由 CSS 自定义属性驱动，数据统一存本机 SQLite。
 
@@ -70,7 +70,7 @@ src/
 ├─ shared/          主进程、预加载、渲染进程共用的类型与通道名
 └─ renderer/
    ├─ styles/       设计变量（primitive → semantic → component）与基础样式
-   ├─ shell/        外壳：标题栏、导航栏、侧边栏、检查器、状态栏、命令面板、注册表
+   ├─ shell/        外壳：标题栏、导航栏、侧边栏、检查器、状态栏、注册表
    ├─ ui/           手写的界面组件（菜单与弹层用平台原生能力）
    ├─ data/         数据服务、实体缓存、派生选择器
    ├─ modules/      概览、文档、设置三个模块，每个模块有自己的 manifest
@@ -94,6 +94,7 @@ src/
 - **主题**：`<meta name="color-scheme">` 由脚本切换，CSS 用 `:root:has(> head > meta[name='color-scheme'][content='dark'])` 映射成 `color-scheme`，因此 `light-dark()` 会自动给出另一套值。默认暗色，可跟随系统。
 - **强调色**：青瓷（默认）、琥珀、珊瑚、堇紫、钴蓝。只影响选中、主操作、焦点环、进度四处。
 - **密度 / 圆角 / 字号**：密度三档、圆角四档都是离散整数像素；字号四档只改文字，不改布局。
+- **字体**：界面字体可在设置里自填（逗号分隔多个），用户栈在前、默认栈兜底——缺字回退到 Inter 与系统中文；留空恢复默认。
 - **1 个设备像素**：`--hairline: calc(1px / var(--dpr))`，`--dpr` 由脚本按 `devicePixelRatio` 写回，125% / 150% 缩放下边框不发虚。
 
 新增主题色只需要：在 `palette.css` 加一组台阶，在 `accent.css` 加一个 `[data-accent]` 块，并把选项加进 `shared/appearance.ts`。
@@ -108,16 +109,15 @@ src/
   sidebar?,             // 模块侧边栏组件
   inspector?, inspectorTitle?, hasInspector?,
   status?,              // 状态栏条目
-  commands,             // 命令面板里的命令
   shortcuts?,           // 模块内的快捷键
-  reveal?,              // 从命令面板或别的模块打开某个实体
+  reveal?,              // 从别的模块打开某个实体
   routes,               // 路由
 }
 ```
 
-`src/renderer/modules/index.ts` 是唯一的收集处，`shell/registry.ts` 据此生成导航栏、路由与命令。模块之间不互相引用：模块需要的跨模块数据都从共享的实体缓存读（见 `data/entities.ts`），改数都走数据服务。
+`src/renderer/modules/index.ts` 是唯一的收集处，`shell/registry.ts` 据此生成导航栏与路由。模块之间不互相引用：模块需要的跨模块数据都从共享的实体缓存读（见 `data/entities.ts`），改数都走数据服务。
 
-设置的「模块」页可以启用 / 禁用、调整顺序。被禁用的模块会从导航栏、命令面板和路由里一起消失，数据保留；概览与设置固定不可动。
+设置的「模块」页可以启用 / 禁用、调整顺序。被禁用的模块会从导航栏和路由里一起消失，数据保留；概览与设置固定不可动。
 
 ## 数据流
 
@@ -134,12 +134,12 @@ src/
 
 | 快捷键       | 动作                     |
 | ------------ | ------------------------ |
-| `Ctrl/⌘ K`   | 命令面板                 |
 | `Ctrl/⌘ B`   | 展开 / 收起模块侧边栏    |
 | `Ctrl/⌘ \`   | 展开 / 收起检查器        |
 | `Ctrl/⌘ ,`   | 打开外观设置             |
 | `Ctrl/⌘ 1…3` | 按顺序切换模块           |
 | `Ctrl/⌘ N`   | 新建文档                 |
+| `F12`        | 打开 / 关闭开发者工具    |
 
 菜单：`↑` `↓` `Home` `End` 移动，`Enter` 执行，`Esc` 关闭并把焦点还给触发按钮；`Tab` 直接离开菜单。
 

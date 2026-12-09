@@ -31,7 +31,7 @@ const counts = () => ({
 <template>
   <SettingsSection title="关于">
     <p class="settings__group-hint">
-      Daix Workspace 0.1.0 —
+      Workspace 0.1.0 —
       只支持桌面的模块化工作台。这一版的外观、模块开关与窗口状态保存在本机数据库，
       文档与标签的演示数据同样保存在本机。
     </p>

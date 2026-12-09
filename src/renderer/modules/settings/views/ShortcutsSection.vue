@@ -7,19 +7,19 @@ const GROUPS = [
   {
     title: '全局',
     items: [
-      { keys: 'Mod+K', label: '打开命令面板' },
       { keys: 'Mod+B', label: '展开 / 收起模块侧边栏' },
       { keys: 'Mod+\\', label: '展开 / 收起检查器' },
       { keys: 'Mod+,', label: '打开外观设置' },
       { keys: 'Mod+1 … Mod+3', label: '按顺序切换模块' },
       { keys: 'Esc', label: '关闭当前浮层' },
+      { keys: 'F12', label: '打开 / 关闭开发者工具' },
     ],
   },
   {
     title: '模块',
     items: [
       { keys: 'Mod+N', label: '新建文档' },
-      { keys: 'Enter', label: '列表与命令面板：执行选中项' },
+      { keys: 'Enter', label: '列表：执行选中项' },
     ],
   },
 ]

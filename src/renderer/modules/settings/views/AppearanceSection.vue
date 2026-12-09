@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   ACCENT_OPTIONS,
   DENSITY_OPTIONS,
@@ -9,6 +9,7 @@ import {
   type AccentId,
   type ThemePreference,
 } from '@shared/appearance'
+import UiInput from '@renderer/ui/UiInput.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
 import { appearance, setAppearance } from '@renderer/shell/state'
 import SettingsSection from '../components/SettingsSection.vue'
@@ -47,6 +48,17 @@ const accentLabel = computed(
 
 function pickAccent(id: AccentId): void {
   void setAppearance({ accent: id })
+}
+
+// 字体:输入中只改草稿,失焦或回车才提交;外部变更(重启、恢复默认)同步进来。
+const fontDraft = ref(appearance.value.fontFamily)
+watch(appearance, (value) => {
+  fontDraft.value = value.fontFamily
+})
+
+async function commitFont(): Promise<void> {
+  if (fontDraft.value.trim() === appearance.value.fontFamily) return
+  await setAppearance({ fontFamily: fontDraft.value })
 }
 </script>
 
@@ -115,6 +127,23 @@ function pickAccent(id: AccentId): void {
       </div>
       <div class="settings__row-control">
         <UiSegmented v-model="fontScale" :options="fontOptions" label="字号缩放" />
+      </div>
+    </div>
+
+    <div class="settings__row">
+      <div class="settings__row-label">
+        <span class="settings__row-title">字体</span>
+        <span class="settings__row-hint">填字体名，逗号分隔多个；留空恢复默认</span>
+      </div>
+      <div class="settings__row-control">
+        <UiInput
+          v-model="fontDraft"
+          class="font-input"
+          label="界面字体"
+          placeholder="默认字体"
+          @enter="commitFont"
+          @blur="commitFont"
+        />
       </div>
     </div>
   </SettingsSection>
@@ -383,5 +412,8 @@ function pickAccent(id: AccentId): void {
   background: var(--color-bg-sunken);
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
+}
+.font-input {
+  width: 220px;
 }
 </style>

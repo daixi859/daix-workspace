@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { Moon, PanelLeft, PanelRight, Search, Sun } from '@lucide/vue'
+import { Moon, PanelLeft, PanelRight, Sun } from '@lucide/vue'
 import { service } from '@renderer/data/service'
-import { formatShortcut } from '@renderer/lib/shortcut'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
-import UiKbd from '@renderer/ui/UiKbd.vue'
 import { useActiveModule } from '../active'
 import {
   inspectorOpen,
-  paletteOpen,
   resolvedTheme,
   sidebarCollapsed,
   toggleInspector,
@@ -42,23 +39,14 @@ const themeLabel = computed(() =>
     <div class="titlebar__left">
       <span class="titlebar__mark" aria-hidden="true">
         <svg viewBox="0 0 16 16">
-          <rect x="1" y="1" width="6" height="6" rx="1.5" />
-          <rect x="9" y="1" width="6" height="6" rx="1.5" />
-          <rect x="1" y="9" width="6" height="6" rx="1.5" />
-          <rect class="is-accent" x="9" y="9" width="6" height="6" rx="1.5" />
+          <rect class="is-accent" x="1.5" y="2" width="3.5" height="12" rx="1.4" />
+          <rect x="7.5" y="2" width="7" height="5.2" rx="1.4" />
+          <rect x="7.5" y="9" width="7" height="5" rx="1.4" />
         </svg>
       </span>
-      <span class="titlebar__app">Daix Workspace</span>
+      <span class="titlebar__app">Workspace</span>
       <span class="titlebar__crumb" aria-hidden="true">/</span>
       <span class="titlebar__module">{{ active?.title ?? '' }}</span>
-    </div>
-
-    <div class="titlebar__center">
-      <button type="button" class="titlebar__search" @click="paletteOpen = true">
-        <Search aria-hidden="true" />
-        <span>搜索文档，或运行命令</span>
-        <UiKbd :keys="formatShortcut('Mod+K')" />
-      </button>
     </div>
 
     <div class="titlebar__right">
@@ -172,53 +160,11 @@ const themeLabel = computed(() =>
   font-weight: var(--weight-medium);
 }
 
-.titlebar__center {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  min-width: 0;
-}
-
-.titlebar__search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  width: min(420px, 100%);
-  height: 24px;
-  padding-inline: var(--space-4);
-  border: var(--hairline) solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-tertiary);
-  font-size: var(--text-sm);
-  app-region: no-drag;
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
-}
-
-.titlebar__search:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-text-secondary);
-}
-
-.titlebar__search span {
-  flex: 1;
-  overflow: hidden;
-  text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.titlebar__search svg {
-  width: 13px;
-  height: 13px;
-}
-
 .titlebar__right {
   display: flex;
   align-items: center;
   gap: 2px;
+  margin-inline-start: auto;
   app-region: no-drag;
 }
 

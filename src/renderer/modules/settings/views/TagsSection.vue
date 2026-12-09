@@ -102,13 +102,46 @@ async function recolor(id: string, color: TagColor): Promise<void> {
 </template>
 
 <style>
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roster__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 .roster__tag {
   flex: 0 0 auto;
   min-width: 56px;
   justify-content: center;
 }
 
+.roster__name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .roster__color {
   flex: 0 0 110px;
+}
+
+.roster__add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block-start: var(--space-6);
+  border-block-start: var(--hairline) solid var(--color-border-subtle);
+}
+
+.roster__add .ui-input {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 </style>

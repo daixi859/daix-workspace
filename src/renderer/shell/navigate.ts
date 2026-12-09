@@ -9,7 +9,3 @@ export function setNavigator(fn: (path: string) => void): void {
 export function navigate(path: string): void {
   handler?.(path)
 }
-
-export function currentPath(): string {
-  return window.location.hash.replace(/^#/, '') || '/'
-}

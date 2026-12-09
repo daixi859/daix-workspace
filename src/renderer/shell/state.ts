@@ -1,11 +1,11 @@
-/** 外壳状态：外观、面板开关、命令面板、提示条、模块管理。全部是模块级单例。 */
+/** 外壳状态：外观、面板开关、提示条、模块管理。全部是模块级单例。 */
 import { computed, ref } from 'vue'
 import type { Appearance, LayoutState, ModulesState, PanelSide } from '@shared/appearance'
 import { PANEL_LIMITS } from '@shared/appearance'
 import type { ModuleId } from '@shared/types'
 import { service } from '@renderer/data/service'
 
-export type ResolvedTheme = 'light' | 'dark'
+type ResolvedTheme = 'light' | 'dark'
 
 const initial = service.initial
 
@@ -33,6 +33,12 @@ export function applyAppearance(next: Appearance): void {
   root.dataset.density = next.density
   root.dataset.radius = next.radius
   root.dataset.fontScale = String(next.fontScale)
+  // 字体：用户栈在前，var() 引用样式表里的默认栈兜底；留空移除内联覆盖。
+  if (next.fontFamily) {
+    root.style.setProperty('--font-sans', next.fontFamily + ', var(--font-sans-default)')
+  } else {
+    root.style.removeProperty('--font-sans')
+  }
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
   if (meta) meta.content = next.theme === 'system' ? 'light dark' : next.theme
 }
@@ -61,7 +67,6 @@ export function toggleTheme(): void {
 // ── 面板 ────────────────────────────────────────────────
 export const sidebarCollapsed = ref(false)
 export const inspectorOpen = ref(true)
-export const paletteOpen = ref(false)
 
 /** 侧边栏与检查器的拖动宽度；null 表示用样式默认值。 */
 export const layout = ref<LayoutState>({ ...initial.layout })
@@ -112,7 +117,7 @@ export function toggleInspector(): void {
 }
 
 // ── 提示条 ──────────────────────────────────────────────
-export interface Toast {
+interface Toast {
   id: number
   message: string
   tone: 'info' | 'success' | 'danger'
@@ -130,7 +135,7 @@ export function toast(message: string, tone: Toast['tone'] = 'info'): void {
   window.setTimeout(() => dismissToast(id), 2600)
 }
 
-export function dismissToast(id: number): void {
+function dismissToast(id: number): void {
   toasts.value = toasts.value.filter((item) => item.id !== id)
 }
 

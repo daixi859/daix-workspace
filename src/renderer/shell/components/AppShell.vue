@@ -6,7 +6,6 @@ import { provideActiveModule } from '../active'
 import {
   enabledModules,
   inspectorOpen,
-  paletteOpen,
   sidebarCollapsed,
   toggleInspector,
   toggleSidebar,
@@ -30,11 +29,6 @@ const showInspector = computed(
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.defaultPrevented) return
-  if (matchesShortcut(event, 'Mod+K')) {
-    event.preventDefault()
-    paletteOpen.value = !paletteOpen.value
-    return
-  }
   if (matchesShortcut(event, 'Mod+B')) {
     event.preventDefault()
     toggleSidebar()

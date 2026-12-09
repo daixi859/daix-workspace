@@ -3,9 +3,9 @@ import { MODULE_IDS, type ModuleId } from './types'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type AccentId = 'celadon' | 'amber' | 'coral' | 'violet' | 'cobalt'
-export type DensityId = 'compact' | 'standard' | 'relaxed'
-export type RadiusId = 'sharp' | 'small' | 'medium' | 'large'
-export type FontScaleId = 90 | 100 | 110 | 125
+type DensityId = 'compact' | 'standard' | 'relaxed'
+type RadiusId = 'sharp' | 'small' | 'medium' | 'large'
+type FontScaleId = 90 | 100 | 110 | 125
 
 export interface Appearance {
   theme: ThemePreference
@@ -13,6 +13,8 @@ export interface Appearance {
   density: DensityId
   radius: RadiusId
   fontScale: FontScaleId
+  /** 界面字体栈，用户自填；空串 = 用默认栈。 */
+  fontFamily: string
 }
 
 export const THEME_OPTIONS = [
@@ -55,6 +57,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   density: 'standard',
   radius: 'small',
   fontScale: 100,
+  fontFamily: '',
 }
 
 /**
@@ -93,6 +96,38 @@ export const DEFAULT_MODULES: ModulesState = {
 const has = <T extends string | number>(list: readonly T[], value: unknown): value is T =>
   (list as readonly unknown[]).includes(value)
 
+const GENERIC_FAMILIES = new Set([
+  'serif',
+  'sans-serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-serif',
+  'ui-sans-serif',
+  'ui-monospace',
+  'math',
+])
+
+/**
+ * 清洗用户填写的字体栈：逐段剥掉引号、反斜杠、分号等可能破坏 CSS 的字符，
+ * 通用关键字保持原样，其余段包引号；总长不超过 120 字符。
+ */
+function sanitizeFontFamily(input: unknown): string {
+  if (typeof input !== 'string') return ''
+  const out: string[] = []
+  let total = 0
+  for (const part of input.split(',')) {
+    const name = part.replace(/["'\\;{}<>`]/g, '').trim()
+    if (!name) continue
+    const piece = GENERIC_FAMILIES.has(name.toLowerCase()) ? name.toLowerCase() : "'" + name + "'"
+    if (total + piece.length + 2 > 120) break
+    out.push(piece)
+    total += piece.length + 2
+  }
+  return out.join(', ')
+}
+
 export function sanitizeAppearance(input: unknown): Appearance {
   const raw = (input ?? {}) as Partial<Record<keyof Appearance, unknown>>
   const theme = has(
@@ -125,7 +160,7 @@ export function sanitizeAppearance(input: unknown): Appearance {
   )
     ? raw.fontScale
     : DEFAULT_APPEARANCE.fontScale
-  return { theme, accent, density, radius, fontScale }
+  return { theme, accent, density, radius, fontScale, fontFamily: sanitizeFontFamily(raw.fontFamily) }
 }
 
 export function sanitizeLayout(input: unknown): LayoutState {

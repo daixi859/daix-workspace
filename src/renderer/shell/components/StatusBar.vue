@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatShortcut } from '@renderer/lib/shortcut'
-import UiKbd from '@renderer/ui/UiKbd.vue'
 import { useActiveModule } from '../active'
 
 const active = useActiveModule()
@@ -16,7 +14,6 @@ const items = computed(() => active.value?.status?.() ?? [])
       </li>
     </ul>
     <div class="statusbar__right">
-      <span class="statusbar__hint"><UiKbd :keys="formatShortcut('Mod+K')" />命令</span>
       <span>数据保存在本机</span>
     </div>
   </footer>
@@ -69,11 +66,5 @@ const items = computed(() => active.value?.status?.() ?? [])
   display: flex;
   align-items: center;
   gap: var(--space-6);
-}
-
-.statusbar__hint {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
 }
 </style>

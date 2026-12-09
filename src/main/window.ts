@@ -1,4 +1,5 @@
-import { BrowserWindow, nativeTheme, screen, shell } from 'electron'
+import { app, BrowserWindow, nativeTheme, screen, shell } from 'electron'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { THEME_BACKGROUND, type Appearance } from '@shared/appearance'
 import { kvGet, kvSet } from './db'
@@ -115,6 +116,8 @@ export function createMainWindow(): BrowserWindow {
 
   const saved = loadWindowState()
   const restorePosition = saved !== null && isOnScreen(saved)
+  // 任务栏图标：随仓库放在 resources/；缺失时回落到可执行文件的默认图标。
+  const iconPath = join(app.getAppPath(), 'resources/icon.ico')
   const win = new BrowserWindow({
     width: saved?.width ?? 1440,
     height: saved?.height ?? 900,
@@ -122,7 +125,8 @@ export function createMainWindow(): BrowserWindow {
     minWidth: 1120,
     minHeight: 720,
     show: false,
-    title: 'Daix Workspace',
+    title: 'Workspace',
+    ...(existsSync(iconPath) ? { icon: iconPath } : {}),
     autoHideMenuBar: true,
     backgroundColor: isDark(appearance.theme) ? THEME_BACKGROUND.dark : THEME_BACKGROUND.light,
     // Windows / Linux：彻底无边框，窗口控件自绘；macOS：隐藏标题栏但保留红绿灯。
@@ -144,6 +148,14 @@ export function createMainWindow(): BrowserWindow {
   })
 
   bindWindowState(win)
+
+  // F12 切换 DevTools：走主进程拦截，不受页面焦点与输入框影响。
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'F12') {
+      event.preventDefault()
+      win.webContents.toggleDevTools()
+    }
+  })
 
   const sendMaximized = (maximized: boolean): void => {
     win.webContents.send('window:maximized', maximized)

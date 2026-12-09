@@ -16,14 +16,11 @@
   --control-px: 10px;
   --control-gap: 6px;
   --row-h: 32px;
-  --cell-px: 12px;
-  --cell-py: 6px;
   --panel-pad: 12px;
   --panel-gap: 12px;
   --section-gap: 20px;
   --toolbar-h: 44px;
   --page-pad: 20px;
-  --avatar-size: 20px;
 }
 
 :root[data-density='compact'] {
@@ -32,14 +29,11 @@
   --control-px: 8px;
   --control-gap: 4px;
   --row-h: 28px;
-  --cell-px: 10px;
-  --cell-py: 4px;
   --panel-pad: 10px;
   --panel-gap: 10px;
   --section-gap: 16px;
   --toolbar-h: 40px;
   --page-pad: 16px;
-  --avatar-size: 18px;
 }
 
 :root[data-density='relaxed'] {
@@ -48,12 +42,9 @@
   --control-px: 12px;
   --control-gap: 8px;
   --row-h: 38px;
-  --cell-px: 14px;
-  --cell-py: 9px;
   --panel-pad: 16px;
   --panel-gap: 16px;
   --section-gap: 24px;
   --toolbar-h: 48px;
   --page-pad: 24px;
-  --avatar-size: 22px;
 }

@@ -23,12 +23,6 @@ export function createFolder(parentId: string | null = null): Promise<void> {
   return createEntry('folder', parentId)
 }
 
-export async function renameDoc(id: string, title: string): Promise<void> {
-  const next = title.trim()
-  if (!next) return
-  await actions.documents.update(id, { title: next })
-}
-
 export async function removeDoc(id: string): Promise<void> {
   const doc = entities.documents.value.find((candidate) => candidate.id === id)
   const removed = await actions.documents.remove(id)

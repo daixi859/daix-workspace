@@ -1,9 +1,9 @@
-/** 注册表：收集模块清单，据此生成导航、路由与命令。外壳不直接 import 任何模块。 */
+/** 注册表：收集模块清单，据此生成导航与路由。外壳不直接 import 任何模块。 */
 import { MODULE_IDS, type ModuleId } from '@shared/types'
 import { manifests } from '@renderer/modules'
 import type { ModuleManifest } from './types'
 
-export function isModuleId(value: string | undefined): value is ModuleId {
+function isModuleId(value: string | undefined): value is ModuleId {
   return value !== undefined && (MODULE_IDS as readonly string[]).includes(value)
 }
 

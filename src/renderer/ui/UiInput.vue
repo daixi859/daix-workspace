@@ -15,6 +15,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
   enter: []
   escape: []
+  /** input 真正失焦时发出;根元素是 label,blur 不冒泡,必须在这里显式转发。 */
+  blur: []
 }>()
 
 function onInput(event: Event): void {
@@ -36,6 +38,7 @@ function onInput(event: Event): void {
       autocomplete="off"
       spellcheck="false"
       @input="onInput"
+      @blur="$emit('blur')"
       @keydown.enter.prevent="$emit('enter')"
       @keydown.esc.stop="$emit('escape')"
     />

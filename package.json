@@ -2,7 +2,7 @@
   "name": "daix-workspace",
   "version": "0.1.0",
   "private": true,
-  "description": "Daix Workspace：只支持桌面的模块化工作台（Electron + Vue + TypeScript）",
+  "description": "Workspace：只支持桌面的模块化工作台（Electron + Vue + TypeScript）",
   "main": "./out/main/index.js",
   "scripts": {
     "postinstall": "install-electron",

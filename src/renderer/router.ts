@@ -18,7 +18,7 @@ setNavigator((path) => {
   void router.push(path)
 })
 
-// 被禁用的模块不可访问，导航栏、命令面板里也不会出现
+// 被禁用的模块不可访问，导航栏里也不会出现
 router.beforeEach((to) => {
   const id = to.path.split('/')[1]
   if (id && (modules.value.disabled as string[]).includes(id)) return { path: '/overview' }

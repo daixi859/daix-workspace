@@ -15,14 +15,14 @@ export function parseDay(iso: string): Date {
   return new Date(parts[0] ?? 1970, (parts[1] ?? 1) - 1, parts[2] ?? 1, 12, 0, 0, 0)
 }
 
-export function addDays(iso: string, days: number): string {
+function addDays(iso: string, days: number): string {
   const date = parseDay(iso)
   date.setDate(date.getDate() + days)
   return toIsoDay(date)
 }
 
 /** a − b，单位是天。 */
-export function diffDays(a: string, b: string): number {
+function diffDays(a: string, b: string): number {
   return Math.round((parseDay(a).getTime() - parseDay(b).getTime()) / 86_400_000)
 }
 
@@ -38,8 +38,6 @@ export function endOfWeek(iso: string): string {
   return addDays(startOfWeek(iso), 6)
 }
 
-const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-
 export function formatDay(iso: string, now: string = today()): string {
   const delta = diffDays(iso, now)
   if (delta === 0) return '今天'
@@ -49,21 +47,6 @@ export function formatDay(iso: string, now: string = today()): string {
   const sameYear = date.getFullYear() === parseDay(now).getFullYear()
   const base = String(date.getMonth() + 1) + ' 月 ' + String(date.getDate()) + ' 日'
   return sameYear ? base : String(date.getFullYear()) + ' 年 ' + base
-}
-
-/** 密集表格用的短日期：同年「12月6日」，跨年「27/1/11」。 */
-export function formatDayCompact(iso: string, now: string = today()): string {
-  const date = parseDay(iso)
-  const sameYear = date.getFullYear() === parseDay(now).getFullYear()
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-  return sameYear
-    ? month + '月' + day + '日'
-    : String(date.getFullYear()).slice(2) + '/' + month + '/' + day
-}
-
-export function formatWeekday(iso: string): string {
-  return WEEKDAYS[parseDay(iso).getDay()] ?? ''
 }
 
 export function formatDateTime(iso: string, now: string = today()): string {

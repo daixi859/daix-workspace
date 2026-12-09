@@ -1,4 +1,4 @@
-/* 组件变量：按钮、输入、选择、复选框、开关。 */
+/* 组件变量：按钮、输入、选择、开关。 */
 :root {
   --button-h: var(--control-h);
   --button-h-sm: var(--control-h-sm);
@@ -38,8 +38,6 @@
   --input-border-hover: var(--color-border-strong);
   --input-font: var(--text-md);
 
-  --checkbox-size: 14px;
-  --checkbox-radius: var(--radius-sm);
   --switch-w: 30px;
   --switch-h: 16px;
 

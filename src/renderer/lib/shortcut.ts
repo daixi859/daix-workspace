@@ -31,7 +31,3 @@ export function isEditableTarget(target: EventTarget | null): boolean {
     target instanceof HTMLSelectElement
   )
 }
-
-export function isTypingInField(event: KeyboardEvent): boolean {
-  return isEditableTarget(event.target)
-}

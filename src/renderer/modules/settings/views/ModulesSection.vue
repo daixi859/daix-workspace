@@ -29,7 +29,7 @@ function canMove(id: string, direction: -1 | 1): boolean {
 <template>
   <SettingsSection
     title="模块"
-    hint="被禁用的模块会从导航栏、命令面板与路由里一起消失，数据保留。概览与设置固定。"
+    hint="被禁用的模块会从导航栏与路由里一起消失，数据保留。概览与设置固定。"
   >
 
     <ul class="module-list">

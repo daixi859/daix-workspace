@@ -16,7 +16,6 @@
   --sidebar-border: var(--color-border-subtle);
   --sidebar-item-h: var(--control-h);
   --sidebar-item-radius: var(--radius-md);
-  --sidebar-group-gap: var(--space-6);
   --tree-indent-base: 6px;
   --tree-indent-step: 14px;
 
@@ -28,5 +27,4 @@
   --statusbar-fg: var(--color-text-tertiary);
 
   --page-bg: var(--color-bg-canvas);
-  --page-max-w: 1320px;
 }
