@@ -5,6 +5,7 @@
   "description": "Daix Workspace：只支持桌面的模块化工作台（Electron + Vue + TypeScript）",
   "main": "./out/main/index.js",
   "scripts": {
+    "postinstall": "install-electron",
     "dev": "node scripts/dev.mjs",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
