@@ -9,6 +9,7 @@ import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiInput from '@renderer/ui/UiInput.vue'
 import UiSelect from '@renderer/ui/UiSelect.vue'
 import UiTag from '@renderer/ui/UiTag.vue'
+import SettingsSection from '../components/SettingsSection.vue'
 
 const tags = computed(() => entities.tags.value)
 const drafts = ref<Record<string, string>>({})
@@ -56,9 +57,7 @@ async function recolor(id: string, color: TagColor): Promise<void> {
 </script>
 
 <template>
-  <section class="settings__group">
-    <h2 class="settings__group-title">标签</h2>
-    <p class="settings__group-hint">全工作台共用一个标签池，任务、文档、项目都可以打标签。</p>
+  <SettingsSection title="标签" hint="全工作台共用一个标签池，用来标记文档。">
 
     <ul class="roster">
       <li v-for="tag in tags" :key="tag.id" class="roster__row">
@@ -99,7 +98,7 @@ async function recolor(id: string, color: TagColor): Promise<void> {
       />
       <UiButton variant="primary" :disabled="!newName.trim()" @click="add">添加标签</UiButton>
     </div>
-  </section>
+  </SettingsSection>
 </template>
 
 <style>

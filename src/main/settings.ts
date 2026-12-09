@@ -1,28 +1,32 @@
-/** 外观与模块管理的持久化：存在用户目录的 settings.json，建窗前同步读出。 */
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+/** 外观与模块管理的持久化：存 workbench.db 的 app_kv，建窗前同步读出。 */
+import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
 import {
   DEFAULT_APPEARANCE,
   DEFAULT_MODULES,
   sanitizeAppearance,
+  sanitizeLayout,
   sanitizeModules,
   type Appearance,
+  type LayoutState,
   type ModulesState,
 } from '@shared/appearance'
+import { kvGet, kvSet } from './db'
 
 interface Persisted {
   version: 1
   appearance: Appearance
   modules: ModulesState
+  layout: LayoutState
 }
+
+const KEY = 'settings'
 
 class Settings {
   private state: Persisted
-  private readonly file: string
 
   constructor() {
-    this.file = join(app.getPath('userData'), 'settings.json')
     this.state = this.load()
   }
 
@@ -31,28 +35,51 @@ class Settings {
       version: 1,
       appearance: { ...DEFAULT_APPEARANCE },
       modules: { order: [...DEFAULT_MODULES.order], disabled: [...DEFAULT_MODULES.disabled] },
+      layout: { sidebarWidth: null, inspectorWidth: null },
     }
+    const stored = kvGet(KEY)
+    if (stored !== null) {
+      try {
+        const raw = JSON.parse(stored) as Partial<Persisted>
+        return {
+          version: 1,
+          appearance: sanitizeAppearance(raw.appearance),
+          modules: sanitizeModules(raw.modules),
+          layout: sanitizeLayout(raw.layout),
+        }
+      } catch {
+        // 库里的值坏了：继续走旧文件与默认值
+      }
+    }
+    return this.importLegacyJson() ?? fallback
+  }
+
+  /** 首次启动：旧版 settings.json 迁进 app_kv，成功后删除旧文件。 */
+  private importLegacyJson(): Persisted | null {
+    const file = join(app.getPath('userData'), 'settings.json')
+    if (!existsSync(file)) return null
     try {
-      if (!existsSync(this.file)) return fallback
-      const raw = JSON.parse(readFileSync(this.file, 'utf8')) as Partial<Persisted>
-      if (raw.version !== 1) return fallback
-      return {
+      const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<Persisted>
+      if (raw.version !== 1) return null
+      const state: Persisted = {
         version: 1,
         appearance: sanitizeAppearance(raw.appearance),
         modules: sanitizeModules(raw.modules),
+        layout: sanitizeLayout(raw.layout),
       }
+      kvSet(KEY, JSON.stringify(state))
+      unlinkSync(file)
+      return state
     } catch {
-      return fallback
+      return null
     }
   }
 
   private persist(): void {
-    const tmp = `${this.file}.tmp`
-    writeFileSync(tmp, JSON.stringify(this.state, null, 2))
-    renameSync(tmp, this.file)
+    kvSet(KEY, JSON.stringify(this.state))
   }
 
-  initial(): { appearance: Appearance; modules: ModulesState } {
+  initial(): { appearance: Appearance; modules: ModulesState; layout: LayoutState } {
     return structuredClone(this.state)
   }
 
@@ -74,6 +101,16 @@ class Settings {
     this.state.modules = sanitizeModules(next)
     this.persist()
     return this.modules()
+  }
+
+  layout(): LayoutState {
+    return structuredClone(this.state.layout)
+  }
+
+  setLayout(patch: Partial<LayoutState>): LayoutState {
+    this.state.layout = sanitizeLayout({ ...this.state.layout, ...patch })
+    this.persist()
+    return this.layout()
   }
 }
 

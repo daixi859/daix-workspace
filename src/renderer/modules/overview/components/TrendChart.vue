@@ -91,7 +91,7 @@ function onPointerMove(event: PointerEvent): void {
       :width="Math.max(120, size.width)"
       :height="HEIGHT"
       role="img"
-      aria-label="近 14 天每天完成的任务数"
+      aria-label="近 14 天每天的文档更新数"
       @pointermove="onPointerMove"
       @pointerleave="hoverIndex = null"
     >
@@ -126,7 +126,7 @@ function onPointerMove(event: PointerEvent): void {
       :style="{ left: hovered.x + 'px', top: hovered.y - 10 + 'px' }"
     >
       <span class="trend__tip-day">{{ formatDay(hovered.day) }}</span>
-      <span class="trend__tip-value">{{ hovered.value }} 条完成</span>
+      <span class="trend__tip-value">{{ hovered.value }} 篇更新</span>
     </div>
   </div>
 </template>

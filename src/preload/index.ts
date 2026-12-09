@@ -17,38 +17,18 @@ const api: WorkbenchApi = {
   modules: {
     set: (state) => ipcRenderer.invoke(IPC.modulesSet, state),
   },
-  tasks: {
-    create: (input) => ipcRenderer.invoke(IPC.tasksCreate, input),
-    update: (id, patch) => ipcRenderer.invoke(IPC.tasksUpdate, id, patch),
-    remove: (id) => ipcRenderer.invoke(IPC.tasksRemove, id),
-  },
-  projects: {
-    create: (input) => ipcRenderer.invoke(IPC.projectsCreate, input),
-    update: (id, patch) => ipcRenderer.invoke(IPC.projectsUpdate, id, patch),
-    remove: (id) => ipcRenderer.invoke(IPC.projectsRemove, id),
+  layout: {
+    set: (patch) => ipcRenderer.invoke(IPC.layoutSet, patch),
   },
   documents: {
     create: (input) => ipcRenderer.invoke(IPC.docsCreate, input),
     update: (id, patch) => ipcRenderer.invoke(IPC.docsUpdate, id, patch),
     remove: (id) => ipcRenderer.invoke(IPC.docsRemove, id),
   },
-  members: {
-    create: (input) => ipcRenderer.invoke(IPC.membersCreate, input),
-    update: (id, patch) => ipcRenderer.invoke(IPC.membersUpdate, id, patch),
-    remove: (id) => ipcRenderer.invoke(IPC.membersRemove, id),
-  },
   tags: {
     create: (input) => ipcRenderer.invoke(IPC.tagsCreate, input),
     update: (id, patch) => ipcRenderer.invoke(IPC.tagsUpdate, id, patch),
     remove: (id) => ipcRenderer.invoke(IPC.tagsRemove, id),
-  },
-  taskViews: {
-    create: (input) => ipcRenderer.invoke(IPC.taskViewsCreate, input),
-    remove: (id) => ipcRenderer.invoke(IPC.taskViewsRemove, id),
-  },
-  projectViews: {
-    create: (input) => ipcRenderer.invoke(IPC.projectViewsCreate, input),
-    remove: (id) => ipcRenderer.invoke(IPC.projectViewsRemove, id),
   },
   window: {
     minimize: () => ipcRenderer.send(IPC.windowMinimize),

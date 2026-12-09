@@ -4,7 +4,7 @@ import { createMainWindow } from './window'
 
 app.setAppUserModelId('com.daix.workspace')
 
-// 只允许一个实例：两个实例同时写 settings.json 与 mock-data.json 会互相覆盖
+// 只允许一个实例：两个实例同时写 workbench.db 会互相覆盖
 const hasLock = app.requestSingleInstanceLock()
 if (!hasLock) {
   app.quit()

@@ -1,7 +1,7 @@
 /** 文档模块的状态：当前文档、编辑视图、搜索、文件夹展开。模块级单例。 */
 import { computed, ref } from 'vue'
 import type { Doc } from '@shared/types'
-import { entities, me } from '@renderer/data/entities'
+import { entities } from '@renderer/data/entities'
 
 export type DocMode = 'edit' | 'split' | 'preview'
 
@@ -84,9 +84,4 @@ export const docCount = computed(
 )
 export const folderCount = computed(
   () => entities.documents.value.filter((doc) => doc.kind === 'folder').length,
-)
-export const myDocCount = computed(
-  () =>
-    entities.documents.value.filter((doc) => doc.kind === 'doc' && doc.authorId === me.value?.id)
-      .length,
 )

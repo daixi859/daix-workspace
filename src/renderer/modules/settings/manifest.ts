@@ -24,12 +24,6 @@ export const settingsManifest: ModuleManifest = {
       run: () => navigate('/settings/modules'),
     },
     {
-      id: 'settings:members',
-      title: '设置：成员',
-      keywords: 'members 成员 人员',
-      run: () => navigate('/settings/members'),
-    },
-    {
       id: 'settings:tags',
       title: '设置：标签',
       keywords: 'tags 标签',

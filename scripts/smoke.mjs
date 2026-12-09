@@ -24,21 +24,24 @@ async function launch() {
 
 let { app, page } = await launch()
 
-// 1. 新建任务
-await page.click('.rail__item[aria-label="任务"]')
-await page.waitForSelector('.task-table')
-const before = await page.locator('.task-row').count()
-await page.click('button:has-text("新建任务")')
-await page.waitForSelector('.ui-dialog[open]')
-await page.fill('.ui-dialog input[aria-label="任务标题"]', '冒烟测试任务')
-await page.click('.ui-dialog button:has-text("创建任务")')
-await page.waitForTimeout(600)
-const after = await page.locator('.task-row').count()
-const selectedTitle = await page.locator('.inspector-title').inputValue()
-check('新建任务后列表多一行', after === before + 1, before + ' -> ' + after)
-check('新建后被选中', selectedTitle === '冒烟测试任务', selectedTitle)
+// 1. 把窗口改成 1300×800，等防抖（500ms）把窗口状态落库
+await app.evaluate(({ BrowserWindow }) => {
+  BrowserWindow.getAllWindows()[0].setSize(1300, 800)
+})
+await page.waitForTimeout(900)
 
-// 2. 切换主题
+// 2. 新建文档
+await page.click('.rail__item[aria-label="文档"]')
+await page.waitForSelector('.docs-sidebar')
+const rowsBefore = await page.locator('.doc-row').count()
+await page.click('button[aria-label="新建文档"]')
+await page.waitForTimeout(600)
+const rowsAfter = await page.locator('.doc-row').count()
+check('新建文档后树里多一行', rowsAfter === rowsBefore + 1, rowsBefore + ' -> ' + rowsAfter)
+const selected = page.locator('.doc-row.is-active', { hasText: '未命名文档' })
+check('新建后被选中', (await selected.count()) === 1)
+
+// 3. 切换主题
 const schemeBefore = await page.evaluate(
   () => getComputedStyle(document.documentElement).colorScheme,
 )
@@ -55,7 +58,7 @@ check(
 await page.click('.titlebar__right .ui-icon-button[aria-label="切换到暗色主题"]')
 await page.waitForTimeout(300)
 
-// 3. 禁用「文档」模块
+// 4. 禁用「文档」模块
 await page.click('.rail__item[aria-label="设置"]')
 await page.waitForSelector('.settings')
 await page.click('.settings-nav__item:has-text("模块")')
@@ -72,14 +75,23 @@ await page.waitForTimeout(500)
 const path = await page.evaluate(() => window.location.hash)
 check('禁用后路由回到概览', path === '#/overview', path)
 
-// 4. 重启后数据与模块状态仍在
+// 5. 重启：窗口尺寸、文档数据、模块开关都要还在
 await app.close()
 ;({ app, page } = await launch())
-await page.click('.rail__item[aria-label="任务"]')
-await page.waitForSelector('.task-table')
-const persisted = await page.locator('.task-row', { hasText: '冒烟测试任务' }).count()
-check('重启后新建的任务还在', persisted === 1, String(persisted))
+
+const size = await app.evaluate(({ BrowserWindow }) => {
+  const win = BrowserWindow.getAllWindows()[0]
+  const [width, height] = win.getSize()
+  return { width, height }
+})
+check(
+  '重启后窗口尺寸恢复',
+  size.width === 1300 && size.height === 800,
+  size.width + 'x' + size.height,
+)
+
 await page.click('.rail__item[aria-label="设置"]')
+await page.waitForSelector('.settings')
 await page.click('.settings-nav__item:has-text("模块")')
 await page.waitForTimeout(300)
 const docsStillOff = await page
@@ -87,6 +99,14 @@ const docsStillOff = await page
   .locator('.ui-switch')
   .isChecked()
 check('重启后文档仍是禁用状态', docsStillOff === false, String(docsStillOff))
+
+// 6. 重新启用文档模块，验证新建的文档还在（树的展开状态是会话内的，重启后收起）
+await page.locator('.module-row', { hasText: 'docs' }).locator('.ui-switch').click()
+await page.waitForTimeout(400)
+await page.click('.rail__item[aria-label="文档"]')
+await page.waitForSelector('.docs-sidebar')
+const unnamed = page.locator('.doc-row', { hasText: '未命名文档' })
+check('重启后新建的文档还在', (await unnamed.count()) >= 1, (await unnamed.count()) + ' 行')
 
 await app.close()
 const failed = checks.filter((c) => !c.ok)

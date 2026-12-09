@@ -1,5 +1,5 @@
 /** 外观：用户可调整的全部视觉维度。 */
-import type { ModuleId } from './types'
+import { MODULE_IDS, type ModuleId } from './types'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type AccentId = 'celadon' | 'amber' | 'coral' | 'violet' | 'cobalt'
@@ -72,8 +72,21 @@ export interface ModulesState {
   disabled: ModuleId[]
 }
 
+/** 外壳布局：侧边栏与检查器的拖动宽度；null 表示用样式里的默认值。 */
+export interface LayoutState {
+  sidebarWidth: number | null
+  inspectorWidth: number | null
+}
+
+export type PanelSide = 'sidebar' | 'inspector'
+
+export const PANEL_LIMITS = {
+  sidebar: [200, 400],
+  inspector: [240, 480],
+} as const satisfies Record<string, readonly [number, number]>
+
 export const DEFAULT_MODULES: ModulesState = {
-  order: ['overview', 'tasks', 'docs', 'projects', 'settings'],
+  order: [...MODULE_IDS],
   disabled: [],
 }
 
@@ -115,9 +128,21 @@ export function sanitizeAppearance(input: unknown): Appearance {
   return { theme, accent, density, radius, fontScale }
 }
 
+export function sanitizeLayout(input: unknown): LayoutState {
+  const raw = (input ?? {}) as Partial<Record<keyof LayoutState, unknown>>
+  const num = (value: unknown, min: number, max: number): number | null =>
+    typeof value === 'number' && Number.isFinite(value)
+      ? Math.min(max, Math.max(min, Math.round(value)))
+      : null
+  return {
+    sidebarWidth: num(raw.sidebarWidth, PANEL_LIMITS.sidebar[0], PANEL_LIMITS.sidebar[1]),
+    inspectorWidth: num(raw.inspectorWidth, PANEL_LIMITS.inspector[0], PANEL_LIMITS.inspector[1]),
+  }
+}
+
 export function sanitizeModules(input: unknown): ModulesState {
   const raw = (input ?? {}) as Partial<Record<keyof ModulesState, unknown>>
-  const known: ModuleId[] = ['overview', 'tasks', 'docs', 'projects', 'settings']
+  const known: ModuleId[] = [...MODULE_IDS]
   const order = Array.isArray(raw.order)
     ? raw.order.filter((id): id is ModuleId => has(known, id))
     : []

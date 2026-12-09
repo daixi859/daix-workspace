@@ -4,7 +4,6 @@ import { Columns2, Eye, FilePlus, FileText, Folder, Pencil } from '@lucide/vue'
 import { actions, entities } from '@renderer/data/entities'
 import { docBreadcrumb } from '@renderer/data/selectors'
 import { formatDateTime } from '@renderer/lib/date'
-import UiAvatar from '@renderer/ui/UiAvatar.vue'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiEmpty from '@renderer/ui/UiEmpty.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
@@ -33,9 +32,6 @@ let timer: number | undefined
 
 const doc = selectedDoc
 
-const author = computed(
-  () => entities.members.value.find((member) => member.id === doc.value?.authorId) ?? null,
-)
 const crumbs = computed(() => (doc.value ? docBreadcrumb(doc.value.id).slice(0, -1) : []))
 const wordCount = computed(() => content.value.replace(/\s/g, '').length)
 const childDocs = computed(() =>
@@ -142,8 +138,6 @@ onBeforeUnmount(() => {
             @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
           />
           <p class="doc__meta">
-            <UiAvatar v-if="author" :name="author.name" :color="author.color" size="sm" />
-            <span v-if="author">{{ author.name }}</span>
             <span>更新于 {{ formatDateTime(doc.updatedAt) }}</span>
             <span class="doc__meta-dot" aria-hidden="true">·</span>
             <span>{{ wordCount }} 字</span>

@@ -5,6 +5,7 @@ import { manifestById } from '@renderer/shell/registry'
 import { isModuleLocked, modules, moveModule, setModuleEnabled } from '@renderer/shell/state'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSwitch from '@renderer/ui/UiSwitch.vue'
+import SettingsSection from '../components/SettingsSection.vue'
 
 const rows = computed(() =>
   modules.value.order
@@ -26,11 +27,10 @@ function canMove(id: string, direction: -1 | 1): boolean {
 </script>
 
 <template>
-  <section class="settings__group">
-    <h2 class="settings__group-title">模块</h2>
-    <p class="settings__group-hint">
-      被禁用的模块会从导航栏、命令面板与路由里一起消失，数据保留。概览与设置固定。
-    </p>
+  <SettingsSection
+    title="模块"
+    hint="被禁用的模块会从导航栏、命令面板与路由里一起消失，数据保留。概览与设置固定。"
+  >
 
     <ul class="module-list">
       <li v-for="row in rows" :key="row.manifest!.id" class="module-row">
@@ -68,7 +68,7 @@ function canMove(id: string, direction: -1 | 1): boolean {
         />
       </li>
     </ul>
-  </section>
+  </SettingsSection>
 </template>
 
 <style>

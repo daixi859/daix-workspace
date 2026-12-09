@@ -16,7 +16,7 @@ export interface StatusItem {
   tone?: 'default' | 'muted' | 'accent' | 'warning' | 'danger'
 }
 
-export type EntityKind = 'task' | 'doc' | 'project'
+export type EntityKind = 'doc'
 
 /** 模块清单：模块对外声明的全部内容。外壳只认这份清单，不认识模块内部。 */
 export interface ModuleManifest {

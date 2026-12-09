@@ -11,6 +11,7 @@ import {
 } from '@shared/appearance'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
 import { appearance, setAppearance } from '@renderer/shell/state'
+import SettingsSection from '../components/SettingsSection.vue'
 
 const theme = computed<string>({
   get: () => appearance.value.theme,
@@ -50,8 +51,7 @@ function pickAccent(id: AccentId): void {
 </script>
 
 <template>
-  <section class="settings__group">
-    <h2 class="settings__group-title">外观</h2>
+  <SettingsSection title="外观">
 
     <div class="settings__row">
       <div class="settings__row-label">
@@ -117,11 +117,12 @@ function pickAccent(id: AccentId): void {
         <UiSegmented v-model="fontScale" :options="fontOptions" label="字号缩放" />
       </div>
     </div>
-  </section>
+  </SettingsSection>
 
-  <section class="settings__group">
-    <h2 class="settings__group-title">预览</h2>
-    <p class="settings__group-hint">同一套组件，在亮色与暗色下同时成立。</p>
+  <SettingsSection
+    title="预览"
+    hint="同一套组件，在亮色与暗色下同时成立。"
+  >
 
     <div class="previews">
       <figure class="preview" style="color-scheme: dark">
@@ -129,7 +130,7 @@ function pickAccent(id: AccentId): void {
         <div class="preview__surface">
           <div class="preview__bar">
             <span class="preview__dot"></span>
-            <span class="preview__bar-title">任务</span>
+            <span class="preview__bar-title">文档</span>
             <span class="preview__bar-meta">12</span>
           </div>
           <div class="preview__body">
@@ -142,7 +143,7 @@ function pickAccent(id: AccentId): void {
             </div>
             <div class="preview__progress"><span></span></div>
             <div class="preview__actions">
-              <span class="preview__button">新建任务</span>
+              <span class="preview__button">新建文档</span>
               <span class="preview__input">搜索…</span>
             </div>
           </div>
@@ -154,7 +155,7 @@ function pickAccent(id: AccentId): void {
         <div class="preview__surface">
           <div class="preview__bar">
             <span class="preview__dot"></span>
-            <span class="preview__bar-title">任务</span>
+            <span class="preview__bar-title">文档</span>
             <span class="preview__bar-meta">12</span>
           </div>
           <div class="preview__body">
@@ -167,14 +168,14 @@ function pickAccent(id: AccentId): void {
             </div>
             <div class="preview__progress"><span></span></div>
             <div class="preview__actions">
-              <span class="preview__button">新建任务</span>
+              <span class="preview__button">新建文档</span>
               <span class="preview__input">搜索…</span>
             </div>
           </div>
         </div>
       </figure>
     </div>
-  </section>
+  </SettingsSection>
 </template>
 
 <style>
@@ -213,6 +214,27 @@ function pickAccent(id: AccentId): void {
   height: 14px;
   border-radius: var(--radius-full);
   background: var(--accent-solid);
+}
+
+/* 色板预览各自的颜色，而不是当前强调色 */
+.swatch[data-accent='celadon'] .swatch__dot {
+  background: light-dark(var(--celadon-600), var(--celadon-300));
+}
+
+.swatch[data-accent='amber'] .swatch__dot {
+  background: light-dark(var(--amber-600), var(--amber-300));
+}
+
+.swatch[data-accent='coral'] .swatch__dot {
+  background: light-dark(var(--coral-600), var(--coral-300));
+}
+
+.swatch[data-accent='violet'] .swatch__dot {
+  background: light-dark(var(--violet-600), var(--violet-300));
+}
+
+.swatch[data-accent='cobalt'] .swatch__dot {
+  background: light-dark(var(--cobalt-600), var(--cobalt-300));
 }
 
 .previews {

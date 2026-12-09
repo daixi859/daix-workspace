@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch, type Component } from 'vue'
 import { useRouter } from 'vue-router'
-import { CheckSquare, Command, CornerDownLeft, FileText, Search, Table2 } from '@lucide/vue'
+import { Command, CornerDownLeft, FileText, Search } from '@lucide/vue'
 import { entities } from '@renderer/data/entities'
 import UiKbd from '@renderer/ui/UiKbd.vue'
 import { shellCommands } from '../commands'
@@ -37,21 +37,6 @@ const groups = computed<PaletteGroup[]>(() => {
   const result: PaletteGroup[] = []
 
   if (q.length > 0) {
-    const tasks: PaletteItem[] = entities.tasks.value
-      .filter((task) => match(task.title, task.key))
-      .slice(0, 6)
-      .map((task) => ({
-        id: 'task:' + task.id,
-        title: task.title,
-        hint: task.key,
-        icon: CheckSquare,
-        run: () => {
-          void router.push('/tasks')
-          manifestById.get('tasks')?.reveal?.('task', task.id)
-        },
-      }))
-    if (tasks.length) result.push({ title: '任务', items: tasks })
-
     const docs: PaletteItem[] = entities.documents.value
       .filter((doc) => doc.kind === 'doc' && match(doc.title))
       .slice(0, 6)
@@ -60,27 +45,9 @@ const groups = computed<PaletteGroup[]>(() => {
         title: doc.title,
         hint: '文档',
         icon: FileText,
-        run: () => {
-          void router.push('/docs')
-          manifestById.get('docs')?.reveal?.('doc', doc.id)
-        },
+        run: () => manifestById.get('docs')?.reveal?.('doc', doc.id),
       }))
     if (docs.length) result.push({ title: '文档', items: docs })
-
-    const projects: PaletteItem[] = entities.projects.value
-      .filter((project) => match(project.name, project.key))
-      .slice(0, 6)
-      .map((project) => ({
-        id: 'project:' + project.id,
-        title: project.name,
-        hint: project.key,
-        icon: Table2,
-        run: () => {
-          void router.push('/projects')
-          manifestById.get('projects')?.reveal?.('project', project.id)
-        },
-      }))
-    if (projects.length) result.push({ title: '项目', items: projects })
   }
 
   const modules = enabledModules.value
@@ -188,11 +155,11 @@ function onKeydown(event: KeyboardEvent): void {
         class="palette__input"
         type="text"
         role="combobox"
-        aria-label="搜索任务、文档、项目，或运行命令"
+        aria-label="搜索文档，或运行命令"
         aria-expanded="true"
         aria-controls="palette-results"
         :aria-activedescendant="flat.length ? 'palette-item-' + activeIndex : undefined"
-        placeholder="搜索任务、文档、项目，或运行命令"
+        placeholder="搜索文档，或运行命令"
         autocomplete="off"
         spellcheck="false"
         @keydown="onKeydown"

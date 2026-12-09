@@ -11,7 +11,6 @@ import {
   ensureExpanded,
   folderCount,
   mode,
-  myDocCount,
   selectedDoc,
   selectedDocId,
 } from './state'
@@ -27,7 +26,6 @@ export const docsManifest: ModuleManifest = {
   status: () => [
     { text: docCount.value + ' 篇文档' },
     { text: folderCount.value + ' 个文件夹', tone: 'muted' },
-    { text: '我写的 ' + myDocCount.value, tone: 'muted' },
   ],
   commands: () => [
     {

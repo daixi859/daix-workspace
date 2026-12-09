@@ -1,316 +1,200 @@
-/** 主进程里的 mock 数据：实现数据服务的全部读写，并把结果存到用户目录，重启后仍在。 */
+/** 主进程的数据存储：SQLite 实现。所有取数与改数的唯一落点，实体整行存 JSON。 */
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
-import type {
-  DocPatch,
-  MemberPatch,
-  NewDoc,
-  NewProject,
-  NewProjectView,
-  NewTag,
-  NewTask,
-  NewTaskView,
-  ProjectPatch,
-  TaskPatch,
-} from '@shared/api'
-import type {
-  Doc,
-  Member,
-  Project,
-  ProjectView,
-  Snapshot,
-  Tag,
-  Task,
-  TaskView,
-} from '@shared/types'
+import type { DocPatch, NewDoc, NewTag } from '@shared/api'
+import type { Doc, Snapshot, Tag } from '@shared/types'
+import { collectSubtree } from '@shared/tree'
+import { db, kvGet, kvSet } from './db'
 import { createSeed } from './seed'
 
-const DATA_VERSION = 1
+const TABLES = ['documents', 'tags'] as const
+type Table = (typeof TABLES)[number]
 
-interface Persisted {
+/** 原型阶段 mock-data.json 的形状；首次启动时迁进 SQLite 后删除。 */
+interface LegacyFile {
   version: number
-  data: Snapshot
+  data: { documents?: Doc[]; tags?: Tag[] }
 }
 
-function nextKey(items: { key: string }[], prefix: string): string {
-  const max = items.reduce((acc, item) => {
-    const n = Number.parseInt(item.key.slice(prefix.length), 10)
-    return Number.isFinite(n) && n > acc ? n : acc
-  }, 0)
-  return `${prefix}${max + 1}`
+function readAll<T>(table: Table): T[] {
+  return db
+    .prepare(`SELECT data FROM ${table} ORDER BY json_extract(data, '$.order'), id`)
+    .all()
+    .map((row) => JSON.parse(String(row.data)) as T)
+}
+
+function writeRow<T extends { id: string }>(table: Table, entity: T): void {
+  db.prepare(
+    `INSERT INTO ${table} (id, data) VALUES (?, ?) `
+      + 'ON CONFLICT(id) DO UPDATE SET data = excluded.data',
+  ).run(entity.id, JSON.stringify(entity))
+}
+
+function deleteRow(table: Table, id: string): void {
+  db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id)
+}
+
+function transaction<T>(work: () => T): T {
+  db.exec('BEGIN')
+  try {
+    const result = work()
+    db.exec('COMMIT')
+    return result
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
 }
 
 function nextOrder(items: { order: number }[]): number {
   return items.reduce((acc, item) => Math.max(acc, item.order), -1) + 1
 }
 
-function nextColor(members: Member[]): number {
-  const used = new Set(members.map((m) => m.color))
-  for (let color = 1; color <= 6; color += 1) if (!used.has(color)) return color
-  return (members.length % 6) + 1
+/** 旧数据里的文档带 authorId（成员已删），按白名单重建，多余字段丢弃。 */
+function pickDoc(raw: Doc & { authorId?: unknown }): Doc {
+  return {
+    id: raw.id,
+    title: raw.title,
+    parentId: raw.parentId ?? null,
+    kind: raw.kind === 'folder' ? 'folder' : 'doc',
+    content: raw.content ?? '',
+    tagIds: Array.isArray(raw.tagIds) ? raw.tagIds : [],
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
+    order: raw.order ?? 0,
+  }
 }
 
-export class MockStore {
-  private data: Snapshot
-  private readonly file: string
-
+export class Store {
   constructor() {
-    this.file = join(app.getPath('userData'), 'mock-data.json')
-    this.data = this.load()
-  }
-
-  private load(): Snapshot {
-    try {
-      if (!existsSync(this.file)) return createSeed()
-      const parsed = JSON.parse(readFileSync(this.file, 'utf8')) as Persisted
-      if (parsed.version !== DATA_VERSION) return createSeed()
-      return parsed.data
-    } catch {
-      return createSeed()
-    }
-  }
-
-  private persist(): void {
-    const payload: Persisted = { version: DATA_VERSION, data: this.data }
-    const tmp = `${this.file}.tmp`
-    writeFileSync(tmp, JSON.stringify(payload))
-    renameSync(tmp, this.file)
+    this.init()
   }
 
   snapshot(): Snapshot {
-    return structuredClone(this.data)
+    return { documents: readAll<Doc>('documents'), tags: readAll<Tag>('tags') }
   }
 
   reset(): Snapshot {
-    this.data = createSeed()
-    this.persist()
+    transaction(() => {
+      for (const table of TABLES) db.prepare(`DELETE FROM ${table}`).run()
+      this.insertSeed()
+    })
     return this.snapshot()
-  }
-
-  private find<T extends { id: string }>(items: T[], id: string, label: string): T {
-    const item = items.find((candidate) => candidate.id === id)
-    if (!item) throw new Error(`${label}不存在：${id}`)
-    return item
-  }
-
-  // ── 任务 ──────────────────────────────────────────────
-  createTask(input: NewTask): Task {
-    const now = new Date().toISOString()
-    const status = input.status ?? 'todo'
-    const task: Task = {
-      id: randomUUID(),
-      key: nextKey(this.data.tasks, 'T-'),
-      title: input.title.trim(),
-      description: input.description ?? '',
-      status,
-      priority: input.priority ?? 'medium',
-      assigneeId: input.assigneeId ?? null,
-      projectId: input.projectId ?? null,
-      tagIds: input.tagIds ?? [],
-      dueDate: input.dueDate ?? null,
-      createdAt: now,
-      updatedAt: now,
-      completedAt: status === 'done' ? now : null,
-      order: input.order ?? nextOrder(this.data.tasks.filter((t) => t.status === status)),
-    }
-    this.data.tasks.push(task)
-    this.persist()
-    return structuredClone(task)
-  }
-
-  updateTask(id: string, patch: TaskPatch): Task {
-    const task = this.find(this.data.tasks, id, '任务')
-    const now = new Date().toISOString()
-    if (patch.status !== undefined && patch.status !== task.status) {
-      task.completedAt = patch.status === 'done' ? now : null
-    }
-    Object.assign(task, patch, { updatedAt: now })
-    this.persist()
-    return structuredClone(task)
-  }
-
-  removeTask(id: string): void {
-    this.data.tasks = this.data.tasks.filter((task) => task.id !== id)
-    this.persist()
-  }
-
-  // ── 项目 ──────────────────────────────────────────────
-  createProject(input: NewProject): Project {
-    const now = new Date().toISOString()
-    const project: Project = {
-      id: randomUUID(),
-      key: nextKey(this.data.projects, 'P-'),
-      name: input.name.trim(),
-      description: input.description ?? '',
-      status: input.status ?? 'planning',
-      priority: input.priority ?? 'medium',
-      ownerId: input.ownerId ?? null,
-      tagIds: input.tagIds ?? [],
-      startDate: input.startDate ?? null,
-      dueDate: input.dueDate ?? null,
-      createdAt: now,
-      updatedAt: now,
-    }
-    this.data.projects.push(project)
-    this.persist()
-    return structuredClone(project)
-  }
-
-  updateProject(id: string, patch: ProjectPatch): Project {
-    const project = this.find(this.data.projects, id, '项目')
-    Object.assign(project, patch, { updatedAt: new Date().toISOString() })
-    this.persist()
-    return structuredClone(project)
-  }
-
-  removeProject(id: string): void {
-    this.data.projects = this.data.projects.filter((project) => project.id !== id)
-    for (const task of this.data.tasks) if (task.projectId === id) task.projectId = null
-    this.persist()
   }
 
   // ── 文档 ──────────────────────────────────────────────
   createDoc(input: NewDoc): Doc {
     const now = new Date().toISOString()
-    const siblings = this.data.documents.filter((doc) => doc.parentId === (input.parentId ?? null))
+    const siblings = readAll<Doc>('documents').filter((doc) => doc.parentId === (input.parentId ?? null))
     const doc: Doc = {
       id: randomUUID(),
       title: input.title.trim(),
       parentId: input.parentId ?? null,
       kind: input.kind,
       content: input.content ?? (input.kind === 'doc' ? `# ${input.title.trim()}\n\n` : ''),
-      authorId: input.authorId ?? null,
       tagIds: input.tagIds ?? [],
       createdAt: now,
       updatedAt: now,
       order: input.order ?? nextOrder(siblings),
     }
-    this.data.documents.push(doc)
-    this.persist()
+    writeRow('documents', doc)
     return structuredClone(doc)
   }
 
   updateDoc(id: string, patch: DocPatch): Doc {
-    const doc = this.find(this.data.documents, id, '文档')
-    Object.assign(doc, patch, { updatedAt: new Date().toISOString() })
-    this.persist()
-    return structuredClone(doc)
+    const doc = this.findDoc(id)
+    const next = { ...doc, ...patch, updatedAt: new Date().toISOString() }
+    writeRow('documents', next)
+    return structuredClone(next)
   }
 
-  removeDoc(id: string): void {
-    const removed = new Set<string>([id])
-    let grew = true
-    while (grew) {
-      grew = false
-      for (const doc of this.data.documents) {
-        if (doc.parentId && removed.has(doc.parentId) && !removed.has(doc.id)) {
-          removed.add(doc.id)
-          grew = true
-        }
-      }
-    }
-    this.data.documents = this.data.documents.filter((doc) => !removed.has(doc.id))
-    this.persist()
-  }
-
-  // ── 成员 ──────────────────────────────────────────────
-  createMember(input: Pick<Member, 'name'> & Partial<Omit<Member, 'id'>>): Member {
-    const member: Member = {
-      id: randomUUID(),
-      name: input.name.trim(),
-      role: input.role ?? '',
-      color: input.color ?? nextColor(this.data.members),
-      isMe: false,
-    }
-    this.data.members.push(member)
-    this.persist()
-    return structuredClone(member)
-  }
-
-  updateMember(id: string, patch: MemberPatch): Member {
-    const member = this.find(this.data.members, id, '成员')
-    Object.assign(member, patch, { isMe: member.isMe })
-    this.persist()
-    return structuredClone(member)
-  }
-
-  removeMember(id: string): void {
-    const member = this.find(this.data.members, id, '成员')
-    if (member.isMe) throw new Error('不能删除本机用户')
-    this.data.members = this.data.members.filter((candidate) => candidate.id !== id)
-    for (const task of this.data.tasks) if (task.assigneeId === id) task.assigneeId = null
-    for (const project of this.data.projects) if (project.ownerId === id) project.ownerId = null
-    for (const doc of this.data.documents) if (doc.authorId === id) doc.authorId = null
-    this.persist()
+  /** 删除一棵子树（含自身），返回被删的全部 id。 */
+  removeDoc(id: string): string[] {
+    const removed = collectSubtree(readAll<Doc>('documents'), id)
+    transaction(() => {
+      for (const target of removed) deleteRow('documents', target)
+    })
+    return removed
   }
 
   // ── 标签 ──────────────────────────────────────────────
   createTag(input: NewTag): Tag {
     const tag: Tag = { id: randomUUID(), name: input.name.trim(), color: input.color }
-    this.data.tags.push(tag)
-    this.persist()
+    writeRow('tags', tag)
     return structuredClone(tag)
   }
 
   updateTag(id: string, patch: Partial<Tag>): Tag {
-    const tag = this.find(this.data.tags, id, '标签')
-    Object.assign(tag, patch)
-    this.persist()
-    return structuredClone(tag)
+    const tag = this.findTag(id)
+    const next = { ...tag, ...patch }
+    writeRow('tags', next)
+    return structuredClone(next)
   }
 
   removeTag(id: string): void {
-    this.data.tags = this.data.tags.filter((tag) => tag.id !== id)
-    for (const task of this.data.tasks) task.tagIds = task.tagIds.filter((tagId) => tagId !== id)
-    for (const project of this.data.projects)
-      project.tagIds = project.tagIds.filter((tagId) => tagId !== id)
-    for (const doc of this.data.documents) doc.tagIds = doc.tagIds.filter((tagId) => tagId !== id)
-    this.persist()
+    this.findTag(id)
+    transaction(() => {
+      deleteRow('tags', id)
+      for (const doc of readAll<Doc>('documents')) {
+        if (!doc.tagIds.includes(id)) continue
+        writeRow('documents', { ...doc, tagIds: doc.tagIds.filter((tagId) => tagId !== id) })
+      }
+    })
   }
 
-  // ── 视图 ──────────────────────────────────────────────
-  createTaskView(input: NewTaskView): TaskView {
-    const view: TaskView = {
-      id: randomUUID(),
-      name: input.name.trim(),
-      builtIn: false,
-      scope: input.scope,
-      statuses: input.statuses,
-      due: input.due,
-      order: nextOrder(this.data.taskViews),
+  // ── 私有 ──────────────────────────────────────────────
+  /**
+   * 初始化只做一次，用 app_kv 里的 seeded 标记判断；「实体表非空」不可靠——
+   * 用户删光全部数据后重启，表为空但不该重新灌演示数据。
+   */
+  private init(): void {
+    if (kvGet('seeded')) return
+    if (this.importLegacyJson()) {
+      kvSet('seeded', '1')
+      return
     }
-    this.data.taskViews.push(view)
-    this.persist()
-    return structuredClone(view)
+    this.insertSeed()
+    kvSet('seeded', '1')
   }
 
-  removeTaskView(id: string): void {
-    const view = this.find(this.data.taskViews, id, '视图')
-    if (view.builtIn) throw new Error('内置视图不能删除')
-    this.data.taskViews = this.data.taskViews.filter((candidate) => candidate.id !== id)
-    this.persist()
-  }
-
-  createProjectView(input: NewProjectView): ProjectView {
-    const view: ProjectView = {
-      id: randomUUID(),
-      name: input.name.trim(),
-      builtIn: false,
-      scope: input.scope,
-      statuses: input.statuses,
-      order: nextOrder(this.data.projectViews),
+  private importLegacyJson(): boolean {
+    const file = join(app.getPath('userData'), 'mock-data.json')
+    if (!existsSync(file)) return false
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8')) as LegacyFile
+      const docs = parsed.version === 1 ? (parsed.data.documents ?? []) : []
+      const tags = parsed.version === 1 ? (parsed.data.tags ?? []) : []
+      if (docs.length === 0 && tags.length === 0) return false
+      transaction(() => {
+        for (const doc of docs) writeRow('documents', pickDoc(doc))
+        for (const tag of tags) writeRow('tags', tag)
+      })
+      unlinkSync(file)
+      return true
+    } catch {
+      return false // 旧文件保留,下次启动重试
     }
-    this.data.projectViews.push(view)
-    this.persist()
-    return structuredClone(view)
   }
 
-  removeProjectView(id: string): void {
-    const view = this.find(this.data.projectViews, id, '视图')
-    if (view.builtIn) throw new Error('内置视图不能删除')
-    this.data.projectViews = this.data.projectViews.filter((candidate) => candidate.id !== id)
-    this.persist()
+  private insertSeed(): void {
+    const seed = createSeed()
+    transaction(() => {
+      for (const doc of seed.documents) writeRow('documents', doc)
+      for (const tag of seed.tags) writeRow('tags', tag)
+    })
+  }
+
+  private findDoc(id: string): Doc {
+    const row = db.prepare('SELECT data FROM documents WHERE id = ?').get(id)
+    if (!row) throw new Error(`文档不存在:${id}`)
+    return JSON.parse(String(row.data)) as Doc
+  }
+
+  private findTag(id: string): Tag {
+    const row = db.prepare('SELECT data FROM tags WHERE id = ?').get(id)
+    if (!row) throw new Error(`标签不存在:${id}`)
+    return JSON.parse(String(row.data)) as Tag
   }
 }

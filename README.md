@@ -1,22 +1,19 @@
 # Daix Workspace
 
-只支持桌面的模块化工作台：一个外壳加五个模块（概览、任务、文档、项目、设置），外观完全由 CSS 自定义属性驱动。
+只支持桌面的模块化工作台：一个外壳加三个模块（概览、文档、设置），外观完全由 CSS 自定义属性驱动，数据统一存本机 SQLite。
 
 ![概览](docs/screenshots/01-overview-dark.png)
 
-| 任务列表                                        | 任务看板                                         |
-| ----------------------------------------------- | ------------------------------------------------ |
-| ![任务列表](docs/screenshots/02-tasks-list.png) | ![任务看板](docs/screenshots/03-tasks-board.png) |
-
-| 文档                                  | 外观设置                                             |
-| ------------------------------------- | ---------------------------------------------------- |
-| ![文档](docs/screenshots/04-docs.png) | ![外观](docs/screenshots/06-settings-appearance.png) |
+| 文档                                          | 文档检查器                                     |
+| --------------------------------------------- | --------------------------------------------- |
+| ![文档](docs/screenshots/02-docs.png)         | ![检查器](docs/screenshots/03-docs-inspector.png) |
 
 ## 技术栈
 
 | 项                         | 版本            | 说明                               |
 | -------------------------- | --------------- | ---------------------------------- |
 | Electron                   | 45.6.1          | Chromium 156 / Node 24             |
+| node:sqlite                | SQLite 3.54.1   | Node 24 内置，持久化零新依赖       |
 | Vue                        | 3.5.47          | 3.6 仍是 RC，不上                  |
 | TypeScript                 | 6.0.3           | 见下方「为什么不是 TS 7」          |
 | Vite                       | 8.4.2           | Rolldown + Oxc                     |
@@ -44,7 +41,7 @@ pnpm shot     # 用 Playwright 驱动真实窗口，产出 docs/screenshots/*.pn
 pnpm typecheck   # vue-tsc + tsc
 pnpm lint        # oxlint
 pnpm format      # prettier
-pnpm smoke       # 驱动真实窗口做一次功能冒烟（新建任务、切主题、禁用模块、重启后仍在）
+pnpm smoke       # 驱动真实窗口做一次功能冒烟（新建文档、切主题、禁用模块、窗口尺寸持久化、重启后仍在）
 ```
 
 ### 环境相关的三件事
@@ -61,12 +58,13 @@ pnpm smoke       # 驱动真实窗口做一次功能冒烟（新建任务、切�
 
 ```
 src/
-├─ main/            主进程：窗口、设置、mock 数据、IPC
+├─ main/            主进程：窗口、设置、SQLite 存储、IPC
 │  ├─ index.ts      应用生命周期
-│  ├─ window.ts     无边框窗口、系统主题同步
-│  ├─ settings.ts   外观与模块管理的持久化
-│  ├─ store.ts      mock 数据的读写与持久化
-│  ├─ seed.ts       演示数据（日期相对今天生成）
+│  ├─ window.ts     无边框窗口、系统主题同步、窗口状态持久化
+│  ├─ db.ts         workbench.db 的开库、迁移与 app_kv
+│  ├─ store.ts      数据存储：文档与标签的读写（SQLite 实现）
+│  ├─ settings.ts   外观与模块开关（存 app_kv）
+│  ├─ seed.ts       演示数据（文档树 + 标签）
 │  └─ ipc.ts        所有 IPC handler
 ├─ preload/         contextBridge：一条消息一个方法
 ├─ shared/          主进程、预加载、渲染进程共用的类型与通道名
@@ -75,9 +73,19 @@ src/
    ├─ shell/        外壳：标题栏、导航栏、侧边栏、检查器、状态栏、命令面板、注册表
    ├─ ui/           手写的界面组件（菜单与弹层用平台原生能力）
    ├─ data/         数据服务、实体缓存、派生选择器
-   ├─ modules/      五个模块，每个模块有自己的 manifest
+   ├─ modules/      概览、文档、设置三个模块，每个模块有自己的 manifest
    └─ lib/          日期、快捷键、文本等小工具
 ```
+
+## 持久化
+
+全部持久化只落 `userData/workbench.db` 一个文件（`node:sqlite`，WAL 模式），见 [ADR 0007](docs/adr/0007-sqlite-persistence.md)：
+
+- **实体表** `documents`、`tags`：每行 `id + data(JSON)`，一个实体一行；要 SQL 筛选时用 SQLite 的 JSON 函数加表达式索引，写入格式不用动。
+- **`app_kv`**：`settings`（外观与模块开关）、`window`（窗口几何与是否最大化）。
+- **`schema_migrations`**：启动时按序号补跑迁移数组。
+
+首次启动遇到旧版 `settings.json` / `mock-data.json` 会自动迁入数据库并删除原文件。窗口大小与位置在调整后 500ms 落库、关闭时同步补写；下次启动先校验窗口落在某个显示器的可见范围内再还原，最大化状态单独记录（还原尺寸只在非最大化时写）。
 
 ## 设计变量
 
@@ -114,36 +122,34 @@ src/
 ## 数据流
 
 ```
-模块 ──读──▶ 实体缓存（渲染进程，ref + computed）
-  └──写──▶ 数据服务（window.workbench.tasks.update 等）
-             └─ IPC ─▶ 主进程 mock store ─▶ userData/mock-data.json
+模块 ──读──▶ 实体缓存（渲染进程，shallowRef + computed）
+  └──写──▶ 数据服务（window.workbench.documents.update 等）
+             └─ IPC ─▶ 主进程 SQLite（workbench.db）
                         （返回更新后的实体）──▶ 实体缓存换掉那一条
 ```
 
-项目进度、概览指标、逾期数量都是 `computed` 从实体缓存实时算，不单独存一份。外观与模块设置存在 `userData/settings.json`；任务、文档等演示数据存在 `userData/mock-data.json`，重启后仍在，可以在「设置 → 关于 → 恢复演示数据」里重置。
+标签统计、概览指标等派生值都是 `computed` 从实体缓存实时算，不单独存一份。外观与模块开关存在 `app_kv` 的 `settings` 键；文档与标签的演示数据存在实体表里，重启后仍在，可以在「设置 → 关于 → 恢复演示数据」里重置。
 
 ## 键盘
 
-| 快捷键       | 动作                                 |
-| ------------ | ------------------------------------ |
-| `Ctrl/⌘ K`   | 命令面板                             |
-| `Ctrl/⌘ B`   | 展开 / 收起模块侧边栏                |
-| `Ctrl/⌘ \\`  | 展开 / 收起检查器                    |
-| `Ctrl/⌘ ,`   | 打开外观设置                         |
-| `Ctrl/⌘ 1…5` | 按顺序切换模块                       |
-| `Ctrl/⌘ N`   | 在当前模块新建（任务 / 文档 / 项目） |
+| 快捷键       | 动作                     |
+| ------------ | ------------------------ |
+| `Ctrl/⌘ K`   | 命令面板                 |
+| `Ctrl/⌘ B`   | 展开 / 收起模块侧边栏    |
+| `Ctrl/⌘ \`   | 展开 / 收起检查器        |
+| `Ctrl/⌘ ,`   | 打开外观设置             |
+| `Ctrl/⌘ 1…3` | 按顺序切换模块           |
+| `Ctrl/⌘ N`   | 新建文档                 |
 
 菜单：`↑` `↓` `Home` `End` 移动，`Enter` 执行，`Esc` 关闭并把焦点还给触发按钮；`Tab` 直接离开菜单。
 
 ## 这一版没做的
 
 - 打包与签名（electron-builder 未配置）
-- 保存自定义视图（数据结构已经预留，界面只做了内置视图）
-- 看板列内的手动排序与列表行拖拽
 - 通知中心与提醒
 - 国际化（文案已按模块集中，但没有接 `vue-i18n`）
 - 自动更新
-- 数据层换成 SQLite（接口边界已经固定，换的时候外壳和模块不用改）
+- 文档树的展开状态是会话内的，重启后收起
 
 ## 已知限制
 
@@ -161,3 +167,4 @@ src/
   - [0004 数据只存在本机](docs/adr/0004-local-data-service.md)
   - [0005 全局状态用 Vue 内置响应式](docs/adr/0005-vue-builtin-state.md)
   - [0006 弹层与对话框用平台原生能力](docs/adr/0006-native-overlays.md)
+  - [0007 持久化统一进 SQLite](docs/adr/0007-sqlite-persistence.md)

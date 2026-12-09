@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { ChevronRight, FilePlus, FileText, Folder, FolderPlus, Search } from '@lucide/vue'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiInput from '@renderer/ui/UiInput.vue'
+import UiListRow from '@renderer/ui/UiListRow.vue'
 import { createDoc, createFolder } from '../actions'
 import {
   docCount,
@@ -36,17 +37,15 @@ const hasSearch = computed(() => search.value.trim().length > 0)
     <p class="docs-sidebar__hint">{{ docCount }} 篇文档 · {{ folderCount }} 个文件夹</p>
 
     <div v-if="hasSearch" class="docs-sidebar__list">
-      <button
+      <UiListRow
         v-for="doc in searchResults"
         :key="doc.id"
-        type="button"
-        class="doc-row"
-        :class="{ 'is-active': selectedDocId === doc.id }"
+        :active="selectedDocId === doc.id"
         @click="selectDoc(doc.id)"
       >
-        <FileText class="doc-row__icon" aria-hidden="true" />
-        <span class="doc-row__title">{{ doc.title }}</span>
-      </button>
+        <template #prefix><FileText class="doc-row__icon" aria-hidden="true" /></template>
+        {{ doc.title }}
+      </UiListRow>
       <p v-if="searchResults.length === 0" class="docs-sidebar__empty">没有匹配的文档</p>
     </div>
 
@@ -59,7 +58,7 @@ const hasSearch = computed(() => search.value.trim().length > 0)
           'is-active': selectedDocId === row.doc.id,
           'is-folder': row.doc.kind === 'folder',
         }"
-        :style="{ paddingInlineStart: 6 + row.depth * 14 + 'px' }"
+        :style="{ paddingInlineStart: 'calc(var(--tree-indent-base) + ' + row.depth + ' * var(--tree-indent-step))' }"
         role="treeitem"
         tabindex="0"
         :aria-expanded="row.doc.kind === 'folder' ? row.expanded : undefined"

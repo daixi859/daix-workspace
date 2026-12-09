@@ -1,5 +1,3 @@
-import type { DueScope } from '@shared/types'
-
 /** 本地时区下的 YYYY-MM-DD。不走 toISOString，避免时区把日期挪走。 */
 export function toIsoDay(date: Date): string {
   const y = date.getFullYear()
@@ -40,16 +38,6 @@ export function endOfWeek(iso: string): string {
   return addDays(startOfWeek(iso), 6)
 }
 
-export type DueScopeOf = DueScope
-
-export function dueScope(dueDate: string | null, now: string = today()): DueScope {
-  if (!dueDate) return 'none'
-  if (dueDate < now) return 'overdue'
-  if (dueDate === now) return 'today'
-  if (dueDate <= endOfWeek(now)) return 'week'
-  return 'later'
-}
-
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
 export function formatDay(iso: string, now: string = today()): string {
@@ -74,15 +62,6 @@ export function formatDayCompact(iso: string, now: string = today()): string {
     : String(date.getFullYear()).slice(2) + '/' + month + '/' + day
 }
 
-/** 到期日：最近的用「今天 / 明天 / 昨天」，其余用短日期。 */
-export function formatDue(iso: string, now: string = today()): string {
-  const delta = diffDays(iso, now)
-  if (delta === 0) return '今天'
-  if (delta === 1) return '明天'
-  if (delta === -1) return '昨天'
-  return formatDayCompact(iso, now)
-}
-
 export function formatWeekday(iso: string): string {
   return WEEKDAYS[parseDay(iso).getDay()] ?? ''
 }
@@ -97,9 +76,4 @@ export function formatDateTime(iso: string, now: string = today()): string {
   if (delta === 0) return '今天 ' + time
   if (delta === -1) return '昨天 ' + time
   return formatDay(day, now) + ' ' + time
-}
-
-/** 逾期天数：已逾期返回正数。 */
-export function overdueDays(dueDate: string, now: string = today()): number {
-  return diffDays(now, dueDate)
 }

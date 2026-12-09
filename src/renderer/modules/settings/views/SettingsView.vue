@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import { SETTINGS_SECTIONS } from '../sections'
 import AboutSection from './AboutSection.vue'
 import AppearanceSection from './AppearanceSection.vue'
-import MembersSection from './MembersSection.vue'
 import ModulesSection from './ModulesSection.vue'
 import ShortcutsSection from './ShortcutsSection.vue'
 import TagsSection from './TagsSection.vue'
@@ -24,7 +23,6 @@ const meta = computed(
     <div class="module__body settings__body">
       <AppearanceSection v-if="section === 'appearance'" />
       <ModulesSection v-else-if="section === 'modules'" />
-      <MembersSection v-else-if="section === 'members'" />
       <TagsSection v-else-if="section === 'tags'" />
       <ShortcutsSection v-else-if="section === 'shortcuts'" />
       <AboutSection v-else />

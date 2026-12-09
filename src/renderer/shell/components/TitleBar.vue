@@ -56,7 +56,7 @@ const themeLabel = computed(() =>
     <div class="titlebar__center">
       <button type="button" class="titlebar__search" @click="paletteOpen = true">
         <Search aria-hidden="true" />
-        <span>搜索任务、文档，或运行命令</span>
+        <span>搜索文档，或运行命令</span>
         <UiKbd :keys="formatShortcut('Mod+K')" />
       </button>
     </div>

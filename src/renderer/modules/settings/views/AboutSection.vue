@@ -7,6 +7,7 @@ import { service } from '@renderer/data/service'
 import { toast } from '@renderer/shell/state'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiDialog from '@renderer/ui/UiDialog.vue'
+import SettingsSection from '../components/SettingsSection.vue'
 
 const info = ref<AppInfo | null>(null)
 const confirming = ref(false)
@@ -22,19 +23,17 @@ async function reset(): Promise<void> {
 }
 
 const counts = () => ({
-  tasks: entities.tasks.value.length,
-  projects: entities.projects.value.length,
-  documents: entities.documents.value.length,
+  documents: entities.documents.value.filter((doc) => doc.kind === 'doc').length,
+  tags: entities.tags.value.length,
 })
 </script>
 
 <template>
-  <section class="settings__group">
-    <h2 class="settings__group-title">关于</h2>
+  <SettingsSection title="关于">
     <p class="settings__group-hint">
       Daix Workspace 0.1.0 —
-      只支持桌面的模块化工作台。这一版的外观、模块、成员与标签变更会保存在本机，
-      任务、文档、项目等演示数据同样保存在本机。
+      只支持桌面的模块化工作台。这一版的外观、模块开关与窗口状态保存在本机数据库，
+      文档与标签的演示数据同样保存在本机。
     </p>
 
     <dl class="about-grid">
@@ -61,8 +60,7 @@ const counts = () => ({
       <div class="about-row">
         <dt>数据量</dt>
         <dd>
-          {{ counts().tasks }} 条任务 · {{ counts().projects }} 个项目 ·
-          {{ counts().documents }} 篇文档
+          {{ counts().documents }} 篇文档 · {{ counts().tags }} 个标签
         </dd>
       </div>
     </dl>
@@ -72,14 +70,14 @@ const counts = () => ({
         恢复演示数据
       </UiButton>
       <p class="about-actions__hint">
-        会把任务、项目、文档、成员、标签与视图恢复成初始数据，外观设置不受影响。
+        会把文档与标签恢复成初始演示数据，外观与模块开关不受影响。
       </p>
     </div>
 
     <UiDialog
       v-model:open="confirming"
       title="恢复演示数据？"
-      description="当前的任务、项目、文档改动会丢失，且无法撤销。"
+      description="当前的文档与标签改动会丢失，且无法撤销。"
       size="sm"
       :dismissable="false"
     >
@@ -88,7 +86,7 @@ const counts = () => ({
         <UiButton variant="danger" @click="reset">恢复数据</UiButton>
       </template>
     </UiDialog>
-  </section>
+  </SettingsSection>
 </template>
 
 <style>

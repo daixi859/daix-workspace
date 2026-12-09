@@ -1,77 +1,48 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { entities, me } from '@renderer/data/entities'
-import { activeProjects, overdueTasks } from '@renderer/data/selectors'
-import { overdueDays, startOfWeek, today } from '@renderer/lib/date'
+import { entities } from '@renderer/data/entities'
+import { docsUpdatedSince } from '@renderer/data/selectors'
+import { startOfWeek, today } from '@renderer/lib/date'
 
-const props = defineProps<{ scope: 'all' | 'mine' }>()
-
-const mine = computed(() => (props.scope === 'mine' ? (me.value?.id ?? null) : null))
 const weekStart = computed(() => startOfWeek(today()))
 
-const completedThisWeek = computed(
-  () =>
-    entities.tasks.value.filter(
-      (task) =>
-        task.completedAt !== null &&
-        task.completedAt.slice(0, 10) >= weekStart.value &&
-        (mine.value === null || task.assigneeId === mine.value),
-    ).length,
+const docTotal = computed(() =>
+  entities.documents.value.filter((doc) => doc.kind === 'doc').length,
 )
-
-const activeCount = computed(
-  () =>
-    activeProjects.value.filter((project) => mine.value === null || project.ownerId === mine.value)
-      .length,
+const folderTotal = computed(() =>
+  entities.documents.value.filter((doc) => doc.kind === 'folder').length,
 )
-
-const overdueCount = computed(
-  () =>
-    overdueTasks.value.filter((task) => mine.value === null || task.assigneeId === mine.value)
-      .length,
+const updatedThisWeek = computed(() => docsUpdatedSince(weekStart.value).length)
+const taggedDocs = computed(() =>
+  entities.documents.value.filter((doc) => doc.kind === 'doc' && doc.tagIds.length > 0).length,
 )
-
-const oldestOverdue = computed(() => {
-  const list = overdueTasks.value.filter(
-    (task) => mine.value === null || task.assigneeId === mine.value,
-  )
-  if (!list.length) return 0
-  return Math.max(...list.map((task) => overdueDays(task.dueDate ?? today())))
-})
-
-const docsThisWeek = computed(
-  () =>
-    entities.documents.value.filter(
-      (doc) =>
-        doc.kind === 'doc' &&
-        doc.updatedAt.slice(0, 10) >= weekStart.value &&
-        (mine.value === null || doc.authorId === mine.value),
-    ).length,
+const wordTotal = computed(() =>
+  entities.documents.value.reduce(
+    (sum, doc) => sum + (doc.kind === 'doc' ? doc.content.replace(/\s/g, '').length : 0),
+    0,
+  ),
 )
 
 const cells = computed(() => [
   {
-    label: props.scope === 'mine' ? '我本周完成' : '本周完成',
-    value: completedThisWeek.value,
-    hint:
-      entities.tasks.value.filter((task) => mine.value === null || task.assigneeId === mine.value)
-        .length + ' 条任务',
+    label: '文档',
+    value: docTotal.value,
+    hint: folderTotal.value + ' 个文件夹',
   },
   {
-    label: props.scope === 'mine' ? '我负责的项目' : '进行中项目',
-    value: activeCount.value,
-    hint: entities.projects.value.length + ' 个项目',
+    label: '本周更新',
+    value: updatedThisWeek.value,
+    hint: updatedThisWeek.value ? '持续写作中' : '本周还没有更新',
   },
   {
-    label: props.scope === 'mine' ? '我的逾期' : '逾期任务',
-    value: overdueCount.value,
-    hint: overdueCount.value ? '最久 ' + oldestOverdue.value + ' 天' : '没有逾期',
-    tone: overdueCount.value ? 'danger' : 'muted',
+    label: '已打标',
+    value: taggedDocs.value,
+    hint: entities.tags.value.length + ' 个标签',
   },
   {
-    label: props.scope === 'mine' ? '我更新的文档' : '本周更新文档',
-    value: docsThisWeek.value,
-    hint: entities.documents.value.filter((doc) => doc.kind === 'doc').length + ' 篇文档',
+    label: '总字数',
+    value: wordTotal.value,
+    hint: '约 ' + (Math.round(wordTotal.value / 100) / 10).toFixed(1) + ' 千字',
   },
 ])
 </script>
@@ -80,7 +51,7 @@ const cells = computed(() => [
   <dl class="stat-strip">
     <div v-for="cell in cells" :key="cell.label" class="stat">
       <dt class="stat__label">{{ cell.label }}</dt>
-      <dd class="stat__value" :data-tone="cell.tone ?? 'default'">{{ cell.value }}</dd>
+      <dd class="stat__value">{{ cell.value }}</dd>
       <dd class="stat__hint">{{ cell.hint }}</dd>
     </div>
   </dl>
@@ -122,10 +93,6 @@ const cells = computed(() => [
   font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
   line-height: 1.15;
-}
-
-.stat__value[data-tone='danger'] {
-  color: var(--color-danger);
 }
 
 .stat__hint {
