@@ -1,6 +1,7 @@
 import { BrowserWindow, ipcMain, shell } from 'electron'
 import {
   IPC,
+  type CommunityConfigInput,
   type CrmCredentialsInput,
   type CrmResult,
   type CrmSessionInfo,
@@ -10,7 +11,9 @@ import {
   type IterationPeriod,
   type PlmPaths,
   type PlmVersion,
+  type PostQuery,
   type ProxyData,
+  type PullRequest,
   type Service,
   type ServicesState,
 } from '@shared/api'
@@ -21,6 +24,10 @@ import { CrmError, clearCrmSession, crmSessionState, ensureCrmLogin } from './se
 import { credentialsStatus, saveCredentials } from './services/crm-credentials'
 import { fetchIterationTasks } from './services/crm-tasks'
 import { fetchUnsubmittedCount, fetchWeekHours, fillWorkHours } from './services/crm-workhour'
+import { CommunityError } from './services/community-client'
+import { configInfo, saveConfig } from './services/community-config'
+import { cancelPull, pullState, startPull } from './services/community-pull'
+import { postDetail, queryPosts, stats as communityStats } from './services/community-store'
 import { fetchOvertimeSummary } from './services/dingtalk-overtime'
 import { sampleStats, serviceRunner } from './services/plm-runner'
 import { loadPaths, loadServicesState, savePaths, saveServicesState } from './services/plm-config'
@@ -31,12 +38,12 @@ function currentWindow(): BrowserWindow | null {
   return BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null
 }
 
-/** 结果信封：服务层抛错统一转成结构，渲染端按字段分流，不需要 try/catch。CRM 与服务管理共用。 */
+/** 结果信封：服务层抛错统一转成结构，渲染端按字段分流，不需要 try/catch。CRM、服务管理与社群共用。 */
 async function opResult<T>(run: () => Promise<T>): Promise<CrmResult<T>> {
   try {
     return { ok: true, data: await run() }
   } catch (error) {
-    if (error instanceof CrmError) {
+    if (error instanceof CrmError || error instanceof CommunityError) {
       return {
         ok: false,
         message: error.message,
@@ -192,6 +199,23 @@ export function registerIpc(): void {
       return synced
     }),
   )
+
+  // ── 里海的朋友们模块 ──────────────────────────────────
+  ipcMain.handle(IPC.communityStats, () => communityStats())
+  ipcMain.handle(IPC.communityList, (_event, query: PostQuery) => queryPosts(query))
+  ipcMain.handle(IPC.communityDetail, (_event, id: string) => postDetail(id))
+  ipcMain.handle(IPC.communityConfig, () => configInfo())
+  ipcMain.handle(IPC.communityConfigSet, (_event, input: CommunityConfigInput) =>
+    opResult(() => saveConfig(input)),
+  )
+  ipcMain.handle(IPC.communityPull, (_event, request: PullRequest) =>
+    opResult(async () => {
+      await startPull(request)
+      return null
+    }),
+  )
+  ipcMain.handle(IPC.communityPullCancel, () => cancelPull())
+  ipcMain.handle(IPC.communityPullState, () => pullState())
 
   ipcMain.on(IPC.windowMinimize, () => currentWindow()?.minimize())
   ipcMain.on(IPC.windowToggleMaximize, () => {

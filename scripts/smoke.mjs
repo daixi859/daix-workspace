@@ -24,10 +24,14 @@ async function launch() {
 
 let { app, page } = await launch()
 
-// 1. 把窗口改成 1300×800，等防抖（500ms）把窗口状态落库
+// 1. 把窗口改成 1300×800，等防抖（500ms）把窗口状态落库。
+// 125% 缩放下列无边框窗口的 setSize 与 getSize 本身差几个像素，期望值以设置后实际读到的为准。
 await app.evaluate(({ BrowserWindow }) => {
   BrowserWindow.getAllWindows()[0].setSize(1300, 800)
 })
+const expectedSize = await app.evaluate(({ BrowserWindow }) =>
+  BrowserWindow.getAllWindows()[0].getSize(),
+)
 await page.waitForTimeout(900)
 
 // 1.5 F12 切换 DevTools（主进程 before-input-event 拦截）。
@@ -104,6 +108,40 @@ await page.waitForTimeout(500)
 const path = await page.evaluate(() => window.location.hash)
 check('禁用后路由回到概览', path === '#/overview', path)
 
+// 4.6 里海的朋友们：空归档给引导，设置里有它的分区
+await page.click('.rail__item[aria-label="里海的朋友们"]')
+await page.waitForSelector('.community', { timeout: 10000 })
+await page.waitForSelector('.community .ui-empty__title', { timeout: 10000 })
+const emptyTip = (await page.locator('.community .ui-empty__title').textContent()) ?? ''
+check('里海的朋友们显示空归档引导', emptyTip.includes('还没有动态'), emptyTip)
+
+// 清除筛选要把搜索框一起清空：防抖里的旧词不能再写回 keyword
+const search = page.locator('input[aria-label="搜索动态"]')
+await search.fill('茅台')
+await page.waitForTimeout(500)
+await page.click('.community-sidebar button:has-text("清除筛选")')
+await page.waitForTimeout(100)
+const searchValue = await search.inputValue()
+check('清除筛选后搜索框为空', searchValue === '', searchValue)
+
+await page.click('.rail__item[aria-label="设置"]')
+await page.waitForSelector('.settings')
+await page.waitForTimeout(200)
+const communitySection = await page
+  .locator('.settings-nav__item', { hasText: '里海的朋友们' })
+  .count()
+check('设置里有里海的朋友们分区', communitySection === 1, String(communitySection))
+
+// 4.7 未配置 Cookie 时按 F5：提示并跳到社群设置分区
+await page.click('.rail__item[aria-label="里海的朋友们"]')
+await page.waitForSelector('.community')
+// 焦点在搜索框里也要能按 F5
+await page.click('input[aria-label="搜索动态"]')
+await page.keyboard.press('F5')
+await page.waitForTimeout(800)
+const afterF5 = await page.evaluate(() => window.location.hash)
+check('未配置时快捷拉取跳到社群设置', afterF5 === '#/settings/community', afterF5)
+
 // 5. 重启：窗口尺寸、文档数据、模块开关都要还在
 await app.close()
 ;({ app, page } = await launch())
@@ -113,10 +151,14 @@ const size = await app.evaluate(({ BrowserWindow }) => {
   const [width, height] = win.getSize()
   return { width, height }
 })
+// 125% 缩放下无边框窗口每次设置尺寸都会多出 1~2 像素（DPI 取整），这里留几像素容差；
+// 真正丢了状态会退回默认的 1440×900，差得远，测得出。
+const WINDOW_SIZE_TOLERANCE = 12
 check(
   '重启后窗口尺寸恢复',
-  size.width === 1300 && size.height === 800,
-  size.width + 'x' + size.height,
+  Math.abs(size.width - expectedSize[0]) <= WINDOW_SIZE_TOLERANCE &&
+    Math.abs(size.height - expectedSize[1]) <= WINDOW_SIZE_TOLERANCE,
+  size.width + 'x' + size.height + '（设置后 ' + expectedSize.join('x') + '）',
 )
 
 const fontApplied = await page.evaluate(() =>

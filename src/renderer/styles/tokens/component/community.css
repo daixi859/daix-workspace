@@ -1,0 +1,20 @@
+/* 组件变量：里海的朋友们模块的动态卡片、评论与拉取进度。 */
+:root {
+  --post-avatar: 36px;
+  --post-avatar-sm: 22px;
+  --post-card-pad: var(--space-6);
+  --post-card-gap: var(--space-4);
+  /* 正文折叠后的最大高度；超出了才出现「展开」。 */
+  --post-body-max: 240px;
+  --post-grid-gap: var(--space-2);
+  --post-grid-thumb: 148px;
+  --post-thumb-max: 320px;
+  --post-file-badge: 36px;
+  /* 楼中楼回复相对顶层评论的缩进。 */
+  --post-thread-indent: var(--space-9);
+  /* 动态流的最大宽度：再宽一行字就太长了。 */
+  --community-stream-w: 760px;
+  --community-progress-w: 96px;
+  --community-progress-h: 4px;
+  --community-lightbox-margin: 24px;
+}

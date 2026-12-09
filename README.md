@@ -1,6 +1,6 @@
 # Workspace
 
-只支持桌面的模块化工作台：一个外壳加五个模块（概览、CRM、文档、服务管理、设置），外观完全由 CSS 自定义属性驱动，数据统一存本机 SQLite。
+只支持桌面的模块化工作台：一个外壳加六个模块（概览、CRM、文档、服务管理、里海的朋友们、设置），外观完全由 CSS 自定义属性驱动，数据统一存本机 SQLite。
 
 ![概览](docs/screenshots/01-overview-dark.png)
 
@@ -68,7 +68,7 @@ pnpm dist:dir   # 只解出免安装目录 dist/win-unpacked，用来快速验�
 
 - 配置在 `electron-builder.yml`：NSIS 安装版（可选安装目录、建桌面与开始菜单快捷方式）和 portable 便携版各一份。
 - 主进程、预加载与渲染层都已由 electron-vite 打成 bundle，`files` 因此排除了 `node_modules`，包体只含 `out/` 与 `package.json`。
-- `electronDist` 指向 `node_modules/electron/dist`，用的是开发时的同一个运行时，离线也能打。重装依赖后该目录可能被清掉，先跑 `node node_modules/electron/install.js` 补回。
+- `electronDist` 指向 `node_modules/electron/dist`，用的是开发时的同一个运行时，离线也能打。重装依赖后该目录可能被清掉，先跑 `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js` 补回：直连默认源会 fetch failed，带镜像地址能命中本机的下载缓存。
 - 图标在 `resources/`，由 `extraResources` 放到安装包的 `resources` 根目录；`resourcePath()` 开发时读项目根，打包后读 `process.resourcesPath`。
 
 ## 关闭与退出
@@ -88,7 +88,7 @@ src/
 │  ├─ store.ts      数据存储：文档与标签的读写（SQLite 实现）
 │  ├─ settings.ts   外观与模块开关（存 app_kv）
 │  ├─ seed.ts       演示数据（文档树 + 标签）
-│  ├─ services/     CRM 客户端、凭证、工时登记、钉钉考勤统计与 PLM 进程管理、代理同步
+│  ├─ services/     CRM 客户端、凭证、工时登记、钉钉考勤统计与 PLM 进程管理、代理同步、社群归档与拉取
 │  └─ ipc.ts        所有 IPC handler
 ├─ preload/         contextBridge：一条消息一个方法
 ├─ shared/          主进程、预加载、渲染进程共用的类型与通道名
@@ -97,7 +97,7 @@ src/
    ├─ shell/        外壳：标题栏、导航栏、侧边栏、检查器、状态栏、注册表
    ├─ ui/           手写的界面组件（菜单与弹层用平台原生能力）
    ├─ data/         数据服务、实体缓存、派生选择器
-   ├─ modules/      概览、CRM、文档、设置四个模块，每个模块有自己的 manifest
+   ├─ modules/      概览、CRM、文档、服务管理、里海的朋友们、设置六个模块，每个模块有自己的 manifest
    └─ lib/          日期、快捷键、文本等小工具
 ```
 
@@ -106,6 +106,7 @@ src/
 全部持久化只落 `userData/workbench.db` 一个文件（`node:sqlite`，WAL 模式），见 [ADR 0007](docs/adr/0007-sqlite-persistence.md)：
 
 - **实体表** `documents`、`tags`：每行 `id + data(JSON)`，一个实体一行；要 SQL 筛选时用 SQLite 的 JSON 函数加表达式索引，写入格式不用动。
+- **社群归档** `community_posts`、`community_comments`、`community_post_raw`：动态、评论、接口原始响应各一张表，启动迁移时建好；历史数据由一次性脚本迁入（见 [ADR 0008](docs/adr/0008-community-archive.md)）。
 - **`app_kv`**：`settings`（外观与模块开关）、`window`（窗口几何与是否最大化）。
 - **`schema_migrations`**：启动时按序号补跑迁移数组。
 
@@ -157,6 +158,8 @@ src/
 
 标签统计、概览指标等派生值都是 `computed` 从实体缓存实时算，不单独存一份。外观与模块开关存在 `app_kv` 的 `settings` 键；文档与标签的演示数据存在实体表里，重启后仍在，可以在「设置 → 关于 → 恢复演示数据」里重置。
 
+「里海的朋友们」是例外：动态与评论体量大，不放进实体缓存，由数据服务提供分页查询，接口原始响应单独存放（见 [ADR 0008](docs/adr/0008-community-archive.md)）。
+
 ## 键盘
 
 | 快捷键       | 动作                  |
@@ -164,8 +167,10 @@ src/
 | `Ctrl/⌘ B`   | 展开 / 收起模块侧边栏 |
 | `Ctrl/⌘ \`   | 展开 / 收起检查器     |
 | `Ctrl/⌘ ,`   | 打开外观设置          |
-| `Ctrl/⌘ 1…5` | 按顺序切换模块        |
+| `Ctrl/⌘ 1…6` | 按顺序切换模块        |
 | `Ctrl/⌘ N`   | 新建文档              |
+| `F5`         | 拉取社群新动态        |
+| `/`          | 聚焦社群搜索框        |
 | `F12`        | 打开 / 关闭开发者工具 |
 
 菜单：`↑` `↓` `Home` `End` 移动，`Enter` 执行，`Esc` 关闭并把焦点还给触发按钮；`Tab` 直接离开菜单。
@@ -195,3 +200,4 @@ src/
   - [0005 全局状态用 Vue 内置响应式](docs/adr/0005-vue-builtin-state.md)
   - [0006 弹层与对话框用平台原生能力](docs/adr/0006-native-overlays.md)
   - [0007 持久化统一进 SQLite](docs/adr/0007-sqlite-persistence.md)
+  - [0008 社群归档只增不删，分表存放，不进实体缓存](docs/adr/0008-community-archive.md)

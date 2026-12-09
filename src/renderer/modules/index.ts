@@ -1,4 +1,5 @@
 import type { ModuleManifest } from '@renderer/shell/types'
+import { communityManifest } from './community/manifest'
 import { crmManifest } from './crm/manifest'
 import { docsManifest } from './docs/manifest'
 import { overviewManifest } from './overview/manifest'
@@ -11,5 +12,6 @@ export const manifests: ModuleManifest[] = [
   crmManifest,
   docsManifest,
   servicesManifest,
+  communityManifest,
   settingsManifest,
 ]

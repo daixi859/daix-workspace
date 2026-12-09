@@ -57,7 +57,8 @@ function onKeydown(event: KeyboardEvent): void {
     }
     return
   }
-  if (isEditableTarget(event.target)) return
+  // 功能键（如 F5 拉取）在输入框里也生效；其余模块快捷键让位给打字
+  if (isEditableTarget(event.target) && !/^F\d{1,2}$/.test(event.key)) return
   for (const command of active.value?.shortcuts?.() ?? []) {
     if (matchesShortcut(event, command.key)) {
       event.preventDefault()

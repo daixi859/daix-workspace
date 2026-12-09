@@ -2,6 +2,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { app } from 'electron'
+import { COMMUNITY_DDL } from './services/community-schema'
 
 interface Migration {
   version: number
@@ -16,6 +17,11 @@ const MIGRATIONS: Migration[] = [
       CREATE TABLE tags (id TEXT PRIMARY KEY, data TEXT NOT NULL);
       CREATE TABLE app_kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     `,
+  },
+  {
+    // 社群归档：动态、评论、接口原始响应（ADR 0008）
+    version: 2,
+    sql: COMMUNITY_DDL,
   },
 ]
 

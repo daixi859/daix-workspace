@@ -1,6 +1,6 @@
 /** 领域对象：与主进程、预加载、渲染进程共享的纯类型。 */
 
-export const MODULE_IDS = ['overview', 'crm', 'docs', 'services', 'settings'] as const
+export const MODULE_IDS = ['overview', 'crm', 'docs', 'services', 'community', 'settings'] as const
 export type ModuleId = (typeof MODULE_IDS)[number]
 
 export type TagColor = 'slate' | 'red' | 'amber' | 'green' | 'teal' | 'blue' | 'violet'
@@ -248,4 +248,195 @@ export interface ProxyData {
   hosts: string[]
   entries: ProxyEntry[]
   selectedHostIndex: number
+}
+
+// ── 里海的朋友们模块 ────────────────────────────────────
+
+/** 动态类型：文本、问答、文章（含带标题的图文）。 */
+export type PostKind = 'text' | 'question' | 'article'
+
+export interface PostAuthor {
+  id: string
+  name: string
+  avatar: string
+  /** 社群内身份，如「圈主」；普通成员为空串。 */
+  role: string
+}
+
+/** 问答动态里的提问块；回答就是动态正文。 */
+export interface PostQuestion {
+  asker: string
+  askerAvatar: string
+  title: string
+  text: string
+  images: string[]
+}
+
+export interface PostMedia {
+  url: string
+  /** 视频封面；图片为空串。 */
+  cover: string
+}
+
+export interface PostAudio {
+  url: string
+  name: string
+  duration: number | null
+}
+
+export interface PostFile {
+  url: string
+  name: string
+  size: number | null
+  downloads: number | null
+}
+
+/** 一条动态归档后的内容；界面只认这份结构，接口原始响应另存。 */
+export interface PostData {
+  kind: PostKind
+  title: string
+  /** 纯文本正文；没有富文本时显示它。 */
+  text: string
+  /** 富文本 HTML，渲染前经白名单净化。 */
+  rich: string
+  author: PostAuthor
+  ipPlace: string
+  question: PostQuestion | null
+  images: PostMedia[]
+  videos: PostMedia[]
+  audios: PostAudio[]
+  files: PostFile[]
+  likes: number
+  /** 点赞人昵称，按点赞先后。 */
+  likeNames: string[]
+  commentCount: number
+  shares: number
+  views: number
+  /** 精选。 */
+  chosen: boolean
+  /** 公告。 */
+  notice: boolean
+}
+
+export interface Post {
+  id: string
+  /** 发帖时间，YYYY-MM-DD HH:mm:ss。 */
+  createdAt: string
+  data: PostData
+}
+
+export interface CommentData {
+  author: PostAuthor
+  text: string
+  /** 被回复人的昵称；不是回复时为空串。 */
+  replyTo: string
+  /** 楼中楼回复所属的顶层评论；顶层评论为 null。 */
+  parentId: number | null
+  likes: number
+  /** 社群管理员或讲师的回复。 */
+  teacher: boolean
+  images: string[]
+}
+
+export interface Comment {
+  id: number
+  postId: string
+  createdAt: string
+  data: CommentData
+}
+
+export type SearchScope = 'all' | 'author' | 'content'
+export type AttachmentFilter = 'any' | 'yes' | 'no'
+export type KindFilter = 'all' | PostKind
+
+/** 动态列表的一页查询。 */
+export interface PostQuery {
+  keyword: string
+  scope: SearchScope
+  attachment: AttachmentFilter
+  kind: KindFilter
+  page: number
+  pageSize: number
+}
+
+export interface PostPage {
+  total: number
+  page: number
+  pageSize: number
+  hasMore: boolean
+  posts: Post[]
+  /** 卡片上的评论预览，按动态 id 取；最新在前。 */
+  previews: Record<string, Comment[]>
+}
+
+export interface PostDetail {
+  post: Post
+  comments: Comment[]
+}
+
+export interface CommunityStats {
+  posts: number
+  comments: number
+  /** 已存评论数少于评论数的动态数；拉取会补齐它们。 */
+  pendingComments: number
+  lastPullAt: string | null
+}
+
+export interface CommunityConfigInput {
+  appId: string
+  communityId: string
+  /** 留空表示保留已保存的 Cookie。 */
+  cookie: string
+}
+
+/** 配置状态；Cookie 不出主进程。 */
+export interface CommunityConfigInfo {
+  appId: string
+  communityId: string
+  hasCookie: boolean
+}
+
+export type PullMode = 'quick' | 'range' | 'full'
+
+export interface PullRequest {
+  mode: PullMode
+  /** 区间拉取的起止日期（YYYY-MM-DD，含首尾两天）。 */
+  startDate?: string
+  endDate?: string
+}
+
+/** idle 表示本次启动后还没拉过。 */
+export type PullStatus = 'idle' | 'running' | 'done' | 'failed' | 'cancelled'
+
+/** 一次拉取的进度与结果；拉取在主进程后台进行，切走模块不中断。 */
+export interface PullState {
+  status: PullStatus
+  mode: PullMode | null
+  /** 正在拉动态列表，还是在给动态补全评论。 */
+  phase: 'list' | 'comments' | null
+  pages: number
+  posts: number
+  /** 补全过的动态数与取回的评论数。 */
+  completed: number
+  comments: number
+  startedAt: string | null
+  finishedAt: string | null
+  /** 失败原因。 */
+  message: string | null
+}
+
+/** 一次拉取的初始状态；主进程与渲染层共用，避免两处各写一份。 */
+export function createPullState(): PullState {
+  return {
+    status: 'idle',
+    mode: null,
+    phase: null,
+    pages: 0,
+    posts: 0,
+    completed: 0,
+    comments: 0,
+    startedAt: null,
+    finishedAt: null,
+    message: null,
+  }
 }

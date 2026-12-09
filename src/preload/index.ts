@@ -1,5 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC, type InitialState, type LogLine, type WorkbenchApi } from '@shared/api'
+import {
+  IPC,
+  type InitialState,
+  type LogLine,
+  type PullState,
+  type WorkbenchApi,
+} from '@shared/api'
 
 const api: WorkbenchApi = {
   platform: process.platform,
@@ -70,6 +76,21 @@ const api: WorkbenchApi = {
     save: (data) => ipcRenderer.invoke(IPC.proxySave, data),
     importFromProjects: () => ipcRenderer.invoke(IPC.proxyImport),
     sync: () => ipcRenderer.invoke(IPC.proxySync),
+  },
+  community: {
+    stats: () => ipcRenderer.invoke(IPC.communityStats),
+    list: (query) => ipcRenderer.invoke(IPC.communityList, query),
+    detail: (id) => ipcRenderer.invoke(IPC.communityDetail, id),
+    config: () => ipcRenderer.invoke(IPC.communityConfig),
+    saveConfig: (input) => ipcRenderer.invoke(IPC.communityConfigSet, input),
+    pull: (request) => ipcRenderer.invoke(IPC.communityPull, request),
+    cancelPull: () => ipcRenderer.invoke(IPC.communityPullCancel),
+    pullState: () => ipcRenderer.invoke(IPC.communityPullState),
+    onPull: (listener) => {
+      const handler = (_event: unknown, state: PullState): void => listener(state)
+      ipcRenderer.on(IPC.communityPullEvent, handler)
+      return () => ipcRenderer.off(IPC.communityPullEvent, handler)
+    },
   },
   window: {
     minimize: () => ipcRenderer.send(IPC.windowMinimize),

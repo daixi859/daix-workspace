@@ -21,6 +21,28 @@ import type {
   WeekHoursInfo,
 } from './types'
 import type { Doc, Snapshot, Tag } from './types'
+import type {
+  CommunityConfigInfo,
+  CommunityConfigInput,
+  CommunityStats,
+  PostDetail,
+  PostPage,
+  PostQuery,
+  PullRequest,
+  PullState,
+} from './types'
+
+export type {
+  Comment,
+  CommunityConfigInfo,
+  CommunityConfigInput,
+  CommunityStats,
+  PostDetail,
+  PostPage,
+  PostQuery,
+  PullRequest,
+  PullState,
+} from './types'
 
 export type {
   CrmCredentialsInput,
@@ -141,6 +163,24 @@ export interface WorkbenchApi {
     /** 把条目同步写回所有 v20 项目；返回成功写入的项目数。 */
     sync(): Promise<OpResult<number>>
   }
+  community: {
+    /** 归档概况：动态数、评论数、待补全评论的动态数、上次拉取时间。 */
+    stats(): Promise<CommunityStats>
+    /** 分页查询动态。 */
+    list(query: PostQuery): Promise<PostPage>
+    /** 一条动态与它的全部评论。 */
+    detail(id: string): Promise<PostDetail | null>
+    /** 配置状态；Cookie 不出主进程。 */
+    config(): Promise<CommunityConfigInfo>
+    /** 保存配置；Cookie 留空表示保留已保存的。 */
+    saveConfig(input: CommunityConfigInput): Promise<CrmResult<CommunityConfigInfo>>
+    /** 发起拉取；未配置或已有拉取在进行时走结果信封。 */
+    pull(request: PullRequest): Promise<CrmResult<null>>
+    cancelPull(): Promise<void>
+    pullState(): Promise<PullState>
+    /** 拉取进度推送；返回取消监听函数。 */
+    onPull(listener: (state: PullState) => void): () => void
+  }
   window: {
     minimize(): void
     toggleMaximize(): void
@@ -188,6 +228,15 @@ export const IPC = {
   proxySave: 'proxy:save',
   proxyImport: 'proxy:import',
   proxySync: 'proxy:sync',
+  communityStats: 'community:stats',
+  communityList: 'community:list',
+  communityDetail: 'community:detail',
+  communityConfig: 'community:config',
+  communityConfigSet: 'community:config:set',
+  communityPull: 'community:pull',
+  communityPullCancel: 'community:pull:cancel',
+  communityPullState: 'community:pull:state',
+  communityPullEvent: 'community:pull:event',
   windowMinimize: 'window:minimize',
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',

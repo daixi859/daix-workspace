@@ -1,6 +1,6 @@
 /** CRM 集成凭证：safeStorage 加密后存 workbench.db 的 app_kv，密码不出主进程。 */
-import { safeStorage } from 'electron'
 import { kvGet, kvSet } from '../db'
+import { decryptSecret, encryptSecret } from './secrets'
 
 interface StoredCredentials {
   version: 1
@@ -11,32 +11,6 @@ interface StoredCredentials {
 }
 
 const KEY = 'crm-credentials'
-
-async function encryptSecret(plain: string): Promise<string> {
-  if (!plain) return ''
-  try {
-    if (safeStorage.isEncryptionAvailable()) {
-      const encrypted = await safeStorage.encryptStringAsync(plain)
-      return encrypted.toString('base64')
-    }
-  } catch {
-    // 加密不可用时走明文兜底（仅本机库内）
-  }
-  return 'plain:' + Buffer.from(plain, 'utf8').toString('base64')
-}
-
-async function decryptSecret(stored: string): Promise<string> {
-  if (!stored) return ''
-  if (stored.startsWith('plain:')) {
-    return Buffer.from(stored.slice(6), 'base64').toString('utf8')
-  }
-  try {
-    const plain = await safeStorage.decryptStringAsync(Buffer.from(stored, 'base64'))
-    return plain.result
-  } catch {
-    return ''
-  }
-}
 
 function loadStored(): StoredCredentials {
   const raw = kvGet(KEY)
