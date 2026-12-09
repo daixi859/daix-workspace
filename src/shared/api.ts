@@ -9,6 +9,14 @@ import type {
   FillHoursResult,
   HoursPeriod,
   IterationPeriod,
+  LogLine,
+  OpResult,
+  PlmPaths,
+  PlmVersion,
+  ProxyData,
+  Service,
+  ServiceStats,
+  ServicesState,
   OvertimeSummary,
   WeekHoursInfo,
 } from './types'
@@ -24,9 +32,16 @@ export type {
   FillHoursResult,
   HoursPeriod,
   IterationPeriod,
+  LogLine,
   OvertimeDay,
   OvertimeStatus,
   OvertimeSummary,
+  PlmPaths,
+  PlmVersion,
+  ProxyData,
+  Service,
+  ServicesState,
+  ServiceStats,
   WeekHoursInfo,
   WorkHourTask,
 } from './types'
@@ -55,7 +70,6 @@ export interface WorkbenchApi {
   initial: InitialState
   app: {
     snapshot(): Promise<Snapshot>
-    reset(): Promise<Snapshot>
     info(): Promise<AppInfo>
     openExternal(url: string): Promise<void>
   }
@@ -97,6 +111,36 @@ export interface WorkbenchApi {
     /** 工时月账期内未提交的登记条数。 */
     unsubmitted(input: { startDate: string; endDate: string }): Promise<CrmResult<number>>
   }
+  services: {
+    /** 按版本扫描 PLM 项目里的服务。 */
+    scan(version: PlmVersion): Promise<Service[]>
+    /** 启动一个服务；spawn 失败走结果信封。 */
+    start(service: Service): Promise<OpResult<null>>
+    stop(serviceKey: string): Promise<void>
+    stopAll(): Promise<void>
+    /** 取某个服务的日志（主进程环形缓冲）。 */
+    logs(serviceKey: string): Promise<LogLine[]>
+    /** 系统资源占用（CPU / 内存百分比）。 */
+    stats(): Promise<ServiceStats>
+    /** PLM 项目路径配置。 */
+    paths(): Promise<PlmPaths>
+    setPaths(input: PlmPaths): Promise<PlmPaths>
+    /** 模块界面状态：版本、页签、各版本槽位。 */
+    state(): Promise<ServicesState>
+    saveState(state: ServicesState): Promise<void>
+    /** 服务日志推送；返回取消监听函数。 */
+    onLog(listener: (event: { serviceKey: string } & LogLine) => void): () => void
+    /** 服务进程退出推送。 */
+    onExit(listener: (event: { serviceKey: string; code: number | null }) => void): () => void
+  }
+  proxy: {
+    load(): Promise<ProxyData>
+    save(data: ProxyData): Promise<void>
+    /** 从 v20 项目目录导入 proxy-url-list-new.json；找不到走结果信封。 */
+    importFromProjects(): Promise<OpResult<ProxyData>>
+    /** 把条目同步写回所有 v20 项目；返回成功写入的项目数。 */
+    sync(): Promise<OpResult<number>>
+  }
   window: {
     minimize(): void
     toggleMaximize(): void
@@ -110,7 +154,6 @@ export interface WorkbenchApi {
 export const IPC = {
   initial: 'app:initial',
   snapshot: 'app:snapshot',
-  reset: 'app:reset',
   info: 'app:info',
   appearanceSet: 'appearance:set',
   modulesSet: 'modules:set',
@@ -129,6 +172,22 @@ export const IPC = {
   crmWeekHours: 'crm:week-hours',
   crmFillHours: 'crm:fill-hours',
   crmUnsubmitted: 'crm:unsubmitted',
+  servicesScan: 'services:scan',
+  servicesStart: 'services:start',
+  servicesStop: 'services:stop',
+  servicesStopAll: 'services:stop-all',
+  servicesLogs: 'services:logs',
+  servicesStats: 'services:stats',
+  servicesPaths: 'services:paths',
+  servicesPathsSet: 'services:paths:set',
+  servicesState: 'services:state',
+  servicesStateSet: 'services:state:set',
+  servicesLog: 'services:log',
+  servicesExit: 'services:exit',
+  proxyLoad: 'proxy:load',
+  proxySave: 'proxy:save',
+  proxyImport: 'proxy:import',
+  proxySync: 'proxy:sync',
   windowMinimize: 'window:minimize',
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',

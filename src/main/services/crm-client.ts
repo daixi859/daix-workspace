@@ -25,10 +25,7 @@ export class CrmError extends Error {
   readonly unauthenticated: boolean
   readonly needsSetup: boolean
 
-  constructor(
-    message: string,
-    options: { unauthenticated?: boolean; needsSetup?: boolean } = {},
-  ) {
+  constructor(message: string, options: { unauthenticated?: boolean; needsSetup?: boolean } = {}) {
     super(message)
     this.name = 'CrmError'
     this.unauthenticated = options.unauthenticated === true
@@ -163,7 +160,11 @@ async function attemptRequest<T>(
   return { unauthenticated: false, data: extractData<T>(json) }
 }
 
-export async function crmRequest<T>(method: 'GET' | 'POST', url: string, data?: unknown): Promise<T> {
+export async function crmRequest<T>(
+  method: 'GET' | 'POST',
+  url: string,
+  data?: unknown,
+): Promise<T> {
   await ensureCrmLogin()
   let outcome = await attemptRequest<T>(method, url, data)
   if (outcome.unauthenticated) {

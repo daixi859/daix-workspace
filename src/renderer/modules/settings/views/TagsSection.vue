@@ -58,7 +58,6 @@ async function recolor(id: string, color: TagColor): Promise<void> {
 
 <template>
   <SettingsSection title="标签" hint="全工作台共用一个标签池，用来标记文档。">
-
     <ul class="roster">
       <li v-for="tag in tags" :key="tag.id" class="roster__row">
         <UiTag :color="tag.color" class="roster__tag">{{ tag.name }}</UiTag>

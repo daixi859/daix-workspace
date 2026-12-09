@@ -8,31 +8,31 @@ import {
   type HoursPeriod,
   type InitialState,
   type IterationPeriod,
+  type PlmPaths,
+  type PlmVersion,
+  type ProxyData,
+  type Service,
+  type ServicesState,
 } from '@shared/api'
 import { settings } from './settings'
 import { Store } from './store'
 import { applyAppearance } from './window'
-import {
-  CrmError,
-  clearCrmSession,
-  crmSessionState,
-  ensureCrmLogin,
-} from './services/crm-client'
+import { CrmError, clearCrmSession, crmSessionState, ensureCrmLogin } from './services/crm-client'
 import { credentialsStatus, saveCredentials } from './services/crm-credentials'
 import { fetchIterationTasks } from './services/crm-tasks'
-import {
-  fetchUnsubmittedCount,
-  fetchWeekHours,
-  fillWorkHours,
-} from './services/crm-workhour'
+import { fetchUnsubmittedCount, fetchWeekHours, fillWorkHours } from './services/crm-workhour'
 import { fetchOvertimeSummary } from './services/dingtalk-overtime'
+import { sampleStats, serviceRunner } from './services/plm-runner'
+import { loadPaths, loadServicesState, savePaths, saveServicesState } from './services/plm-config'
+import { scanServices } from './services/plm-scan'
+import { importFromProjects, loadProxy, saveProxy, syncToProjects } from './services/proxy-store'
 
 function currentWindow(): BrowserWindow | null {
   return BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null
 }
 
-/** 服务层抛错统一转成结果信封，渲染端按字段分流，不需要 try/catch。 */
-async function crmResult<T>(run: () => Promise<T>): Promise<CrmResult<T>> {
+/** 结果信封：服务层抛错统一转成结构，渲染端按字段分流，不需要 try/catch。CRM 与服务管理共用。 */
+async function opResult<T>(run: () => Promise<T>): Promise<CrmResult<T>> {
   try {
     return { ok: true, data: await run() }
   } catch (error) {
@@ -71,7 +71,6 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle(IPC.snapshot, () => store.snapshot())
-  ipcMain.handle(IPC.reset, () => store.reset())
   ipcMain.handle(IPC.info, () => ({
     version: process.env.npm_package_version ?? '0.1.0',
     electron: process.versions.electron,
@@ -105,49 +104,93 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.crmSession, () => crmSessionInfo())
 
   ipcMain.handle(IPC.crmLogin, () =>
-    crmResult(async () => {
+    opResult(async () => {
       await ensureCrmLogin()
       return crmSessionInfo()
     }),
   )
 
-  ipcMain.handle(IPC.crmCredentialsSet, async (_event, input: CrmCredentialsInput): Promise<CrmResult<CrmSessionInfo>> => {
-    try {
-      await saveCredentials(input)
-    } catch (error) {
-      return { ok: false, message: '保存凭证失败：' + (error instanceof Error ? error.message : String(error)) }
-    }
-    // 凭证变了就清掉旧会话，确保用新凭证重新登录
-    clearCrmSession()
-    // 保存后立刻尝试登录；失败不阻塞保存，界面会展示原因
-    let message: string | undefined
-    try {
-      await ensureCrmLogin()
-    } catch (error) {
-      message = error instanceof Error ? error.message : String(error)
-    }
-    return { ok: true, data: crmSessionInfo(), message }
-  })
+  ipcMain.handle(
+    IPC.crmCredentialsSet,
+    async (_event, input: CrmCredentialsInput): Promise<CrmResult<CrmSessionInfo>> => {
+      try {
+        await saveCredentials(input)
+      } catch (error) {
+        return {
+          ok: false,
+          message: '保存凭证失败：' + (error instanceof Error ? error.message : String(error)),
+        }
+      }
+      // 凭证变了就清掉旧会话，确保用新凭证重新登录
+      clearCrmSession()
+      // 保存后立刻尝试登录；失败不阻塞保存，界面会展示原因
+      let message: string | undefined
+      try {
+        await ensureCrmLogin()
+      } catch (error) {
+        message = error instanceof Error ? error.message : String(error)
+      }
+      return { ok: true, data: crmSessionInfo(), message }
+    },
+  )
 
   ipcMain.handle(IPC.crmTasks, (_event, period: IterationPeriod) =>
-    crmResult(() => fetchIterationTasks(period)),
+    opResult(() => fetchIterationTasks(period)),
   )
 
   ipcMain.handle(IPC.crmOvertime, (_event, period: HoursPeriod) =>
-    crmResult(() => fetchOvertimeSummary(period)),
+    opResult(() => fetchOvertimeSummary(period)),
   )
 
   ipcMain.handle(IPC.crmWeekHours, (_event, input: { startDay: string; endDay: string }) =>
-    crmResult(() => fetchWeekHours(input.startDay, input.endDay)),
+    opResult(() => fetchWeekHours(input.startDay, input.endDay)),
   )
 
-  ipcMain.handle(
-    IPC.crmFillHours,
-    (_event, input: FillHoursInput) => crmResult(() => fillWorkHours(input)),
+  ipcMain.handle(IPC.crmFillHours, (_event, input: FillHoursInput) =>
+    opResult(() => fillWorkHours(input)),
   )
 
   ipcMain.handle(IPC.crmUnsubmitted, (_event, input: { startDate: string; endDate: string }) =>
-    crmResult(() => fetchUnsubmittedCount(input.startDate, input.endDate)),
+    opResult(() => fetchUnsubmittedCount(input.startDate, input.endDate)),
+  )
+
+  // ── 服务管理模块 ──────────────────────────────────────
+  ipcMain.handle(IPC.servicesScan, (_event, version: PlmVersion) => scanServices(version))
+
+  ipcMain.handle(IPC.servicesStart, (_event, service: Service) =>
+    opResult(async () => {
+      serviceRunner.start(service)
+      return null
+    }),
+  )
+  ipcMain.handle(IPC.servicesStop, (_event, serviceKey: string) => serviceRunner.stop(serviceKey))
+  ipcMain.handle(IPC.servicesStopAll, () => serviceRunner.stopAll())
+  ipcMain.handle(IPC.servicesLogs, (_event, serviceKey: string) => serviceRunner.dump(serviceKey))
+  ipcMain.handle(IPC.servicesStats, () => sampleStats())
+
+  ipcMain.handle(IPC.servicesPaths, () => loadPaths())
+  ipcMain.handle(IPC.servicesPathsSet, (_event, input: PlmPaths) => savePaths(input))
+  ipcMain.handle(IPC.servicesState, () => loadServicesState())
+  ipcMain.handle(IPC.servicesStateSet, (_event, state: ServicesState) => saveServicesState(state))
+
+  ipcMain.handle(IPC.proxyLoad, () => loadProxy())
+  ipcMain.handle(IPC.proxySave, (_event, data: ProxyData) => saveProxy(data))
+  ipcMain.handle(IPC.proxyImport, () =>
+    opResult(async () => {
+      const data = importFromProjects()
+      if (!data)
+        throw new Error(
+          '项目目录下未找到 proxy-url-list-new.json — 先到 设置 → 服务管理 配置 v20 项目路径',
+        )
+      return data
+    }),
+  )
+  ipcMain.handle(IPC.proxySync, () =>
+    opResult(async () => {
+      const { synced, failed } = syncToProjects()
+      if (failed > 0) throw new Error('同步完成：' + synced + ' 个成功，' + failed + ' 个失败')
+      return synced
+    }),
   )
 
   ipcMain.on(IPC.windowMinimize, () => currentWindow()?.minimize())

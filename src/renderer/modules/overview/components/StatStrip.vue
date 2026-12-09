@@ -6,15 +6,14 @@ import { startOfWeek, today } from '@renderer/lib/date'
 
 const weekStart = computed(() => startOfWeek(today()))
 
-const docTotal = computed(() =>
-  entities.documents.value.filter((doc) => doc.kind === 'doc').length,
-)
-const folderTotal = computed(() =>
-  entities.documents.value.filter((doc) => doc.kind === 'folder').length,
+const docTotal = computed(() => entities.documents.value.filter((doc) => doc.kind === 'doc').length)
+const folderTotal = computed(
+  () => entities.documents.value.filter((doc) => doc.kind === 'folder').length,
 )
 const updatedThisWeek = computed(() => docsUpdatedSince(weekStart.value).length)
-const taggedDocs = computed(() =>
-  entities.documents.value.filter((doc) => doc.kind === 'doc' && doc.tagIds.length > 0).length,
+const taggedDocs = computed(
+  () =>
+    entities.documents.value.filter((doc) => doc.kind === 'doc' && doc.tagIds.length > 0).length,
 )
 const wordTotal = computed(() =>
   entities.documents.value.reduce(

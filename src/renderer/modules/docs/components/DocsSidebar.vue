@@ -58,7 +58,10 @@ const hasSearch = computed(() => search.value.trim().length > 0)
           'is-active': selectedDocId === row.doc.id,
           'is-folder': row.doc.kind === 'folder',
         }"
-        :style="{ paddingInlineStart: 'calc(var(--tree-indent-base) + ' + row.depth + ' * var(--tree-indent-step))' }"
+        :style="{
+          paddingInlineStart:
+            'calc(var(--tree-indent-base) + ' + row.depth + ' * var(--tree-indent-step))',
+        }"
         role="treeitem"
         tabindex="0"
         :aria-expanded="row.doc.kind === 'folder' ? row.expanded : undefined"

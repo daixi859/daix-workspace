@@ -2,7 +2,10 @@
 import { createCipheriv, createDecipheriv } from 'node:crypto'
 
 // 固定密钥：key = base64("hYwy5Fs0neRUuM1Pf+/NjQ==") 的 ASCII 字节
-const KEY = Buffer.from(Buffer.from('hYwy5Fs0neRUuM1Pf+/NjQ==', 'ascii').toString('base64'), 'ascii')
+const KEY = Buffer.from(
+  Buffer.from('hYwy5Fs0neRUuM1Pf+/NjQ==', 'ascii').toString('base64'),
+  'ascii',
+)
 const IV = Buffer.from('1234567890abcdef', 'ascii')
 
 /** 密码加密：AES-256-CBC/PKCS7 → base64 → 再 base64。 */
@@ -16,5 +19,7 @@ export function encryptByAES(plain: string): string {
 export function decryptByAES(wire: string): string {
   const inner = Buffer.from(wire, 'base64').toString('utf8')
   const decipher = createDecipheriv('aes-256-cbc', KEY, IV)
-  return Buffer.concat([decipher.update(Buffer.from(inner, 'base64')), decipher.final()]).toString('utf8')
+  return Buffer.concat([decipher.update(Buffer.from(inner, 'base64')), decipher.final()]).toString(
+    'utf8',
+  )
 }

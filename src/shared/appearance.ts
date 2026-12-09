@@ -160,7 +160,14 @@ export function sanitizeAppearance(input: unknown): Appearance {
   )
     ? raw.fontScale
     : DEFAULT_APPEARANCE.fontScale
-  return { theme, accent, density, radius, fontScale, fontFamily: sanitizeFontFamily(raw.fontFamily) }
+  return {
+    theme,
+    accent,
+    density,
+    radius,
+    fontScale,
+    fontFamily: sanitizeFontFamily(raw.fontFamily),
+  }
 }
 
 export function sanitizeLayout(input: unknown): LayoutState {
@@ -187,5 +194,11 @@ export function sanitizeModules(input: unknown): ModulesState {
         (id): id is ModuleId => has(known, id) && id !== 'overview' && id !== 'settings',
       )
     : []
-  return { order, disabled: [...new Set(disabled)] }
+  return { order: pinEndpoints(order), disabled: [...new Set(disabled)] }
+}
+
+/** 概览固定在最前、设置固定在最后，其余模块保持相对顺序排在中间。 */
+function pinEndpoints(order: ModuleId[]): ModuleId[] {
+  const middle = order.filter((id) => id !== 'overview' && id !== 'settings')
+  return ['overview', ...middle, 'settings']
 }

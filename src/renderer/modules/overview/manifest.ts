@@ -12,8 +12,7 @@ export const overviewManifest: ModuleManifest = {
   locked: true,
   status: () => [
     {
-      text:
-        entities.documents.value.filter((doc) => doc.kind === 'doc').length + ' 篇文档',
+      text: entities.documents.value.filter((doc) => doc.kind === 'doc').length + ' 篇文档',
     },
     {
       text: '本周更新 ' + docsUpdatedSince(startOfWeek(today())).length,

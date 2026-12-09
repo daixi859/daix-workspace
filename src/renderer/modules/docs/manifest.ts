@@ -6,13 +6,7 @@ import { createDoc } from './actions'
 import DocInspector from './components/DocInspector.vue'
 import DocsSidebar from './components/DocsSidebar.vue'
 import DocsView from './views/DocsView.vue'
-import {
-  docCount,
-  ensureExpanded,
-  folderCount,
-  selectedDoc,
-  selectedDocId,
-} from './state'
+import { docCount, ensureExpanded, folderCount, selectedDoc, selectedDocId } from './state'
 
 export const docsManifest: ModuleManifest = {
   id: 'docs',

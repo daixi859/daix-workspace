@@ -50,7 +50,10 @@ async function save(): Promise<void> {
     await loadSessionInfo()
     applySession(sessionInfo.value)
     password.value = ''
-    toast(result.message ? '已保存；' + result.message : '已保存', result.message ? 'info' : 'success')
+    toast(
+      result.message ? '已保存；' + result.message : '已保存',
+      result.message ? 'info' : 'success',
+    )
   } else {
     toast(result.message ?? '保存失败', 'danger')
   }
@@ -75,15 +78,14 @@ function openGuide(): void {
 </script>
 
 <template>
-  <SettingsSection
-    title="CRM"
-    hint="CRM 与钉钉考勤的集成配置；密码经系统加密后只保存在本机。"
-  >
+  <SettingsSection title="CRM" hint="CRM 与钉钉考勤的集成配置；密码经系统加密后只保存在本机。">
     <div class="settings__row">
       <div class="settings__row-label">
         <span class="settings__row-title">CRM 账号</span>
         <span class="settings__row-hint">
-          {{ sessionInfo?.crmAccountMasked ? '已保存：' + sessionInfo.crmAccountMasked : '尚未保存' }}
+          {{
+            sessionInfo?.crmAccountMasked ? '已保存：' + sessionInfo.crmAccountMasked : '尚未保存'
+          }}
         </span>
       </div>
       <div class="settings__row-control">
@@ -97,7 +99,12 @@ function openGuide(): void {
         <span class="settings__row-hint">留空表示保留已保存的密码</span>
       </div>
       <div class="settings__row-control">
-        <UiInput v-model="password" type="password" label="CRM 密码" placeholder="留空保留已有密码" />
+        <UiInput
+          v-model="password"
+          type="password"
+          label="CRM 密码"
+          placeholder="留空保留已有密码"
+        />
       </div>
     </div>
 
@@ -105,7 +112,11 @@ function openGuide(): void {
       <div class="settings__row-label">
         <span class="settings__row-title">钉钉考勤 MCP 地址</span>
         <span class="settings__row-hint">
-          {{ sessionInfo?.hasDingtalkMcpUrl ? '已配置' : '加班统计的数据源；从钉钉 MCP 实例详情页获取' }}
+          {{
+            sessionInfo?.hasDingtalkMcpUrl
+              ? '已配置'
+              : '加班统计的数据源；从钉钉 MCP 实例详情页获取'
+          }}
         </span>
       </div>
       <div class="settings__row-control">
@@ -120,7 +131,11 @@ function openGuide(): void {
       <div class="settings__row-label">
         <span class="settings__row-title">登录</span>
         <span class="settings__row-hint">
-          {{ sessionInfo?.loggedIn ? '已登录：' + (sessionInfo.userFullName || sessionInfo.userName) : '未登录' }}
+          {{
+            sessionInfo?.loggedIn
+              ? '已登录：' + (sessionInfo.userFullName || sessionInfo.userName)
+              : '未登录'
+          }}
         </span>
       </div>
       <div class="settings__row-control">

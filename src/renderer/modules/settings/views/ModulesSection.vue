@@ -29,9 +29,8 @@ function canMove(id: string, direction: -1 | 1): boolean {
 <template>
   <SettingsSection
     title="模块"
-    hint="被禁用的模块会从导航栏与路由里一起消失，数据保留。概览与设置固定。"
+    hint="被禁用的模块会从导航栏与路由里一起消失，数据保留。概览固定置顶、设置固定置底，其余模块可上下移动。"
   >
-
     <ul class="module-list">
       <li v-for="row in rows" :key="row.manifest!.id" class="module-row">
         <span class="module-row__icon"

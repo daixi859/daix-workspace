@@ -128,7 +128,9 @@ function progress(task: CrmTask): number {
         </div>
         <div class="crm-stat">
           <span class="crm-stat__label">未提交登记</span>
-          <span class="crm-stat__value">{{ unsubmitted === null ? '—' : unsubmitted + ' 条' }}</span>
+          <span class="crm-stat__value">{{
+            unsubmitted === null ? '—' : unsubmitted + ' 条'
+          }}</span>
           <span class="crm-stat__hint">按工时月账期统计</span>
         </div>
         <div class="crm-stat">

@@ -27,8 +27,8 @@ function readAll<T>(table: Table): T[] {
 
 function writeRow<T extends { id: string }>(table: Table, entity: T): void {
   db.prepare(
-    `INSERT INTO ${table} (id, data) VALUES (?, ?) `
-      + 'ON CONFLICT(id) DO UPDATE SET data = excluded.data',
+    `INSERT INTO ${table} (id, data) VALUES (?, ?) ` +
+      'ON CONFLICT(id) DO UPDATE SET data = excluded.data',
   ).run(entity.id, JSON.stringify(entity))
 }
 
@@ -76,18 +76,12 @@ export class Store {
     return { documents: readAll<Doc>('documents'), tags: readAll<Tag>('tags') }
   }
 
-  reset(): Snapshot {
-    transaction(() => {
-      for (const table of TABLES) db.prepare(`DELETE FROM ${table}`).run()
-      this.insertSeed()
-    })
-    return this.snapshot()
-  }
-
   // ── 文档 ──────────────────────────────────────────────
   createDoc(input: NewDoc): Doc {
     const now = new Date().toISOString()
-    const siblings = readAll<Doc>('documents').filter((doc) => doc.parentId === (input.parentId ?? null))
+    const siblings = readAll<Doc>('documents').filter(
+      (doc) => doc.parentId === (input.parentId ?? null),
+    )
     const doc: Doc = {
       id: randomUUID(),
       title: input.title.trim(),

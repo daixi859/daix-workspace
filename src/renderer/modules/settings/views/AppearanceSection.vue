@@ -64,7 +64,6 @@ async function commitFont(): Promise<void> {
 
 <template>
   <SettingsSection title="外观">
-
     <div class="settings__row">
       <div class="settings__row-label">
         <span class="settings__row-title">主题</span>
@@ -148,11 +147,7 @@ async function commitFont(): Promise<void> {
     </div>
   </SettingsSection>
 
-  <SettingsSection
-    title="预览"
-    hint="同一套组件，在亮色与暗色下同时成立。"
-  >
-
+  <SettingsSection title="预览" hint="同一套组件，在亮色与暗色下同时成立。">
     <div class="previews">
       <figure class="preview" style="color-scheme: dark">
         <figcaption class="preview__caption">暗色</figcaption>

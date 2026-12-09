@@ -1,6 +1,6 @@
 /** 领域对象：与主进程、预加载、渲染进程共享的纯类型。 */
 
-export const MODULE_IDS = ['overview', 'crm', 'docs', 'settings'] as const
+export const MODULE_IDS = ['overview', 'crm', 'docs', 'services', 'settings'] as const
 export type ModuleId = (typeof MODULE_IDS)[number]
 
 export type TagColor = 'slate' | 'red' | 'amber' | 'green' | 'teal' | 'blue' | 'violet'
@@ -174,4 +174,78 @@ export interface FillHoursResultItem {
 export interface FillHoursResult {
   mode: 'create' | 'update' | 'none'
   items: FillHoursResultItem[]
+}
+
+// ── 服务管理模块 ────────────────────────────────────────
+
+/** 通用结果信封：与 CrmResult 同构，给非 CRM 的可失败操作复用。 */
+export type OpResult<T> = CrmResult<T>
+
+/** PLM 版本：v20 与 v11 两代，各自有项目路径与服务列表；v11 固定用 node 18 启动。 */
+export type PlmVersion = 'v20' | 'v11'
+
+/** 服务实例：项目 package.json 里一个 serve 脚本对应的可启动进程。 */
+export interface Service {
+  version: PlmVersion
+  /** 服务名：serve: 后缀或 --name= 旗标。 */
+  name: string
+  /** package.json 里的脚本名。 */
+  key: string
+  /** 启动命令（npm run <key>）。 */
+  cmd: string
+  /** --port= 旗标提取的端口；serve-rpm 固定 8088。 */
+  port: string
+  /** 所属项目的目录名。 */
+  project: string | null
+  /** 项目根目录（正斜杠）。 */
+  projectPath: string
+  /** 全局唯一键：项目路径 + 脚本名（+ 服务名）。 */
+  serviceKey: string
+  selected: boolean
+  /** 多个项目里出现同名服务时标记。 */
+  isDuplicate: boolean
+}
+
+export interface LogLine {
+  time: string
+  msg: string
+}
+
+/** 系统资源占用，百分比 0~100。 */
+export interface ServiceStats {
+  cpu: number
+  mem: number
+}
+
+/** 一个版本槽位的界面状态：当前查看与勾选待启动的服务。 */
+export interface PlmVersionState {
+  currentServiceKey: string
+  selectedServiceKeys: string[]
+}
+
+/** 服务管理模块的持久化状态：版本、页签与各版本槽位。 */
+export interface ServicesState {
+  version: PlmVersion
+  tab: 'logs' | 'proxy'
+  versions: Record<PlmVersion, PlmVersionState>
+}
+
+/** 按版本配置的 PLM 项目根目录列表。 */
+export interface PlmPaths {
+  v20: string[]
+  v11: string[]
+}
+
+/** 代理条目：路由 KEY 到目标 URL 的映射；锁定后不随主机切换。 */
+export interface ProxyEntry {
+  key: string
+  value: string
+  locked: boolean
+}
+
+export interface ProxyData {
+  /** 从条目 URL 提取的全部源主机。 */
+  hosts: string[]
+  entries: ProxyEntry[]
+  selectedHostIndex: number
 }

@@ -56,7 +56,7 @@ export function kvGet(key: string): string | null {
 /** 写一个应用级键（app_kv 表）。 */
 export function kvSet(key: string, value: string): void {
   db.prepare(
-    'INSERT INTO app_kv (key, value) VALUES (?, ?) '
-      + 'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    'INSERT INTO app_kv (key, value) VALUES (?, ?) ' +
+      'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
   ).run(key, value)
 }

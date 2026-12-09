@@ -11,7 +11,8 @@ export const crmManifest: ModuleManifest = {
   status: () => [
     { text: unfinishedTaskCount.value + ' 个未完成任务' },
     {
-      text: overtimeTotalHour.value !== null ? '加班 ' + overtimeTotalHour.value + ' h' : '加班待同步',
+      text:
+        overtimeTotalHour.value !== null ? '加班 ' + overtimeTotalHour.value + ' h' : '加班待同步',
       tone: 'muted',
     },
   ],

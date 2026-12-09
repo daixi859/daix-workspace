@@ -2,7 +2,6 @@ import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import type { ModuleId } from '@shared/types'
 
-
 interface StatusItem {
   text: string
   tone?: 'default' | 'muted' | 'accent' | 'warning' | 'danger'

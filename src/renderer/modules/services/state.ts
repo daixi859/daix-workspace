@@ -1,0 +1,209 @@
+/** 服务管理模块状态：内置响应式（ADR 0005）；取数与改数只走数据服务。 */
+import { computed, ref } from 'vue'
+import { service } from '@renderer/data/service'
+import { toast } from '@renderer/shell/state'
+import type {
+  LogLine,
+  PlmVersion,
+  PlmVersionState,
+  Service,
+  ServiceStats,
+  ServicesState,
+} from '@shared/types'
+
+const MAX_LOGS = 500
+
+function emptySlot(): PlmVersionState {
+  return { currentServiceKey: '', selectedServiceKeys: [] }
+}
+
+// ── 模块界面状态 ────────────────────────────────────────
+
+export const tab = ref<'logs' | 'proxy'>('logs')
+export const version = ref<PlmVersion>('v20')
+export const services = ref<Service[]>([])
+export const currentKey = ref('')
+export const running = ref<Set<string>>(new Set())
+export const stats = ref<ServiceStats>({ cpu: 0, mem: 0 })
+
+/** 每个版本槽位的选中状态；切换版本时互不覆盖。 */
+const slots = ref<Record<PlmVersion, PlmVersionState>>({ v20: emptySlot(), v11: emptySlot() })
+
+/** 各服务的日志缓冲（渲染层镜像；主进程另有环形缓冲可整体拉取）。 */
+const logBuffers = ref(new Map<string, LogLine[]>())
+
+export const currentService = computed(() =>
+  services.value.find((svc) => svc.serviceKey === currentKey.value),
+)
+export const currentLogs = computed<LogLine[]>(() => logBuffers.value.get(currentKey.value) ?? [])
+export const runningCount = computed(() => running.value.size)
+export const selectedCount = computed(() => services.value.filter((svc) => svc.selected).length)
+
+/** 按项目分组（列表已按项目/名称排序，连续折叠即可）。 */
+export const grouped = computed(() => {
+  const groups: { project: string; items: Service[] }[] = []
+  for (const svc of services.value) {
+    const project = svc.project ?? ''
+    const last = groups[groups.length - 1]
+    if (last && last.project === project) last.items.push(svc)
+    else groups.push({ project, items: [svc] })
+  }
+  return groups
+})
+
+function cacheSlot(): void {
+  slots.value = {
+    ...slots.value,
+    [version.value]: {
+      currentServiceKey: currentKey.value,
+      selectedServiceKeys: services.value
+        .filter((svc) => svc.selected)
+        .map((svc) => svc.serviceKey),
+    },
+  }
+}
+
+function persist(): void {
+  // 落库前先重算槽位：toggleSelect/setCurrent 改的是列表与 currentKey，
+  // 不重算就会把旧快照写进 app_kv，重启后勾选与当前行丢失（对齐基准的 cacheVersion 时机）。
+  cacheSlot()
+  // 出 IPC 的必须是普通对象：响应式 Proxy 过不了结构化克隆
+  const plainSlot = (slot: PlmVersionState): PlmVersionState => ({
+    currentServiceKey: slot.currentServiceKey,
+    selectedServiceKeys: [...slot.selectedServiceKeys],
+  })
+  const state: ServicesState = {
+    version: version.value,
+    tab: tab.value,
+    versions: { v20: plainSlot(slots.value.v20), v11: plainSlot(slots.value.v11) },
+  }
+  void service.services.saveState(state)
+}
+
+async function scan(): Promise<void> {
+  const list = await service.services.scan(version.value)
+  const slot = slots.value[version.value]
+  const selected = new Set(slot.selectedServiceKeys)
+  for (const svc of list) svc.selected = selected.has(svc.serviceKey)
+  services.value = list
+  const keep = list.some((svc) => svc.serviceKey === slot.currentServiceKey)
+  currentKey.value = keep ? slot.currentServiceKey : (list[0]?.serviceKey ?? '')
+  for (const svc of list)
+    if (!logBuffers.value.has(svc.serviceKey)) logBuffers.value.set(svc.serviceKey, [])
+  persist()
+}
+
+export async function switchVersion(next: PlmVersion): Promise<void> {
+  if (version.value === next) return
+  cacheSlot()
+  version.value = next
+  await scan()
+}
+
+export async function refresh(): Promise<void> {
+  const keep = currentKey.value
+  cacheSlot()
+  await scan()
+  if (!services.value.some((svc) => svc.serviceKey === keep)) {
+    currentKey.value = services.value[0]?.serviceKey ?? ''
+    persist()
+  }
+}
+
+export function setTab(next: 'logs' | 'proxy'): void {
+  if (tab.value === next) return
+  tab.value = next
+  persist()
+}
+
+export function setCurrent(key: string): void {
+  if (currentKey.value === key) return
+  currentKey.value = key
+  persist()
+}
+
+export function toggleSelect(svc: Service): void {
+  svc.selected = !svc.selected
+  services.value = [...services.value]
+  persist()
+}
+
+export async function startService(svc: Service): Promise<void> {
+  const key = svc.serviceKey
+  if (running.value.has(key)) return
+  running.value = new Set([...running.value, key])
+  // svc 常是列表里的响应式对象，先拍平再过 IPC
+  const result = await service.services.start({ ...svc })
+  if (!result.ok) {
+    running.value = new Set([...running.value].filter((candidate) => candidate !== key))
+    appendLog(key, { time: timeNow(), msg: '启动失败：' + (result.message ?? '未知错误') })
+    toast(result.message ?? '启动失败', 'danger')
+  }
+}
+
+export function startSelected(): void {
+  for (const svc of services.value) if (svc.selected) void startService(svc)
+}
+
+export async function stopService(key: string): Promise<void> {
+  if (!running.value.has(key)) return
+  running.value = new Set([...running.value].filter((candidate) => candidate !== key))
+  await service.services.stop(key)
+}
+
+export async function stopAll(): Promise<void> {
+  running.value = new Set()
+  await service.services.stopAll()
+}
+
+export function appendLog(key: string, line: LogLine): void {
+  const list = logBuffers.value.get(key) ?? []
+  list.push(line)
+  logBuffers.value.set(key, list.length > MAX_LOGS ? list.slice(-MAX_LOGS) : list)
+}
+
+export function clearCurrentLogs(): void {
+  logBuffers.value.set(currentKey.value, [])
+}
+
+function timeNow(): string {
+  return new Date().toLocaleTimeString('zh-CN', { hour12: false })
+}
+
+/**
+ * 模块初始化：恢复持久化状态、接事件推送、开资源采样轮询。
+ * 模块视图挂载时调用一次；监听器随应用生命周期存活，与 daix-gui 一致。
+ */
+let inited = false
+export async function initServices(): Promise<void> {
+  if (inited) return
+  inited = true
+  const saved = await service.services.state()
+  tab.value = saved.tab
+  slots.value = {
+    v20: { ...emptySlot(), ...saved.versions.v20 },
+    v11: { ...emptySlot(), ...saved.versions.v11 },
+  }
+  version.value = saved.version
+
+  service.services.onLog(({ serviceKey, time, msg }) => appendLog(serviceKey, { time, msg }))
+  service.services.onExit(({ serviceKey }) => {
+    running.value = new Set([...running.value].filter((candidate) => candidate !== serviceKey))
+  })
+
+  await scan()
+  pollStats()
+}
+
+/** 系统资源 2s 轮询（CPU 取采样差值，主进程每答一次更新一次基准）。 */
+function pollStats(): void {
+  const tick = async (): Promise<void> => {
+    try {
+      stats.value = await service.services.stats()
+    } catch {
+      // 开发热重载窗口关闭时忽略
+    }
+  }
+  void tick()
+  window.setInterval(() => void tick(), 2000)
+}

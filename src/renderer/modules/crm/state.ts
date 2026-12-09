@@ -48,7 +48,9 @@ export const overtimeTotalHour = computed<string | null>(() => {
   return summary ? String(Math.round((summary.totalMinutes / 60) * 10) / 10) : null
 })
 export const unfinishedTaskCount = computed(() => tasks.value.filter((task) => !task.done).length)
-export const needsSetup = computed(() => sessionInfo.value !== null && !sessionInfo.value.hasCredentials)
+export const needsSetup = computed(
+  () => sessionInfo.value !== null && !sessionInfo.value.hasCredentials,
+)
 
 export async function loadSessionInfo(): Promise<void> {
   try {
@@ -115,7 +117,7 @@ export async function loadUnsubmitted(): Promise<void> {
       startDate: hours.value.startDate,
       endDate: endOfWeek(hours.value.endDate),
     })
-    unsubmitted.value = result.ok ? result.data ?? 0 : null
+    unsubmitted.value = result.ok ? (result.data ?? 0) : null
   } catch {
     unsubmitted.value = null
   }
@@ -132,9 +134,7 @@ export async function loadWeekHours(
   return service.crm.weekHours({ startDay, endDay })
 }
 
-export async function submitFillHours(
-  input: FillHoursInput,
-): Promise<CrmResult<FillHoursResult>> {
+export async function submitFillHours(input: FillHoursInput): Promise<CrmResult<FillHoursResult>> {
   // 响应式对象是 Proxy，过不了 IPC 的结构化克隆（报 An object could not be cloned），
   // 跨进程前先解成纯数据。
   const payload: FillHoursInput = {

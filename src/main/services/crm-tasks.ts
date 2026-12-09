@@ -36,11 +36,12 @@ interface RawTaskRow {
 
 async function getTypeList(types: readonly string[]): Promise<TypeInfo[]> {
   // 类型接口返回的原始字段是 inthid / oid，查询接口要的是 typeInthid / typeOid，必须显式改名
-  const map = await crmRequest<Record<string, { oid?: unknown; inthid?: unknown; otype?: unknown; name?: unknown; displayName?: unknown }>>(
-    'POST',
-    '/basic/rest/v1/type/batchQueryTypeByTypeDefName',
-    types,
-  )
+  const map = await crmRequest<
+    Record<
+      string,
+      { oid?: unknown; inthid?: unknown; otype?: unknown; name?: unknown; displayName?: unknown }
+    >
+  >('POST', '/basic/rest/v1/type/batchQueryTypeByTypeDefName', types)
   const list: TypeInfo[] = []
   if (map === null || typeof map !== 'object') return list
   for (const key of types) {
@@ -49,7 +50,13 @@ async function getTypeList(types: readonly string[]): Promise<TypeInfo[]> {
     const typeInthid = textValue(raw.inthid)
     const typeOid = textValue(raw.oid)
     if (!typeInthid || !typeOid) continue
-    list.push({ typeOid, typeInthid, otype: textValue(raw.otype), name: textValue(raw.name), displayName: textValue(raw.displayName) })
+    list.push({
+      typeOid,
+      typeInthid,
+      otype: textValue(raw.otype),
+      name: textValue(raw.name),
+      displayName: textValue(raw.displayName),
+    })
   }
   return list
 }

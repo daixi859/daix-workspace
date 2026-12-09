@@ -48,7 +48,12 @@ const cells = computed<CalendarCell[]>(() => {
   }
   for (let day = new Date(start); day <= end; day.setDate(day.getDate() + 1)) {
     const iso = toIsoDay(day)
-    cells.push({ iso, label: String(day.getDate()), inPeriod: true, day: byDate.value.get(iso) ?? null })
+    cells.push({
+      iso,
+      label: String(day.getDate()),
+      inPeriod: true,
+      day: byDate.value.get(iso) ?? null,
+    })
   }
   while (cells.length % 7 !== 0) cells.push({ iso: '', label: '', inPeriod: false, day: null })
   return cells
@@ -65,7 +70,9 @@ watch(
   },
 )
 
-const selectedDay = computed(() => (selected.value ? byDate.value.get(selected.value) ?? null : null))
+const selectedDay = computed(() =>
+  selected.value ? (byDate.value.get(selected.value) ?? null) : null,
+)
 
 function hourText(day: OvertimeDay | null): string {
   if (!day || day.minutes <= 0) return ''
@@ -81,7 +88,15 @@ const selectedDetail = computed(() => {
   if (!day) return ''
   const clock = day.lastCheckOut ? '，最晚打卡 ' + day.lastCheckOut : ''
   const first = day.firstCheckIn ? '，最早打卡 ' + day.firstCheckIn : ''
-  return day.date + '（' + (day.workday ? '工作日' : '休息日') + '）：' + STATUS_TEXT[day.status] + clock + first
+  return (
+    day.date +
+    '（' +
+    (day.workday ? '工作日' : '休息日') +
+    '）：' +
+    STATUS_TEXT[day.status] +
+    clock +
+    first
+  )
 })
 </script>
 
@@ -124,7 +139,9 @@ const selectedDetail = computed(() => {
       </div>
       <p class="crm-cal__detail" aria-live="polite">
         <template v-if="selectedDay">{{ selectedDetail }}</template>
-        <template v-else>点击某天查看打卡明细 · 白底为工作日，灰底「休」为休息日，虚线框为打卡不完整</template>
+        <template v-else
+          >点击某天查看打卡明细 · 白底为工作日，灰底「休」为休息日，虚线框为打卡不完整</template
+        >
       </p>
     </div>
   </UiDialog>

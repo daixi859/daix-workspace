@@ -103,7 +103,10 @@ async function save(): Promise<void> {
     size="sm"
     title="填写工时"
     :description="
-      '本周 ' + shortDay(startDay) + ' ~ ' + shortDay(endDay) +
+      '本周 ' +
+      shortDay(startDay) +
+      ' ~ ' +
+      shortDay(endDay) +
       (task.objectNumber ? ' · ' + task.objectNumber : '')
     "
     @update:open="onOpenChange"

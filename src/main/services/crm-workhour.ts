@@ -138,11 +138,15 @@ async function fetchWeekTaskGroups(
   startDay: string,
   endDay: string,
 ): Promise<RawWeekGroup[] | null> {
-  return crmRequest<RawWeekGroup[] | null>('POST', '/ipd/rest/v1/workHour/queryTaskByWorkItemType', {
-    startTime: startDay + ' 00:00:00',
-    finishTime: endDay + ' 23:59:59',
-    workItemType: 'requirement',
-  })
+  return crmRequest<RawWeekGroup[] | null>(
+    'POST',
+    '/ipd/rest/v1/workHour/queryTaskByWorkItemType',
+    {
+      startTime: startDay + ' 00:00:00',
+      finishTime: endDay + ' 23:59:59',
+      workItemType: 'requirement',
+    },
+  )
 }
 
 /** 把周任务树拍平成「行 + 所属分组」，查询与写入两处共用。 */
@@ -296,7 +300,12 @@ export async function fillWorkHours(input: FillHoursInput): Promise<FillHoursRes
       continue
     }
     prepared.push({ payload, registerHour: item.hours })
-    results.push({ taskId: item.taskId, name: payload.name, status: 'filled', message: '登记 ' + item.hours + 'h' })
+    results.push({
+      taskId: item.taskId,
+      name: payload.name,
+      status: 'filled',
+      message: '登记 ' + item.hours + 'h',
+    })
   }
 
   let mode: FillHoursResult['mode'] = 'none'
@@ -314,10 +323,16 @@ export async function fillWorkHours(input: FillHoursInput): Promise<FillHoursRes
       const withoutLine = prepared.filter((row) => row.payload.taskHourOid === null)
       const workHourUpdates: Array<{ operationType: string; workItemDetails: unknown[] }> = []
       if (withLine.length > 0) {
-        workHourUpdates.push({ operationType: 'update', workItemDetails: buildWorkItemTree(withLine) })
+        workHourUpdates.push({
+          operationType: 'update',
+          workItemDetails: buildWorkItemTree(withLine),
+        })
       }
       if (withoutLine.length > 0) {
-        workHourUpdates.push({ operationType: 'add', workItemDetails: buildWorkItemTree(withoutLine) })
+        workHourUpdates.push({
+          operationType: 'add',
+          workItemDetails: buildWorkItemTree(withoutLine),
+        })
       }
       // 工作内容：登记单已有内容、任务名与备注合并，避免覆盖站内手写内容
       const names = String(register?.workContent ?? '')
@@ -345,7 +360,8 @@ export async function fillWorkHours(input: FillHoursInput): Promise<FillHoursRes
         entry.message = '已登记并标记完成'
       } catch (error) {
         entry.status = 'failed'
-        entry.message = '已登记但标记完成失败：' + (error instanceof Error ? error.message : String(error))
+        entry.message =
+          '已登记但标记完成失败：' + (error instanceof Error ? error.message : String(error))
       }
     }
   }

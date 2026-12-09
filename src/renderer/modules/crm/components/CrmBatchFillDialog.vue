@@ -164,7 +164,9 @@ async function submit(): Promise<void> {
         <UiButton size="sm" :disabled="loading || rows.length === 0" @click="fillAll">
           一键填入预估
         </UiButton>
-        <UiButton size="sm" :disabled="loading || rows.length === 0" @click="clearAll">清空</UiButton>
+        <UiButton size="sm" :disabled="loading || rows.length === 0" @click="clearAll"
+          >清空</UiButton
+        >
       </div>
 
       <div v-if="loading" class="crm-batch__hint">正在加载本周填报状态…</div>
@@ -204,7 +206,9 @@ async function submit(): Promise<void> {
           </tr>
         </tbody>
       </table>
-      <div v-else class="crm-batch__hint">本周调度里没有任务；需要时可以从任务行的「填工时」单独登记。</div>
+      <div v-else class="crm-batch__hint">
+        本周调度里没有任务；需要时可以从任务行的「填工时」单独登记。
+      </div>
       <p v-if="error" class="crm-batch__error" aria-live="polite">{{ error }}</p>
     </div>
     <template #footer>

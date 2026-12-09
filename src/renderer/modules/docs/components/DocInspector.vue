@@ -50,7 +50,7 @@ const dialogTitle = computed(() => (isFolder.value ? '删除文件夹？' : '删
 const dialogDescription = computed(() =>
   isFolder.value
     ? '「' + (doc.value?.title ?? '') + '」及其中的文档会一并删除，且无法恢复。'
-    : '「' + (doc.value?.title ?? '') + '」删除后无法恢复。'
+    : '「' + (doc.value?.title ?? '') + '」删除后无法恢复。',
 )
 const confirmLabel = computed(() => (isFolder.value ? '删除文件夹' : '删除文档'))
 </script>

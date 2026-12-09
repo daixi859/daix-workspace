@@ -31,7 +31,11 @@ interface DayPayload {
 }
 
 /** JSON-RPC over streamable HTTP；兼容 JSON 与 SSE 两种响应体，返回最外层信封。 */
-async function rpc(url: string, sid: string | null, body: unknown): Promise<Record<string, unknown>> {
+async function rpc(
+  url: string,
+  sid: string | null,
+  body: unknown,
+): Promise<Record<string, unknown>> {
   const headers: Record<string, string> = { ...JSON_HEADERS }
   if (sid) headers['mcp-session-id'] = sid
   const res = await fetch(url, {
@@ -126,7 +130,9 @@ async function callTool(
   })
   if (envelope.error !== undefined && envelope.error !== null) {
     const err = envelope.error as { message?: unknown }
-    throw new Error(typeof err.message === 'string' && err.message ? err.message : 'MCP 工具调用失败')
+    throw new Error(
+      typeof err.message === 'string' && err.message ? err.message : 'MCP 工具调用失败',
+    )
   }
   const result = envelope.result as
     | {
@@ -166,8 +172,7 @@ async function fetchDay(
       const structured = (await callTool(url, sid, 'get_personal_attendance_records', {
         workDate: base,
       })) as { result?: { isRest?: unknown; recordList?: unknown } } | null
-      const inner =
-        structured && typeof structured === 'object' ? structured.result : undefined
+      const inner = structured && typeof structured === 'object' ? structured.result : undefined
       if (!inner || typeof inner !== 'object') {
         lastError = '考勤响应缺少 result 字段'
         continue
@@ -288,7 +293,8 @@ export async function fetchOvertimeSummary(period: HoursPeriod): Promise<Overtim
   if (queryDates.length > 0 && okCalls === 0) {
     // 把底层原因带给界面：网关地址贴错、HTTP 状态、MCP 业务错误都能直接看到
     throw new CrmError(
-      '钉钉考勤网关不可用：所有日期都拉取失败' + (lastError ? '（' + lastError + '）' : '，请检查 MCP 地址'),
+      '钉钉考勤网关不可用：所有日期都拉取失败' +
+        (lastError ? '（' + lastError + '）' : '，请检查 MCP 地址'),
     )
   }
   const days: OvertimeDay[] = []

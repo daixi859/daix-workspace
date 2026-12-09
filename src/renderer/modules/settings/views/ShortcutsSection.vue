@@ -27,7 +27,6 @@ const GROUPS = [
 
 <template>
   <SettingsSection title="快捷键" hint="这一版只做展示，还不能改键。">
-
     <div v-for="group in GROUPS" :key="group.title" class="shortcut-group">
       <h3 class="section-title">{{ group.title }}</h3>
       <dl class="shortcut-list">

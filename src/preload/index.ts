@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC, type InitialState, type WorkbenchApi } from '@shared/api'
+import { IPC, type InitialState, type LogLine, type WorkbenchApi } from '@shared/api'
 
 const api: WorkbenchApi = {
   platform: process.platform,
@@ -7,7 +7,6 @@ const api: WorkbenchApi = {
 
   app: {
     snapshot: () => ipcRenderer.invoke(IPC.snapshot),
-    reset: () => ipcRenderer.invoke(IPC.reset),
     info: () => ipcRenderer.invoke(IPC.info),
     openExternal: (url) => ipcRenderer.invoke(IPC.openExternal, url),
   },
@@ -39,6 +38,38 @@ const api: WorkbenchApi = {
     weekHours: (input) => ipcRenderer.invoke(IPC.crmWeekHours, input),
     fillHours: (input) => ipcRenderer.invoke(IPC.crmFillHours, input),
     unsubmitted: (input) => ipcRenderer.invoke(IPC.crmUnsubmitted, input),
+  },
+  services: {
+    scan: (version) => ipcRenderer.invoke(IPC.servicesScan, version),
+    start: (service) => ipcRenderer.invoke(IPC.servicesStart, service),
+    stop: (serviceKey) => ipcRenderer.invoke(IPC.servicesStop, serviceKey),
+    stopAll: () => ipcRenderer.invoke(IPC.servicesStopAll),
+    logs: (serviceKey) => ipcRenderer.invoke(IPC.servicesLogs, serviceKey),
+    stats: () => ipcRenderer.invoke(IPC.servicesStats),
+    paths: () => ipcRenderer.invoke(IPC.servicesPaths),
+    setPaths: (input) => ipcRenderer.invoke(IPC.servicesPathsSet, input),
+    state: () => ipcRenderer.invoke(IPC.servicesState),
+    saveState: (state) => ipcRenderer.invoke(IPC.servicesStateSet, state),
+    onLog: (listener) => {
+      const handler = (_event: unknown, payload: { serviceKey: string } & LogLine): void =>
+        listener(payload)
+      ipcRenderer.on(IPC.servicesLog, handler)
+      return () => ipcRenderer.off(IPC.servicesLog, handler)
+    },
+    onExit: (listener) => {
+      const handler = (
+        _event: unknown,
+        payload: { serviceKey: string; code: number | null },
+      ): void => listener(payload)
+      ipcRenderer.on(IPC.servicesExit, handler)
+      return () => ipcRenderer.off(IPC.servicesExit, handler)
+    },
+  },
+  proxy: {
+    load: () => ipcRenderer.invoke(IPC.proxyLoad),
+    save: (data) => ipcRenderer.invoke(IPC.proxySave, data),
+    importFromProjects: () => ipcRenderer.invoke(IPC.proxyImport),
+    sync: () => ipcRenderer.invoke(IPC.proxySync),
   },
   window: {
     minimize: () => ipcRenderer.send(IPC.windowMinimize),

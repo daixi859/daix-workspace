@@ -45,6 +45,15 @@ await page.locator('.doc-row', { hasText: '设计规范' }).first().click()
 await page.waitForTimeout(400)
 await shot('03-docs-inspector.png')
 
+// 服务管理模块：日志页签与代理配置页签（空状态，项目路径未配置时的引导文案也在里面）
+await page.click('.rail__item[aria-label="服务管理"]')
+await page.waitForTimeout(400)
+await shot('06-services.png')
+
+await page.locator('.ui-segmented__item', { hasText: '代理配置' }).click()
+await page.waitForTimeout(300)
+await shot('07-proxy.png')
+
 await page.click('.rail__item[aria-label="设置"]')
 await page.waitForSelector('.settings', { timeout: 10000 })
 await shot('04-settings-appearance.png')

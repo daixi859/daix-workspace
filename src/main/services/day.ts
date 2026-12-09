@@ -15,7 +15,11 @@ export function todayIso(): string {
 }
 
 export function textValue(value: unknown): string {
-  return typeof value === 'string' ? value : value === null || value === undefined ? '' : String(value)
+  return typeof value === 'string'
+    ? value
+    : value === null || value === undefined
+      ? ''
+      : String(value)
 }
 
 export function numValue(value: unknown): number {

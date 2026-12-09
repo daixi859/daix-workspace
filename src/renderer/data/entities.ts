@@ -51,10 +51,6 @@ export const docById = computed(() => new Map(documents.value.map((d) => [d.id, 
 
 /** 写操作：先落到数据服务，再用返回结果更新缓存。 */
 export const actions = {
-  async resetData(): Promise<void> {
-    apply(await service.app.reset())
-  },
-
   documents: {
     async create(input: NewDoc): Promise<Doc> {
       return replace(documents, await service.documents.create(input))
