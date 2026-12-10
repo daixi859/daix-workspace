@@ -81,17 +81,18 @@ pnpm dist:dir   # 只解出免安装目录 dist/win-unpacked，用来快速验�
 
 ```
 src/
-├─ main/            主进程：窗口、设置、SQLite 存储、IPC
+├─ main/            主进程：窗口、设置、SQLite 存储、数据服务
 │  ├─ index.ts      应用生命周期
 │  ├─ window.ts     无边框窗口、系统主题同步、窗口状态持久化
 │  ├─ db.ts         workbench.db 的开库、迁移与 app_kv
 │  ├─ store.ts      数据存储：文档与标签的读写（SQLite 实现）
 │  ├─ settings.ts   外观与模块开关（存 app_kv）
 │  ├─ seed.ts       演示数据（文档树 + 标签）
-│  ├─ services/     CRM 客户端、凭证、工时登记、钉钉考勤统计与 PLM 进程管理、代理同步、社群归档与拉取
-│  └─ ipc.ts        所有 IPC handler
-├─ preload/         contextBridge：一条消息一个方法
-├─ shared/          主进程、预加载、渲染进程共用的类型与通道名
+│  ├─ data-service/ 数据服务：一个命名空间一个类，公共方法即 IPC 面（app、appearance、modules、layout、overview、documents、tags、crm、services、proxy、community、window）
+│  ├─ ipc/          从服务类现算通道名并注册 handler；事件发送器
+│  └─ lib/          服务共用的工具：日期、加密、JSON 取值、结果信封、PLM 与社群配置
+├─ preload/         按主进程给的方法清单现拼 window.workbench
+├─ shared/          主进程、预加载、渲染进程共用的类型与通道规则
 └─ renderer/
    ├─ styles/       设计变量（primitive → semantic → component）与基础样式
    ├─ shell/        外壳：标题栏、导航栏、侧边栏、检查器、状态栏、注册表
@@ -159,6 +160,8 @@ src/
                         （返回更新后的实体）──▶ 实体缓存换掉那一条
 ```
 
+数据服务的本体是 `src/main/data-service/` 里的类，`createDataService()` 一处列出全部命名空间；`src/main/ipc/register.ts` 遍历它们的公共方法注册 `命名空间:方法名`，预加载用同一份清单现拼 `window.workbench`，所以没有第二份接口声明。渲染侧的能力面类型 `WorkbenchSurface` 由服务类推导（`import type`，不把主进程代码打包进渲染进程），见 [ADR 0010](docs/adr/0010-data-service-classes.md)。
+
 标签统计、概览指标等派生值都是 `computed` 从实体缓存实时算，不单独存一份。外观、模块开关与概览定制存在 `app_kv` 的 `settings` 键；文档与标签的演示数据存在实体表里，重启后仍在，可以在「设置 → 关于 → 恢复演示数据」里重置。跨 IPC 只传纯数据——reactive 代理与 IPC 返回的跨上下文对象过不了结构化克隆，见 [ADR 0009](docs/adr/0009-ipc-plain-data.md)。
 
 CRM 的远端只读数据（迭代任务、加班、未提交登记）在会话内全局缓存：进页面时没有数据才自动请求，手动刷新、切换周期与填工时等写操作后的后台刷新不受限。
@@ -207,3 +210,4 @@ CRM 的远端只读数据（迭代任务、加班、未提交登记）在会话�
   - [0007 持久化统一进 SQLite](docs/adr/0007-sqlite-persistence.md)
   - [0008 社群归档只增不删，分表存放，不进实体缓存](docs/adr/0008-community-archive.md)
   - [0009 IPC 边界只传纯数据](docs/adr/0009-ipc-plain-data.md)
+  - [0010 一个命名空间一个服务类](docs/adr/0010-data-service-classes.md)

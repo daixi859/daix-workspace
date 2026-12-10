@@ -1,5 +1,9 @@
 import { app, BrowserWindow } from 'electron'
-import { registerIpc } from './ipc'
+import { createDataService } from './data-service'
+import { createEmit } from './ipc/emit'
+import { registerIpc } from './ipc/register'
+import { settings } from './settings'
+import { Store } from './store'
 import { createTray, destroyTray } from './tray'
 import { createMainWindow, markQuitting } from './window'
 
@@ -27,7 +31,8 @@ if (!hasLock) {
   })
 
   void app.whenReady().then(() => {
-    registerIpc()
+    const api = createDataService({ store: new Store(), settings, emit: createEmit })
+    registerIpc(api, () => settings.initial())
     createMainWindow()
     createTray(showMainWindow)
 

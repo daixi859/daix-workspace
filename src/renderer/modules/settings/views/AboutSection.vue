@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import type { AppInfo } from '@shared/api'
+import type { AppInfo } from '@shared/types'
 import { service } from '@renderer/data/service'
 import SettingsSection from '@renderer/shell/components/SettingsSection.vue'
 

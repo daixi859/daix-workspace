@@ -3,7 +3,7 @@ import { computed, ref, shallowRef } from 'vue'
 import { service } from '@renderer/data/service'
 import { endOfWeek, toIsoDay } from '@renderer/lib/date'
 import type {
-  CrmResult,
+  OpResult,
   CrmSessionInfo,
   CrmTask,
   FillHoursInput,
@@ -74,8 +74,8 @@ export const sortedTasks = computed<CrmTask[]>(() => {
   const dir = order === 'asc' ? 1 : -1
   const rows = [...tasks.value]
   if (key === 'number')
-    return rows.sort((a, b) =>
-      dir * a.objectNumber.localeCompare(b.objectNumber, 'zh-CN', { numeric: true }),
+    return rows.sort(
+      (a, b) => dir * a.objectNumber.localeCompare(b.objectNumber, 'zh-CN', { numeric: true }),
     )
   // 计划工期按开始时间排；没填开始时间的行始终垫底，不参与方向
   return rows.sort((a, b) => {
@@ -171,17 +171,14 @@ export async function loadUnsubmittedBetween(
 }
 
 /** 提交送审工时记录；成功后后台刷新月账期红点。 */
-export async function submitWorkHours(oids: string[]): Promise<CrmResult<number>> {
+export async function submitWorkHours(oids: string[]): Promise<OpResult<number>> {
   const result = await service.crm.submitWorkHours(oids)
   if (result.ok) void loadUnsubmitted()
   return result
 }
 
 /** 标记任务完成；成功后后台刷新任务列表。 */
-export async function completeTask(input: {
-  oid: string
-  otype: string
-}): Promise<CrmResult<null>> {
+export async function completeTask(input: { oid: string; otype: string }): Promise<OpResult<null>> {
   const result = await service.crm.completeTask(input)
   if (result.ok) void loadTasks()
   return result
@@ -211,11 +208,11 @@ export async function ensureCrmData(): Promise<void> {
 export async function loadWeekHours(
   startDay: string,
   endDay: string,
-): Promise<CrmResult<WeekHoursInfo>> {
+): Promise<OpResult<WeekHoursInfo>> {
   return service.crm.weekHours({ startDay, endDay })
 }
 
-export async function submitFillHours(input: FillHoursInput): Promise<CrmResult<FillHoursResult>> {
+export async function submitFillHours(input: FillHoursInput): Promise<OpResult<FillHoursResult>> {
   // 响应式对象是 Proxy，过不了 IPC 的结构化克隆（报 An object could not be cloned），
   // 跨进程前先解成纯数据。
   const payload: FillHoursInput = {

@@ -22,6 +22,7 @@ export default defineConfig({
       alias: {
         '@shared': shared,
         '@renderer': resolve(import.meta.dirname, 'src/renderer'),
+        '@main': resolve(import.meta.dirname, 'src/main'),
       },
     },
     plugins: [vue()],

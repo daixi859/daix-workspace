@@ -27,7 +27,7 @@ interface Persisted {
 
 const KEY = 'settings'
 
-class Settings {
+export class Settings {
   private state: Persisted
 
   constructor() {

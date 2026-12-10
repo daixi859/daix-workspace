@@ -2,6 +2,7 @@ import { BrowserWindow, nativeTheme, screen, shell } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { THEME_BACKGROUND, type Appearance } from '@shared/appearance'
+import { eventChannel } from '@shared/ipc'
 import { kvGet, kvSet } from './db'
 import { resourcePath } from './paths'
 import { settings } from './settings'
@@ -173,7 +174,7 @@ export function createMainWindow(): BrowserWindow {
   })
 
   const sendMaximized = (maximized: boolean): void => {
-    win.webContents.send('window:maximized', maximized)
+    win.webContents.send(eventChannel('window', 'maximizedChange'), maximized)
   }
   win.on('maximize', () => sendMaximized(true))
   win.on('unmaximize', () => sendMaximized(false))

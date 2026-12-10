@@ -1,23 +1,35 @@
-/** 服务实例运行器 — 启停服务实例（连带子进程树）、日志环形缓冲、事件推送与资源采样。对齐 daix-gui 的 src-tauri/src/procman.rs。 */
+/** PLM 服务实例运行器：启停进程树、日志环形缓冲、事件推送与资源采样。 */
 import { spawn, type ChildProcess } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, basename } from 'node:path'
 import { cpus, freemem, totalmem, type CpuInfo } from 'node:os'
 import { createInterface } from 'node:readline'
 import type { Readable } from 'node:stream'
-import { IPC } from '@shared/api'
-import type { LogLine, Service, ServiceStats } from '@shared/types'
-import { BrowserWindow } from 'electron'
+import type {
+  OpResult,
+  LogLine,
+  PlmPaths,
+  PlmVersion,
+  Service,
+  ServiceStats,
+  ServicesState,
+} from '@shared/types'
+import {
+  loadPaths,
+  loadServicesState,
+  projectPaths,
+  savePaths,
+  saveServicesState,
+} from '../lib/plm-config'
+import type { Emit } from './emit'
+import { opResult } from '../lib/result'
+
+/** 服务实例运行器 — 启停服务实例（连带子进程树）、日志环形缓冲、事件推送与资源采样。对齐 daix-gui 的 src-tauri/src/procman.rs。 */
 
 const MAX_LOGS = 500
 
 function now(): string {
   return new Date().toLocaleTimeString('zh-CN', { hour12: false })
-}
-
-/** 事件只发给主窗口；多窗口场景再考虑广播。 */
-function send(channel: string, payload: unknown): void {
-  BrowserWindow.getAllWindows()[0]?.webContents.send(channel, payload)
 }
 
 /**
@@ -71,7 +83,7 @@ function killPid(pid: number): void {
  * 日志清洗（对齐 CLI sanitizeLogLine）：\r 覆盖式刷新只保留最后非空段；
  * 剥掉 ANSI/OSC 控制序列；空行丢弃。
  */
-export function sanitize(raw: string): string | null {
+function sanitize(raw: string): string | null {
   const base = raw.includes('\r')
     ? (raw
         .split('\r')
@@ -119,7 +131,9 @@ function stripAnsi(s: string): string {
   return out
 }
 
-class ServiceRunner {
+class PlmRunner {
+  constructor(private readonly emit: Emit) {}
+
   private readonly pids = new Map<string, number>()
   private readonly children = new Map<string, ChildProcess>()
   private readonly logs = new Map<string, LogLine[]>()
@@ -132,7 +146,7 @@ class ServiceRunner {
     const list = this.logs.get(key) ?? []
     list.push(line)
     this.logs.set(key, list.length > MAX_LOGS ? list.slice(-MAX_LOGS) : list)
-    send(IPC.servicesLog, { serviceKey: key, ...line })
+    this.emit('log', { serviceKey: key, ...line })
   }
 
   isRunning(key: string): boolean {
@@ -171,7 +185,7 @@ class ServiceRunner {
       this.closedKeys.add(key)
       this.cleanup(key)
       this.pushLog(key, '启动失败: ' + error.message)
-      send(IPC.servicesExit, { serviceKey: key, code: null })
+      this.emit('exit', { serviceKey: key, code: null })
     })
     child.on('exit', (code) => {
       // 与基准 procman.rs 等待线程一致：pid 移除是幂等的，退出日志与事件不再被 stop 拦掉
@@ -179,7 +193,7 @@ class ServiceRunner {
       this.closedKeys.add(key)
       this.cleanup(key)
       this.pushLog(key, code === 0 ? '进程正常退出' : '进程退出，代码: ' + String(code))
-      send(IPC.servicesExit, { serviceKey: key, code })
+      this.emit('exit', { serviceKey: key, code })
     })
   }
 
@@ -215,15 +229,13 @@ class ServiceRunner {
   }
 }
 
-export const serviceRunner = new ServiceRunner()
-
 // ── 系统资源采样 ────────────────────────────────────────
 
 let lastCpus: CpuInfo[] = cpus()
 let lastStats: ServiceStats = { cpu: 0, mem: 0 }
 
 /** CPU 取与上次采样的差值，内存取全局占用；都是 0~100 的百分比。 */
-export function sampleStats(): ServiceStats {
+function sampleStats(): ServiceStats {
   const current = cpus()
   let idleDelta = 0
   let totalDelta = 0
@@ -251,4 +263,157 @@ export function sampleStats(): ServiceStats {
   const clamp = (v: number): number => Math.min(100, Math.max(0, v))
   lastStats = { cpu: clamp(cpu), mem: clamp(mem) }
   return lastStats
+}
+
+/** 服务扫描 — 规则逐条对齐 daix-gui 的 src-tauri/src/services.rs（源头是 daix-cli）。 */
+
+/** 提取 "--port=8081" 之类的旗标值。 */
+function extractFlag(cmd: string, flag: string): string | null {
+  const i = cmd.indexOf(flag)
+  if (i < 0) return null
+  const rest = cmd.slice(i + flag.length)
+  const end = rest.indexOf(' ')
+  return end < 0 ? rest : rest.slice(0, end)
+}
+
+function scanProject(dir: string, version: PlmVersion): Service[] {
+  let pkg: unknown
+  try {
+    pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+  } catch {
+    return []
+  }
+  const scripts = (pkg as { scripts?: Record<string, unknown> } | null)?.scripts
+  if (!scripts || typeof scripts !== 'object') return []
+
+  const byName = new Map<string, Service>()
+  for (const [key, value] of Object.entries(scripts)) {
+    if (typeof value !== 'string') continue
+    const isServeScript =
+      key.startsWith('serve:') ||
+      (key === 'serve' && value.includes('--name=')) ||
+      key === 'serve-rpm'
+    if (!isServeScript) continue
+
+    const port = extractFlag(value, '--port=') ?? (key === 'serve-rpm' ? '8088' : '')
+    const name = key.startsWith('serve:')
+      ? key.slice('serve:'.length)
+      : (extractFlag(value, '--name=') ?? key)
+    const project = basename(dir)
+    const projectPath = dir.replace(/\\/g, '/')
+    const serviceKey = key.startsWith('serve:')
+      ? projectPath + ':' + key
+      : projectPath + ':' + key + ':' + name
+
+    const svc: Service = {
+      version,
+      name,
+      key,
+      cmd: 'npm run ' + key,
+      port,
+      project,
+      projectPath,
+      serviceKey,
+      selected: false,
+      isDuplicate: false,
+    }
+    // 同项目内同名去重：保留 serve: 约定脚本（对齐 CLI）
+    const kept = byName.get(name)
+    if (kept && kept.key.startsWith('serve:')) continue
+    byName.set(name, svc)
+  }
+  return [...byName.values()]
+}
+
+function markDuplicates(services: Service[]): void {
+  const count = new Map<string, number>()
+  for (const svc of services) count.set(svc.name, (count.get(svc.name) ?? 0) + 1)
+  for (const svc of services) svc.isDuplicate = (count.get(svc.name) ?? 0) > 1
+}
+
+/** 按项目分组，组内按名称排序。 */
+function sortServices(services: Service[]): void {
+  services.sort((a, b) => {
+    const pa = (a.project ?? '').toLowerCase()
+    const pb = (b.project ?? '').toLowerCase()
+    return pa.localeCompare(pb) || a.name.localeCompare(b.name)
+  })
+}
+
+function scanServices(version: PlmVersion): Service[] {
+  const all: Service[] = []
+  for (const dir of projectPaths(version)) {
+    all.push(...scanProject(dir, version))
+  }
+  markDuplicates(all)
+  sortServices(all)
+  return all
+}
+
+/** PLM 服务管理：扫描项目里的服务实例、启停进程、日志与资源采样。 */
+export class PlmService {
+  readonly #runner: PlmRunner
+
+  constructor(emit: Emit) {
+    this.#runner = new PlmRunner(emit)
+  }
+
+  /** 按版本扫描 PLM 项目里的服务。 */
+  scan(version: PlmVersion): Service[] {
+    return scanServices(version)
+  }
+
+  /** 启动一个服务；spawn 失败走结果信封。 */
+  start(service: Service): Promise<OpResult<null>> {
+    return opResult(async () => {
+      this.#runner.start(service)
+      return null
+    })
+  }
+
+  stop(serviceKey: string): void {
+    this.#runner.stop(serviceKey)
+  }
+
+  stopAll(): void {
+    this.#runner.stopAll()
+  }
+
+  /** 取某个服务的日志（主进程环形缓冲）。 */
+  logs(serviceKey: string): LogLine[] {
+    return this.#runner.dump(serviceKey)
+  }
+
+  /** 系统资源占用（CPU / 内存百分比）。 */
+  stats(): ServiceStats {
+    return sampleStats()
+  }
+
+  /** PLM 项目路径配置。 */
+  paths(): PlmPaths {
+    return loadPaths()
+  }
+
+  setPaths(input: PlmPaths): PlmPaths {
+    return savePaths(input)
+  }
+
+  /** 模块界面状态：版本、页签、各版本槽位。 */
+  state(): ServicesState {
+    return loadServicesState()
+  }
+
+  saveState(state: ServicesState): void {
+    saveServicesState(state)
+  }
+
+  /** 订阅：主进程不执行，预加载把它接到 services:event:log。 */
+  onLog(_listener: (event: { serviceKey: string } & LogLine) => void): () => void {
+    throw new Error('订阅在预加载侧实现')
+  }
+
+  /** 订阅：主进程不执行，预加载把它接到 services:event:exit。 */
+  onExit(_listener: (event: { serviceKey: string; code: number | null }) => void): () => void {
+    throw new Error('订阅在预加载侧实现')
+  }
 }

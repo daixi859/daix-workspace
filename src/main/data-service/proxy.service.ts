@@ -1,10 +1,11 @@
-/** 代理配置 — 存 app_kv；导入与同步以 v20 项目目录的 proxy-url-list-new.json 为准（对齐 daix-gui proxy_cmd.rs）。 */
+/** 代理配置：存 app_kv；导入与同步以 v20 项目目录的 proxy-url-list-new.json 为准。 */
 import { extractHosts } from '@shared/proxy'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { ProxyData, ProxyEntry } from '@shared/types'
+import type { OpResult, ProxyData, ProxyEntry } from '@shared/types'
 import { kvGet, kvSet } from '../db'
-import { projectPaths } from './plm-config'
+import { projectPaths } from '../lib/plm-config'
+import { IpcError, opResult } from '../lib/result'
 
 const KEY = 'proxy.data'
 
@@ -31,7 +32,7 @@ function sanitizeProxyData(input: unknown): ProxyData {
   return { hosts, entries, selectedHostIndex: index }
 }
 
-export function loadProxy(): ProxyData {
+function loadProxy(): ProxyData {
   const raw = kvGet(KEY)
   if (raw !== null) {
     try {
@@ -48,12 +49,12 @@ export function loadProxy(): ProxyData {
   return { hosts: [], entries: [], selectedHostIndex: 0 }
 }
 
-export function saveProxy(data: ProxyData): void {
+function saveProxy(data: ProxyData): void {
   kvSet(KEY, JSON.stringify(data))
 }
 
 /** 读第一个含条目的 v20 项目里的 proxy-url-list-new.json；都没有则返回 null。 */
-export function importFromProjects(): ProxyData | null {
+function importFromProjects(): ProxyData | null {
   for (const dir of projectPaths('v20')) {
     let map: unknown
     try {
@@ -72,15 +73,12 @@ export function importFromProjects(): ProxyData | null {
   return null
 }
 
-/**
- * 把已保存的条目写回所有 v20 项目。
- * 返回成功与失败的项目数；没有条目或没配路径时抛错（进结果信封）。
- */
-export function syncToProjects(): { synced: number; failed: number } {
+/** 把已保存的条目写回所有 v20 项目；返回成功与失败的项目数。 */
+function syncToProjects(): { synced: number; failed: number } {
   const data = loadProxy()
-  if (data.entries.length === 0) throw new Error('没有可同步的条目')
+  if (data.entries.length === 0) throw new IpcError('没有可同步的条目')
   const paths = projectPaths('v20')
-  if (paths.length === 0) throw new Error('未配置 v20 项目路径 — 到 设置 → 服务管理 里填')
+  if (paths.length === 0) throw new IpcError('未配置 v20 项目路径 — 到 设置 → 服务管理 里填')
 
   const obj: Record<string, string> = {}
   for (const entry of data.entries) if (entry.key !== '') obj[entry.key] = entry.value
@@ -98,4 +96,34 @@ export function syncToProjects(): { synced: number; failed: number } {
     }
   }
   return { synced, failed }
+}
+
+/** 代理配置服务：读取、保存、从项目导入、同步回项目。 */
+export class ProxyService {
+  load(): ProxyData {
+    return loadProxy()
+  }
+
+  save(data: ProxyData): void {
+    saveProxy(data)
+  }
+
+  importFromProjects(): Promise<OpResult<ProxyData>> {
+    return opResult(() => {
+      const data = importFromProjects()
+      if (!data)
+        throw new IpcError(
+          '项目目录下未找到 proxy-url-list-new.json — 先到 设置 → 服务管理 配置 v20 项目路径',
+        )
+      return data
+    })
+  }
+
+  sync(): Promise<OpResult<number>> {
+    return opResult(() => {
+      const { synced, failed } = syncToProjects()
+      if (failed > 0) throw new IpcError('同步完成：' + synced + ' 个成功，' + failed + ' 个失败')
+      return synced
+    })
+  }
 }

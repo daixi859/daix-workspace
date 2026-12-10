@@ -112,6 +112,14 @@ export const DEFAULT_OVERVIEW: OverviewState = {
   hiddenStatus: [],
 }
 
+/** 建窗前同步读出的初始状态：外观、模块开关、布局与概览定制。 */
+export interface InitialState {
+  appearance: Appearance
+  modules: ModulesState
+  layout: LayoutState
+  overview: OverviewState
+}
+
 const has = <T extends string | number>(list: readonly T[], value: unknown): value is T =>
   (list as readonly unknown[]).includes(value)
 
@@ -241,9 +249,7 @@ export function sanitizeOverview(input: unknown): OverviewState {
         ].slice(0, 128)
       : []
   const ids = (value: unknown): ModuleId[] =>
-    Array.isArray(value)
-      ? [...new Set(value.filter((id): id is ModuleId => has(known, id)))]
-      : []
+    Array.isArray(value) ? [...new Set(value.filter((id): id is ModuleId => has(known, id)))] : []
   return {
     cardOrder: strings(raw.cardOrder),
     hiddenCards: strings(raw.hiddenCards),

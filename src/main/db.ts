@@ -2,7 +2,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { app } from 'electron'
-import { COMMUNITY_DDL } from './services/community-schema'
+import { COMMUNITY_DDL } from './lib/community-schema'
 
 interface Migration {
   version: number

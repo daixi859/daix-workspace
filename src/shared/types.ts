@@ -30,10 +30,27 @@ export interface Snapshot {
   tags: Tag[]
 }
 
+/** 新建文档：标题与类型必填，其余字段可选。 */
+export type NewDoc = Pick<Doc, 'title' | 'kind'> &
+  Partial<Omit<Doc, 'id' | 'createdAt' | 'updatedAt'>>
+
+export type DocPatch = Partial<Omit<Doc, 'id' | 'createdAt'>>
+
+export type NewTag = Pick<Tag, 'name' | 'color'>
+
+/** 应用版本信息：设置 → 关于页展示。 */
+export interface AppInfo {
+  version: string
+  electron: string
+  chromium: string
+  node: string
+  v8: string
+}
+
 // ── CRM 模块 ────────────────────────────────────────────
 
-/** CRM 结果信封：登录态与配置问题不抛异常，统一进结构让界面分流。 */
-export interface CrmResult<T> {
+/** 结果信封：登录态与配置问题不抛异常，统一进结构让界面分流；CRM、社群、服务实例与代理共用。 */
+export interface OpResult<T> {
   ok: boolean
   message?: string
   /** 登录态失效或未保存账号。 */
@@ -187,9 +204,6 @@ export interface FillHoursResult {
 }
 
 // ── 服务管理模块 ────────────────────────────────────────
-
-/** 通用结果信封：与 CrmResult 同构，给非 CRM 的可失败操作复用。 */
-export type OpResult<T> = CrmResult<T>
 
 /** PLM 版本：v20 与 v11 两代，各自有项目路径与服务列表；v11 固定用 node 18 启动。 */
 export type PlmVersion = 'v20' | 'v11'

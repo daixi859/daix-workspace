@@ -1,6 +1,6 @@
 /** 实体缓存：渲染进程里按类型存放全部实体的镜像。派生值都从它算。 */
 import { computed, shallowRef, type ShallowRef } from 'vue'
-import type { DocPatch, NewDoc, NewTag } from '@shared/api'
+import type { DocPatch, NewDoc, NewTag } from '@shared/types'
 import type { Doc, Snapshot, Tag } from '@shared/types'
 import { collectSubtree } from '@shared/tree'
 import { service } from './service'
