@@ -75,6 +75,18 @@ export interface ModulesState {
   disabled: ModuleId[]
 }
 
+/** 概览与状态栏的呈现定制：概览卡片的显隐与顺序、状态栏模块分组的显隐与顺序。 */
+export interface OverviewState {
+  /** 概览卡片键（模块:卡片）的完整顺序；缺的键按清单顺序补在后面 */
+  cardOrder: string[]
+  /** 隐藏的概览卡片键 */
+  hiddenCards: string[]
+  /** 状态栏模块分组的顺序；缺的按清单顺序补在后面 */
+  statusOrder: ModuleId[]
+  /** 隐藏状态栏条目的模块 */
+  hiddenStatus: ModuleId[]
+}
+
 /** 外壳布局：侧边栏与检查器的拖动宽度；null 表示用样式里的默认值。 */
 export interface LayoutState {
   sidebarWidth: number | null
@@ -91,6 +103,13 @@ export const PANEL_LIMITS = {
 export const DEFAULT_MODULES: ModulesState = {
   order: [...MODULE_IDS],
   disabled: [],
+}
+
+export const DEFAULT_OVERVIEW: OverviewState = {
+  cardOrder: [],
+  hiddenCards: [],
+  statusOrder: [],
+  hiddenStatus: [],
 }
 
 const has = <T extends string | number>(list: readonly T[], value: unknown): value is T =>
@@ -201,4 +220,34 @@ export function sanitizeModules(input: unknown): ModulesState {
 function pinEndpoints(order: ModuleId[]): ModuleId[] {
   const middle = order.filter((id) => id !== 'overview' && id !== 'settings')
   return ['overview', ...middle, 'settings']
+}
+
+/**
+ * 结构级清洗：卡片键是否有效只有渲染进程的注册表知道，
+ * 主进程只保证形状，未知键由渲染侧合并清单时过滤。
+ */
+export function sanitizeOverview(input: unknown): OverviewState {
+  const raw = (input ?? {}) as Partial<Record<keyof OverviewState, unknown>>
+  const known: ModuleId[] = [...MODULE_IDS]
+  const strings = (value: unknown): string[] =>
+    Array.isArray(value)
+      ? [
+          ...new Set(
+            value.filter(
+              (item): item is string =>
+                typeof item === 'string' && item.length > 0 && item.length <= 120,
+            ),
+          ),
+        ].slice(0, 128)
+      : []
+  const ids = (value: unknown): ModuleId[] =>
+    Array.isArray(value)
+      ? [...new Set(value.filter((id): id is ModuleId => has(known, id)))]
+      : []
+  return {
+    cardOrder: strings(raw.cardOrder),
+    hiddenCards: strings(raw.hiddenCards),
+    statusOrder: ids(raw.statusOrder),
+    hiddenStatus: ids(raw.hiddenStatus),
+  }
 }

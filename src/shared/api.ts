@@ -1,5 +1,5 @@
 /** 主进程暴露给渲染进程的能力。预加载脚本按「一条消息一个方法」封装，不暴露 ipcRenderer。 */
-import type { Appearance, LayoutState, ModulesState } from './appearance'
+import type { Appearance, LayoutState, ModulesState, OverviewState } from './appearance'
 import type {
   CrmCredentialsInput,
   CrmResult,
@@ -86,6 +86,7 @@ export interface InitialState {
   appearance: Appearance
   modules: ModulesState
   layout: LayoutState
+  overview: OverviewState
 }
 
 export interface WorkbenchApi {
@@ -104,6 +105,9 @@ export interface WorkbenchApi {
   }
   layout: {
     set(patch: Partial<LayoutState>): Promise<LayoutState>
+  }
+  overview: {
+    set(state: OverviewState): Promise<OverviewState>
   }
   documents: {
     create(input: NewDoc): Promise<Doc>
@@ -203,6 +207,7 @@ export const IPC = {
   appearanceSet: 'appearance:set',
   modulesSet: 'modules:set',
   layoutSet: 'layout:set',
+  overviewSet: 'overview:set',
   docsCreate: 'documents:create',
   docsUpdate: 'documents:update',
   docsRemove: 'documents:remove',

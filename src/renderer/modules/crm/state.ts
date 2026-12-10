@@ -191,6 +191,23 @@ export async function refreshAll(): Promise<void> {
   await Promise.all([loadSessionInfo(), loadTasks(), loadOvertime(), loadUnsubmitted()])
 }
 
+/** 本会话有没有拿到过一轮 CRM 数据：数据就在上面的全局 ref 里，有值就不再自动请求。 */
+export const crmLoaded = computed(
+  () => tasks.value.length > 0 || overtime.value !== null || unsubmitted.value !== null,
+)
+
+/**
+ * 进页面时的缓存优先加载：没有数据才发请求。
+ * 已确认缺凭证的会话连登录态也不再重复探测；
+ * 手动刷新、切换周期与写操作后的后台刷新不受限。
+ */
+export async function ensureCrmData(): Promise<void> {
+  if (crmLoaded.value || needsSetup.value) return
+  await loadSessionInfo()
+  if (needsSetup.value) return
+  await Promise.all([loadTasks(), loadOvertime(), loadUnsubmitted()])
+}
+
 export async function loadWeekHours(
   startDay: string,
   endDay: string,

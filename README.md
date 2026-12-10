@@ -107,7 +107,7 @@ src/
 
 - **实体表** `documents`、`tags`：每行 `id + data(JSON)`，一个实体一行；要 SQL 筛选时用 SQLite 的 JSON 函数加表达式索引，写入格式不用动。
 - **社群归档** `community_posts`、`community_comments`、`community_post_raw`：动态、评论、接口原始响应各一张表，启动迁移时建好；历史数据由一次性脚本迁入（见 [ADR 0008](docs/adr/0008-community-archive.md)）。
-- **`app_kv`**：`settings`（外观与模块开关）、`window`（窗口几何与是否最大化）。
+- **`app_kv`**：`settings`（外观、模块开关与概览定制）、`window`（窗口几何与是否最大化）。
 - **`schema_migrations`**：启动时按序号补跑迁移数组。
 
 首次启动遇到旧版 `settings.json` / `mock-data.json` 会自动迁入数据库并删除原文件。窗口大小与位置在调整后 500ms 落库、关闭时同步补写；下次启动先校验窗口落在某个显示器的可见范围内再还原，最大化状态单独记录（还原尺寸只在非最大化时写）。
@@ -136,7 +136,7 @@ src/
   status?,              // 状态栏条目
   shortcuts?,           // 模块内的快捷键
   settingsSections?,    // 模块自己的设置分区，随模块启用而出现
-  overviewCards?,       // 模块的概览卡片，随模块启用而出现
+  overviewCards?,       // 模块的概览卡片（id / label / component / span），随模块启用而出现
   reveal?,              // 从别的模块打开某个实体
   routes,               // 路由
 }
@@ -148,7 +148,7 @@ src/
 
 模块需要的配置页由模块自己用清单里的 `settingsSections` 注册（CRM 的账号与钉钉考勤地址就是这样注册的），不由设置模块硬编码；模块被禁用后该分区一并消失，配置本身仍留在本机。
 
-概览页同理：各模块用清单里的 `overviewCards` 注册卡片（`{ id, component, span }`，span 是概览页 3 列栅格里的列跨度），概览模块只负责栅格排版，不认识任何模块；模块被禁用后卡片随之消失。
+概览页同理：各模块用清单里的 `overviewCards` 注册卡片（`{ id, label, component, span }`，span 是概览页 3 列栅格里的列跨度，label 供概览设置指代这张卡），概览模块只负责栅格排版，不认识任何模块；模块被禁用后卡片随之消失。概览页头部右侧的「概览设置」可以隐藏卡片、调整卡片顺序；状态栏在概览页平铺全部模块的条目，其分组显示与顺序也在那里调（只作用于概览页，其他页面只显示当前模块自己的条目）。派生与动作在 `shell/overview.ts`，定制存进 `app_kv` 的 `settings` 键。
 
 ## 数据流
 
@@ -159,7 +159,9 @@ src/
                         （返回更新后的实体）──▶ 实体缓存换掉那一条
 ```
 
-标签统计、概览指标等派生值都是 `computed` 从实体缓存实时算，不单独存一份。外观与模块开关存在 `app_kv` 的 `settings` 键；文档与标签的演示数据存在实体表里，重启后仍在，可以在「设置 → 关于 → 恢复演示数据」里重置。
+标签统计、概览指标等派生值都是 `computed` 从实体缓存实时算，不单独存一份。外观、模块开关与概览定制存在 `app_kv` 的 `settings` 键；文档与标签的演示数据存在实体表里，重启后仍在，可以在「设置 → 关于 → 恢复演示数据」里重置。跨 IPC 只传纯数据——reactive 代理与 IPC 返回的跨上下文对象过不了结构化克隆，见 [ADR 0009](docs/adr/0009-ipc-plain-data.md)。
+
+CRM 的远端只读数据（迭代任务、加班、未提交登记）在会话内全局缓存：进页面时没有数据才自动请求，手动刷新、切换周期与填工时等写操作后的后台刷新不受限。
 
 「里海的朋友们」是例外：动态与评论体量大，不放进实体缓存，由数据服务提供分页查询，接口原始响应单独存放（见 [ADR 0008](docs/adr/0008-community-archive.md)）。
 
@@ -204,3 +206,4 @@ src/
   - [0006 弹层与对话框用平台原生能力](docs/adr/0006-native-overlays.md)
   - [0007 持久化统一进 SQLite](docs/adr/0007-sqlite-persistence.md)
   - [0008 社群归档只增不删，分表存放，不进实体缓存](docs/adr/0008-community-archive.md)
+  - [0009 IPC 边界只传纯数据](docs/adr/0009-ipc-plain-data.md)

@@ -33,12 +33,12 @@ export const docsManifest: ModuleManifest = {
   reveal: (kind, id) => {
     if (kind === 'doc') revealDoc(id)
   },
-  // 概览卡随模块启用出现在概览页；span 按概览页 3 列栅格声明
+  // 概览卡随模块启用出现在概览页；span 按概览页 3 列栅格声明，label 供概览设置指代
   overviewCards: [
-    { id: 'stat', component: OverviewStatCard, span: 3 },
-    { id: 'trend', component: OverviewTrendCard, span: 2 },
-    { id: 'tags', component: OverviewTagsCard },
-    { id: 'recent', component: OverviewRecentCard },
+    { id: 'stat', label: '文档', component: OverviewStatCard, span: 3 },
+    { id: 'trend', label: '文档更新趋势', component: OverviewTrendCard, span: 2 },
+    { id: 'tags', label: '标签', component: OverviewTagsCard },
+    { id: 'recent', label: '最近更新', component: OverviewRecentCard },
   ],
   routes: [{ path: '/docs', name: 'docs', component: DocsView }],
 }

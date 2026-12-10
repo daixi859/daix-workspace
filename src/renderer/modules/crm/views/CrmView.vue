@@ -19,6 +19,7 @@ import {
   hoursAnchor,
   iteration,
   iterationAnchor,
+  ensureCrmData,
   loadOvertime,
   loadTasks,
   loadUnsubmitted,
@@ -81,7 +82,8 @@ watch(hoursAnchor, () => {
 })
 
 onMounted(() => {
-  void refreshAll()
+  // 缓存优先：会话内已有数据就直接用；刷新按钮、切换周期才会重新请求
+  void ensureCrmData()
 })
 
 function taskRowClass(task: CrmTask): Record<string, boolean> {

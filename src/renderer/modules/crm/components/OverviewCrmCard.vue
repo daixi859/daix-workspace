@@ -2,23 +2,18 @@
 import { computed, onMounted } from 'vue'
 import UiCard from '@renderer/ui/UiCard.vue'
 import {
-  loadSessionInfo,
+  crmLoaded,
+  ensureCrmData,
   needsSetup,
   overtime,
-  refreshAll,
   tasks,
   unfinishedTaskCount,
   unsubmitted,
 } from '../state'
 
-// 概览页也可能先于 CRM 页挂载；只在还没数据时拉一次，从 CRM 页回来不重复
-const loaded = computed(
-  () => tasks.value.length > 0 || overtime.value !== null || unsubmitted.value !== null,
-)
+// 概览页也可能先于 CRM 页挂载；拉不拉由 ensureCrmData 看全局 ref 有没有数据决定
 onMounted(() => {
-  if (loaded.value) return
-  void refreshAll()
-  void loadSessionInfo()
+  void ensureCrmData()
 })
 
 // 需要的加班数 = 工作日 × 1h = 已加班 + 差值（remaining 可为负）
@@ -48,7 +43,7 @@ const rows = computed(() => [
 </script>
 
 <template>
-  <UiCard title="CRM" hint="迭代任务与工时" :loading="!needsSetup && !loaded">
+  <UiCard title="CRM" hint="迭代任务与工时" :loading="!needsSetup && !crmLoaded">
     <p v-if="needsSetup" class="ov-crm__empty">还没有配置 CRM 账号</p>
     <ul v-else class="ui-card__kv">
       <li v-for="row in rows" :key="row.label">

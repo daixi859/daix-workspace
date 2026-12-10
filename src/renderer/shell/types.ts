@@ -2,7 +2,7 @@ import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import type { ModuleId } from '@shared/types'
 
-interface StatusItem {
+export interface StatusItem {
   text: string
   tone?: 'default' | 'muted' | 'accent' | 'warning' | 'danger'
 }
@@ -20,6 +20,8 @@ export interface ModuleSettingSection {
 /** 模块声明的概览卡片：只有模块启用时才出现在概览页栅格里。 */
 export interface ModuleOverviewCard {
   id: string
+  /** 卡片显示名，概览设置里用它在列表中指代这张卡 */
+  label: string
   component: Component
   /** 栅格列跨度（概览栅格共 3 列），默认 1 */
   span?: 1 | 2 | 3

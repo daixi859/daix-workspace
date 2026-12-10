@@ -1,28 +1,36 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { enabledModules } from '@renderer/shell/state'
-import { moduleOverviewCards } from '@renderer/shell/registry'
+import { ref } from 'vue'
+import { EyeOff, SlidersHorizontal } from '@lucide/vue'
+import { overviewCards } from '@renderer/shell/overview'
+import UiIconButton from '@renderer/ui/UiIconButton.vue'
+import UiEmpty from '@renderer/ui/UiEmpty.vue'
+import OverviewSettingsDialog from '../components/OverviewSettingsDialog.vue'
 
 // 概览页不认识任何模块：卡片全部来自各模块清单里的 overviewCards，
-// 只按当前启用模块过滤。栅格声明顺序是主序；dense 允许 span 大的卡
-// 放不下当前行时，把后面 span 小的卡回填到空洞，保证不留白——
-// 视觉排版优先于严格清单顺序。
-const cards = computed(() => {
-  const enabled = new Set(enabledModules.value)
-  return moduleOverviewCards.filter((card) => enabled.has(card.moduleId))
-})
+// 显隐与顺序由 shell/overview.ts 按用户定制合并，这里只管栅格排版。
+// 栅格声明顺序是主序；dense 允许 span 大的卡放不下当前行时，把后面
+// span 小的卡回填到空洞，保证不留白——视觉排版优先于严格清单顺序。
+const settingsOpen = ref(false)
 </script>
 
 <template>
   <div class="module overview">
     <div class="module__toolbar">
       <h1 class="module__toolbar-title">概览</h1>
+      <span class="module__toolbar-spacer" />
+      <UiIconButton :icon="SlidersHorizontal" label="概览设置" @click="settingsOpen = true" />
     </div>
 
     <div class="module__body overview__body">
-      <div class="overview__grid">
+      <UiEmpty
+        v-if="overviewCards.length === 0"
+        :icon="EyeOff"
+        title="没有显示中的卡片"
+        description="在概览设置里把卡片重新打开；被禁用模块的卡片要先在设置 → 模块里启用。"
+      />
+      <div v-else class="overview__grid">
         <div
-          v-for="card in cards"
+          v-for="card in overviewCards"
           :key="card.moduleId + ':' + card.id"
           class="overview__cell"
           :style="{ 'grid-column': 'span ' + (card.span ?? 1) }"
@@ -31,6 +39,8 @@ const cards = computed(() => {
         </div>
       </div>
     </div>
+
+    <OverviewSettingsDialog v-model:open="settingsOpen" />
   </div>
 </template>
 

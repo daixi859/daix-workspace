@@ -19,6 +19,6 @@ export const crmManifest: ModuleManifest = {
   ],
   // 集成配置跟着模块走：模块被禁用后这个设置分区也不再出现
   settingsSections: [{ id: 'crm', label: 'CRM', icon: KeyRound, component: CrmSettingsSection }],
-  overviewCards: [{ id: 'crm', component: OverviewCrmCard }],
+  overviewCards: [{ id: 'crm', label: 'CRM', component: OverviewCrmCard }],
   routes: [{ path: '/crm', name: 'crm', component: CrmView }],
 }

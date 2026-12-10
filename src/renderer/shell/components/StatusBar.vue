@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { enabledModules } from '../state'
-import { manifests } from '../registry'
+// 状态栏按页面区分：概览页平铺全部启用模块的条目（显隐与顺序可在概览设置里调），
+// 其他页面只显示当前模块自己的条目，原始展示、不受配置影响。
+import { useActiveModule } from '../active'
+import { statusBarGroups } from '../overview'
 
-// 状态栏也是注册式：各模块用清单里的 status() 声明条目，
-// 这里平铺全部启用模块的条目并按模块分组，激活与否不影响显示。
-// status() 在渲染期间调用，模块状态里的响应式依赖会被跟踪。
-const groups = computed(() =>
-  manifests
-    .filter((manifest) => enabledModules.value.includes(manifest.id) && manifest.status)
-    .map((manifest) => ({ id: manifest.id, title: manifest.title, items: manifest.status!() })),
-)
+const groups = statusBarGroups(useActiveModule())
 </script>
 
 <template>
-  <footer class="statusbar">
+  <footer v-if="groups.length > 0" class="statusbar">
     <ul class="statusbar__items">
       <li v-for="group in groups" :key="group.id" class="statusbar__group">
         <span class="statusbar__module">{{ group.title }}</span>

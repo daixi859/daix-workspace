@@ -25,6 +25,9 @@ const api: WorkbenchApi = {
   layout: {
     set: (patch) => ipcRenderer.invoke(IPC.layoutSet, patch),
   },
+  overview: {
+    set: (state) => ipcRenderer.invoke(IPC.overviewSet, state),
+  },
   documents: {
     create: (input) => ipcRenderer.invoke(IPC.docsCreate, input),
     update: (id, patch) => ipcRenderer.invoke(IPC.docsUpdate, id, patch),

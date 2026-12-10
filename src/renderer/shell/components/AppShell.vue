@@ -91,7 +91,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .app-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: var(--titlebar-h) minmax(0, 1fr) var(--statusbar-h);
+  /* 状态栏整条隐藏（概览设置里全部分组关闭）时第三行不留空位，行高交给内容 */
+  grid-template-rows: var(--titlebar-h) minmax(0, 1fr) auto;
   height: 100%;
   overflow: hidden;
   background: var(--color-bg-app);

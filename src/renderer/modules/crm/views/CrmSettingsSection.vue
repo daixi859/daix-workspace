@@ -7,7 +7,7 @@ import { toast } from '@renderer/shell/state'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiInput from '@renderer/ui/UiInput.vue'
 import type { CrmSessionInfo } from '@shared/types'
-import { loadSessionInfo, sessionInfo } from '../state'
+import { loadSessionInfo, refreshAll, sessionInfo } from '../state'
 
 // 钉钉考勤 MCP 实例详情页：打开后把个人网关地址粘贴进来
 const DINGTALK_MCP_GUIDE =
@@ -50,6 +50,8 @@ async function save(): Promise<void> {
     await loadSessionInfo()
     applySession(sessionInfo.value)
     password.value = ''
+    // 凭证刚就位（或换号），后台补拉一轮业务数据，回 CRM 页就有缓存可看
+    void refreshAll()
     toast(
       result.message ? '已保存；' + result.message : '已保存',
       result.message ? 'info' : 'success',
@@ -65,6 +67,7 @@ async function testLogin(): Promise<void> {
   testing.value = false
   if (result.ok) {
     await loadSessionInfo()
+    void refreshAll()
     const name = result.data?.userFullName || result.data?.userName
     toast(name ? '登录成功：' + name : '登录成功', 'success')
   } else {

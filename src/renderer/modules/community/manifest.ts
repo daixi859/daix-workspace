@@ -41,6 +41,6 @@ export const communityManifest: ModuleManifest = {
   settingsSections: [
     { id: 'community', label: '里海的朋友们', icon: Rss, component: CommunitySettingsSection },
   ],
-  overviewCards: [{ id: 'community', component: OverviewCommunityCard }],
+  overviewCards: [{ id: 'community', label: '里海的朋友们', component: OverviewCommunityCard }],
   routes: [{ path: '/community', name: 'community', component: CommunityView }],
 }

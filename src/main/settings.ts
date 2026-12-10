@@ -5,12 +5,15 @@ import { app } from 'electron'
 import {
   DEFAULT_APPEARANCE,
   DEFAULT_MODULES,
+  DEFAULT_OVERVIEW,
   sanitizeAppearance,
   sanitizeLayout,
   sanitizeModules,
+  sanitizeOverview,
   type Appearance,
   type LayoutState,
   type ModulesState,
+  type OverviewState,
 } from '@shared/appearance'
 import { kvGet, kvSet } from './db'
 
@@ -19,6 +22,7 @@ interface Persisted {
   appearance: Appearance
   modules: ModulesState
   layout: LayoutState
+  overview: OverviewState
 }
 
 const KEY = 'settings'
@@ -36,6 +40,7 @@ class Settings {
       appearance: { ...DEFAULT_APPEARANCE },
       modules: { order: [...DEFAULT_MODULES.order], disabled: [...DEFAULT_MODULES.disabled] },
       layout: { sidebarWidth: null, inspectorWidth: null },
+      overview: { ...DEFAULT_OVERVIEW },
     }
     const stored = kvGet(KEY)
     if (stored !== null) {
@@ -46,6 +51,7 @@ class Settings {
           appearance: sanitizeAppearance(raw.appearance),
           modules: sanitizeModules(raw.modules),
           layout: sanitizeLayout(raw.layout),
+          overview: sanitizeOverview(raw.overview),
         }
       } catch {
         // 库里的值坏了：继续走旧文件与默认值
@@ -66,6 +72,7 @@ class Settings {
         appearance: sanitizeAppearance(raw.appearance),
         modules: sanitizeModules(raw.modules),
         layout: sanitizeLayout(raw.layout),
+        overview: sanitizeOverview(raw.overview),
       }
       kvSet(KEY, JSON.stringify(state))
       unlinkSync(file)
@@ -79,7 +86,12 @@ class Settings {
     kvSet(KEY, JSON.stringify(this.state))
   }
 
-  initial(): { appearance: Appearance; modules: ModulesState; layout: LayoutState } {
+  initial(): {
+    appearance: Appearance
+    modules: ModulesState
+    layout: LayoutState
+    overview: OverviewState
+  } {
     return structuredClone(this.state)
   }
 
@@ -111,6 +123,16 @@ class Settings {
     this.state.layout = sanitizeLayout({ ...this.state.layout, ...patch })
     this.persist()
     return this.layout()
+  }
+
+  overview(): OverviewState {
+    return structuredClone(this.state.overview)
+  }
+
+  setOverview(next: OverviewState): OverviewState {
+    this.state.overview = sanitizeOverview(next)
+    this.persist()
+    return this.overview()
   }
 }
 

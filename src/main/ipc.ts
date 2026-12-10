@@ -104,6 +104,7 @@ export function registerIpc(): void {
 
   ipcMain.handle(IPC.modulesSet, (_event, state) => settings.setModules(state))
   ipcMain.handle(IPC.layoutSet, (_event, patch) => settings.setLayout(patch))
+  ipcMain.handle(IPC.overviewSet, (_event, state) => settings.setOverview(state))
 
   ipcMain.handle(IPC.docsCreate, (_event, input) => store.createDoc(input))
   ipcMain.handle(IPC.docsUpdate, (_event, id, patch) => store.updateDoc(id, patch))
