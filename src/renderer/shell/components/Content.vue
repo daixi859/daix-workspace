@@ -4,9 +4,8 @@
  * 左右栏内容与状态条目由模块用插槽/props 提供；面板状态在
  * shell/panel-state.ts 按模块维护，并持久化到 localStorage。
  */
-import { computed, onBeforeUnmount, onMounted, useSlots } from 'vue'
+import { computed, onBeforeUnmount, useSlots } from 'vue'
 import { PanelLeft, PanelRight } from '@lucide/vue'
-import { matchesShortcut } from '@renderer/lib/shortcut'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import { useActiveModule } from '../active'
 import { usePanels } from '../panel-state'
@@ -41,24 +40,7 @@ const hasInspector = computed(() => Boolean(slots.inspector) && props.inspector)
 const showSidebar = computed(() => hasSidebar.value && panels.state.sidebarOpen)
 const showInspector = computed(() => hasInspector.value && panels.state.inspectorOpen)
 
-function onKeydown(event: KeyboardEvent): void {
-  if (event.defaultPrevented) return
-  if (hasSidebar.value && matchesShortcut(event, 'Mod+B')) {
-    event.preventDefault()
-    panels.toggleSidebar()
-    return
-  }
-  if (hasInspector.value && matchesShortcut(event, 'Mod+\\')) {
-    event.preventDefault()
-    panels.toggleInspector()
-  }
-}
-
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
-  panels.persist()
-})
+onBeforeUnmount(() => panels.persist())
 </script>
 
 <template>
@@ -76,6 +58,7 @@ onBeforeUnmount(() => {
       <div class="content__toolbar">
         <UiIconButton
           v-if="hasSidebar"
+          class="content__panel-toggle is-start"
           :icon="PanelLeft"
           :label="panels.state.sidebarOpen ? '收起模块侧边栏' : '展开模块侧边栏'"
           :active="panels.state.sidebarOpen"
@@ -86,6 +69,7 @@ onBeforeUnmount(() => {
         <div class="content__toolbar-main"><slot name="toolbar" /></div>
         <UiIconButton
           v-if="hasInspector"
+          class="content__panel-toggle is-end"
           :icon="PanelRight"
           :label="panels.state.inspectorOpen ? '收起检查器' : '展开检查器'"
           :active="panels.state.inspectorOpen"
@@ -160,6 +144,15 @@ onBeforeUnmount(() => {
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
+}
+
+/* 展开/收起按钮贴住两侧面板：抵消一半页边距，缩短与侧边栏、检查器的间隙 */
+.content__panel-toggle.is-start {
+  margin-inline-start: calc(-1 * var(--space-4));
+}
+
+.content__panel-toggle.is-end {
+  margin-inline-end: calc(-1 * var(--space-4));
 }
 
 .content__toolbar-main {

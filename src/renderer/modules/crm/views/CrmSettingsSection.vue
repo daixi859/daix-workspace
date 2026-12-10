@@ -142,8 +142,8 @@ function openGuide(): void {
         </span>
       </div>
       <div class="settings__row-control">
-        <UiButton size="sm" :disabled="saving" @click="save">保存配置</UiButton>
-        <UiButton size="sm" :disabled="testing || saving" @click="testLogin">测试登录</UiButton>
+        <UiButton :disabled="saving" @click="save">保存配置</UiButton>
+        <UiButton :disabled="testing || saving" @click="testLogin">测试登录</UiButton>
       </div>
     </div>
   </SettingsSection>

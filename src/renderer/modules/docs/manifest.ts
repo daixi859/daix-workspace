@@ -1,26 +1,16 @@
 import { BookOpen } from '@lucide/vue'
 import type { ModuleManifest } from '@renderer/shell/types'
-import { createDoc } from './actions'
 import DocsView from './views/DocsView.vue'
 import OverviewRecentCard from './components/OverviewRecentCard.vue'
 import OverviewStatCard from './components/OverviewStatCard.vue'
 import OverviewTagsCard from './components/OverviewTagsCard.vue'
 import OverviewTrendCard from './components/OverviewTrendCard.vue'
-import { revealDoc, selectedDoc } from './state'
+import { revealDoc } from './state'
 
 export const docsManifest: ModuleManifest = {
   id: 'docs',
   title: '文档',
   icon: BookOpen,
-  shortcuts: () => [
-    {
-      key: 'Mod+N',
-      label: '新建文档',
-      run: () => {
-        void createDoc(selectedDoc.value?.kind === 'folder' ? selectedDoc.value.id : null)
-      },
-    },
-  ],
   reveal: (kind, id) => {
     if (kind === 'doc') revealDoc(id)
   },

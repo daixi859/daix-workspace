@@ -165,14 +165,6 @@ export function createMainWindow(db: WorkbenchDb, settings: Settings): BrowserWi
     win.hide()
   })
 
-  // F12 切换 DevTools：走主进程拦截，不受页面焦点与输入框影响。
-  win.webContents.on('before-input-event', (event, input) => {
-    if (input.type === 'keyDown' && input.key === 'F12') {
-      event.preventDefault()
-      win.webContents.toggleDevTools()
-    }
-  })
-
   const sendMaximized = (maximized: boolean): void => {
     win.webContents.send(eventChannel('window', 'maximizedChange'), maximized)
   }

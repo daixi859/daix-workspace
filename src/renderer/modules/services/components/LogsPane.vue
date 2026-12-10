@@ -46,8 +46,14 @@ watch(currentKey, () => void scrollToEnd())
         {{ currentService ? '暂无日志 — 打开行尾开关启动服务' : '选择或启动一个服务查看日志' }}
       </p>
       <div v-for="(line, index) in currentLogs" :key="index" class="svc-log__line">
-        <span class="svc-log__time">{{ line.time }}</span>
-        <span class="svc-log__text">{{ line.msg }}</span>
+        <span
+          v-for="(segment, segmentIndex) in line.segments"
+          :key="segmentIndex"
+          class="svc-log__text"
+          :class="segment.className"
+          :style="segment.style"
+          >{{ segment.text }}</span
+        >
       </div>
     </div>
   </div>
@@ -108,23 +114,77 @@ watch(currentKey, () => void scrollToEnd())
   font-family: var(--font-sans);
 }
 .svc-log__line {
-  display: flex;
-  gap: var(--space-5);
   padding-inline: var(--page-pad);
 }
 .svc-log__line:hover {
   background: var(--color-bg-hover);
 }
-.svc-log__time {
-  flex: none;
-  color: var(--color-text-tertiary);
-  user-select: none;
-  font-variant-numeric: tabular-nums;
-}
 .svc-log__text {
-  min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--color-text-secondary);
+}
+
+/* ANSI SGR：16 色走 --ansi-* 语义变量（亮暗各一套），其余用内联色 */
+.svc-log__text.ansi-bold {
+  font-weight: var(--weight-semibold);
+}
+.svc-log__text.ansi-dim {
+  opacity: 0.65;
+}
+.svc-log__text.ansi-underline {
+  text-decoration: underline;
+}
+.svc-log__text.ansi-fg-0 {
+  color: var(--ansi-0);
+}
+.svc-log__text.ansi-fg-1 {
+  color: var(--ansi-1);
+}
+.svc-log__text.ansi-fg-2 {
+  color: var(--ansi-2);
+}
+.svc-log__text.ansi-fg-3 {
+  color: var(--ansi-3);
+}
+.svc-log__text.ansi-fg-4 {
+  color: var(--ansi-4);
+}
+.svc-log__text.ansi-fg-5 {
+  color: var(--ansi-5);
+}
+.svc-log__text.ansi-fg-6 {
+  color: var(--ansi-6);
+}
+.svc-log__text.ansi-fg-7 {
+  color: var(--ansi-7);
+}
+.svc-log__text.ansi-fg-8 {
+  color: var(--ansi-8);
+}
+.svc-log__text.ansi-fg-9 {
+  color: var(--ansi-9);
+}
+.svc-log__text.ansi-fg-10 {
+  color: var(--ansi-10);
+}
+.svc-log__text.ansi-fg-11 {
+  color: var(--ansi-11);
+}
+.svc-log__text.ansi-fg-12 {
+  color: var(--ansi-12);
+}
+.svc-log__text.ansi-fg-13 {
+  color: var(--ansi-13);
+}
+.svc-log__text.ansi-fg-14 {
+  color: var(--ansi-14);
+}
+.svc-log__text.ansi-fg-15 {
+  color: var(--ansi-15);
+}
+.svc-log__text.ansi-inverse {
+  background: var(--color-text-primary);
+  color: var(--color-bg-canvas);
 }
 </style>

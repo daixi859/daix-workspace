@@ -100,7 +100,7 @@ async function save(): Promise<void> {
         <span class="settings__row-hint">Cookie 是否有效要到拉取时才知道</span>
       </div>
       <div class="settings__row-control">
-        <UiButton size="sm" :disabled="saving" @click="save">保存配置</UiButton>
+        <UiButton :disabled="saving" @click="save">保存配置</UiButton>
       </div>
     </div>
   </SettingsSection>

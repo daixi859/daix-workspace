@@ -34,28 +34,6 @@ const expectedSize = await app.evaluate(({ BrowserWindow }) =>
 )
 await page.waitForTimeout(900)
 
-// 1.5 F12 切换 DevTools（主进程 before-input-event 拦截）。
-// Playwright 的 keyboard.press 走 CDP 注入渲染进程、绕过主进程输入管线，
-// 所以用 sendInputEvent 走与真实键盘相同的分发路径。
-const pressF12 = () =>
-  app.evaluate(({ BrowserWindow }) => {
-    const wc = BrowserWindow.getAllWindows()[0].webContents
-    wc.sendInputEvent({ type: 'keyDown', keyCode: 'F12' })
-    wc.sendInputEvent({ type: 'keyUp', keyCode: 'F12' })
-  })
-await pressF12()
-await page.waitForTimeout(800)
-const devtoolsOpened = await app.evaluate(({ BrowserWindow }) =>
-  BrowserWindow.getAllWindows()[0].webContents.isDevToolsOpened(),
-)
-check('F12 打开开发者工具', devtoolsOpened === true)
-await pressF12()
-await page.waitForTimeout(400)
-const devtoolsClosed = await app.evaluate(({ BrowserWindow }) =>
-  BrowserWindow.getAllWindows()[0].webContents.isDevToolsOpened(),
-)
-check('F12 关闭开发者工具', devtoolsClosed === false)
-
 // 2. 新建文档
 await page.click('.rail__item[aria-label="文档"]')
 await page.waitForSelector('.docs-sidebar')
@@ -132,15 +110,13 @@ const communitySection = await page
   .count()
 check('设置里有里海的朋友们分区', communitySection === 1, String(communitySection))
 
-// 4.7 未配置 Cookie 时按 F5：提示并跳到社群设置分区
+// 4.7 未配置 Cookie 时点「拉取新动态」：提示并跳到社群设置分区
 await page.click('.rail__item[aria-label="里海的朋友们"]')
 await page.waitForSelector('.community')
-// 焦点在搜索框里也要能按 F5
-await page.click('input[aria-label="搜索动态"]')
-await page.keyboard.press('F5')
+await page.click('.community button[aria-label="拉取新动态"]')
 await page.waitForTimeout(800)
-const afterF5 = await page.evaluate(() => window.location.hash)
-check('未配置时快捷拉取跳到社群设置', afterF5 === '#/settings/community', afterF5)
+const afterPull = await page.evaluate(() => window.location.hash)
+check('未配置时快捷拉取跳到社群设置', afterPull === '#/settings/community', afterPull)
 
 // 5. 重启：窗口尺寸、文档数据、模块开关都要还在
 await app.close()

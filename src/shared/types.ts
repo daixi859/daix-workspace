@@ -230,9 +230,18 @@ export interface Service {
   isDuplicate: boolean
 }
 
+/** 一行服务日志：原始文本，可能带 ANSI SGR 颜色序列。 */
 export interface LogLine {
-  time: string
   msg: string
+  /** 覆盖式刷新段（进度条）：可被同服务的下一条刷新替换。 */
+  progressive: boolean
+}
+
+/** 日志事件：progressive 表示本段是覆盖式刷新（进度条），渲染层应替换最近一条进度行。 */
+export interface ServiceLogEvent {
+  serviceKey: string
+  msg: string
+  progressive: boolean
 }
 
 /** 系统资源占用，百分比 0~100。 */

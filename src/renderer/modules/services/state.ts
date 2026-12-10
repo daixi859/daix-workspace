@@ -4,15 +4,22 @@ import { service } from '@renderer/data/service'
 import { toast } from '@renderer/shell/state'
 import type { StatusItem } from '@renderer/shell/types'
 import type {
-  LogLine,
   PlmVersion,
   PlmVersionState,
   Service,
   ServiceStats,
   ServicesState,
 } from '@shared/types'
+import { mergeLog } from '@shared/log'
+import { parseAnsi, type AnsiSegment } from './ansi'
 
-const MAX_LOGS = 500
+/** 渲染层的一条日志：着色段解析一次，替换/追加由 progressive 决定。 */
+export interface LogEntry {
+  msg: string
+  segments: AnsiSegment[]
+  /** 覆盖式刷新段（进度条）：下一条同类日志原地替换它。 */
+  progressive: boolean
+}
 
 function emptySlot(): PlmVersionState {
   return { currentServiceKey: '', selectedServiceKeys: [] }
@@ -31,12 +38,12 @@ export const stats = ref<ServiceStats>({ cpu: 0, mem: 0 })
 const slots = ref<Record<PlmVersion, PlmVersionState>>({ v20: emptySlot(), v11: emptySlot() })
 
 /** 各服务的日志缓冲（渲染层镜像；主进程另有环形缓冲可整体拉取）。 */
-const logBuffers = ref(new Map<string, LogLine[]>())
+const logBuffers = ref(new Map<string, LogEntry[]>())
 
 export const currentService = computed(() =>
   services.value.find((svc) => svc.serviceKey === currentKey.value),
 )
-export const currentLogs = computed<LogLine[]>(() => logBuffers.value.get(currentKey.value) ?? [])
+export const currentLogs = computed<LogEntry[]>(() => logBuffers.value.get(currentKey.value) ?? [])
 export const runningCount = computed(() => running.value.size)
 export const selectedCount = computed(() => services.value.filter((svc) => svc.selected).length)
 
@@ -146,11 +153,13 @@ export async function startService(svc: Service): Promise<void> {
   const key = svc.serviceKey
   if (running.value.has(key)) return
   running.value = new Set([...running.value, key])
+  // 上一次运行的进度行固定下来，新进度条不再覆盖它
+  for (const entry of logBuffers.value.get(key) ?? []) entry.progressive = false
   // svc 常是列表里的响应式对象，先拍平再过 IPC
   const result = await service.services.start({ ...svc })
   if (!result.ok) {
     running.value = new Set([...running.value].filter((candidate) => candidate !== key))
-    appendLog(key, { time: timeNow(), msg: '启动失败：' + (result.message ?? '未知错误') })
+    appendLog(key, '启动失败：' + (result.message ?? '未知错误'))
     toast(result.message ?? '启动失败', 'danger')
   }
 }
@@ -170,18 +179,15 @@ export async function stopAll(): Promise<void> {
   await service.services.stopAll()
 }
 
-export function appendLog(key: string, line: LogLine): void {
+export function appendLog(key: string, msg: string, progressive = false): void {
   const list = logBuffers.value.get(key) ?? []
-  list.push(line)
-  logBuffers.value.set(key, list.length > MAX_LOGS ? list.slice(-MAX_LOGS) : list)
+  const entry: LogEntry = { msg, segments: parseAnsi(msg), progressive }
+  mergeLog(list, entry, progressive)
+  logBuffers.value.set(key, list)
 }
 
 export function clearCurrentLogs(): void {
   logBuffers.value.set(currentKey.value, [])
-}
-
-function timeNow(): string {
-  return new Date().toLocaleTimeString('zh-CN', { hour12: false })
 }
 
 /**
@@ -200,7 +206,9 @@ export async function initServices(): Promise<void> {
   }
   version.value = saved.version
 
-  service.services.onLog(({ serviceKey, time, msg }) => appendLog(serviceKey, { time, msg }))
+  service.services.onLog(({ serviceKey, msg, progressive }) =>
+    appendLog(serviceKey, msg, progressive),
+  )
   service.services.onExit(({ serviceKey }) => {
     running.value = new Set([...running.value].filter((candidate) => candidate !== serviceKey))
   })

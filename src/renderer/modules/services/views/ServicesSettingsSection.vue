@@ -59,7 +59,7 @@ async function save(): Promise<void> {
         <span class="settings__row-hint">保存后回服务管理模块点刷新</span>
       </div>
       <div class="settings__row-control">
-        <UiButton size="sm" :disabled="saving" @click="save">保存路径</UiButton>
+        <UiButton :disabled="saving" @click="save">保存路径</UiButton>
       </div>
     </div>
   </SettingsSection>

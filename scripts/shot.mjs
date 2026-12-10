@@ -58,7 +58,7 @@ await page.click('.rail__item[aria-label="设置"]')
 await page.waitForSelector('.settings', { timeout: 10000 })
 await shot('04-settings-appearance.png')
 
-await page.keyboard.press('Control+1')
+await page.click('.rail__item[aria-label="概览"]')
 await page.waitForSelector('.overview', { timeout: 5000 })
 await page.click('.titlebar__right .ui-icon-button[aria-label="切换到亮色主题"]')
 await page.waitForTimeout(500)

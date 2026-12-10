@@ -3,14 +3,15 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, basename } from 'node:path'
 import { cpus, freemem, totalmem, type CpuInfo } from 'node:os'
-import { createInterface } from 'node:readline'
 import type { Readable } from 'node:stream'
+import { mergeLog } from '@shared/log'
 import type {
   OpResult,
   LogLine,
   PlmPaths,
   PlmVersion,
   Service,
+  ServiceLogEvent,
   ServiceStats,
   ServicesState,
 } from '@shared/types'
@@ -26,12 +27,6 @@ import type { Emit } from './emit'
 import { opResult } from '../lib/result'
 
 /** 服务实例运行器 — 启停服务实例（连带子进程树）、日志环形缓冲、事件推送与资源采样。对齐 daix-gui 的 src-tauri/src/procman.rs。 */
-
-const MAX_LOGS = 500
-
-function now(): string {
-  return new Date().toLocaleTimeString('zh-CN', { hour12: false })
-}
 
 /**
  * NVM_HOME 下最高的「完整」v18.x 目录（nvm-windows 布局：%NVM_HOME%\v18.20.8）。
@@ -81,21 +76,27 @@ function killPid(pid: number): void {
 }
 
 /**
- * 日志清洗（对齐 CLI sanitizeLogLine）：\r 覆盖式刷新只保留最后非空段；
- * 剥掉 ANSI/OSC 控制序列；空行丢弃。
+ * 日志清洗：\r 覆盖式刷新只保留最后非空段；剥掉 OSC 与光标/清屏等控制序列，
+ * 但保留 SGR 颜色（ESC [ … m），交给渲染层着色；空行丢弃。
  */
 function sanitize(raw: string): string | null {
   const base = raw.includes('\r')
     ? (raw
         .split('\r')
         .reverse()
-        .find((part) => part.trim() !== '') ?? '')
+        .find((part) => visible(part).trim() !== '') ?? '')
     : raw
-  const line = stripAnsi(base).trimEnd()
-  return line === '' ? null : line
+  const line = stripControls(base).trimEnd()
+  return visible(line) === '' ? null : line
 }
 
-function stripAnsi(s: string): string {
+/** 去掉全部转义序列后的可见文本，用来判断空行。 */
+function visible(s: string): string {
+  return stripSgr(stripControls(s))
+}
+
+/** 扫描转义序列：keepSgr 为 true 时保留 SGR（颜色），否则全部剥掉。 */
+function scanEscapes(s: string, keepSgr: boolean): string {
   let out = ''
   let i = 0
   while (i < s.length) {
@@ -106,12 +107,13 @@ function stripAnsi(s: string): string {
     }
     const kind = s[i + 1]
     if (kind === '[') {
-      // CSI：ESC [ … 终结字母
-      i += 2
-      while (i < s.length && !/[A-Za-z]/.test(s[i])) i += 1
-      i += 1
+      // CSI：ESC [ … 终结字母；只有 SGR（m）是可保留的颜色
+      let end = i + 2
+      while (end < s.length && !/[A-Za-z]/.test(s[end])) end += 1
+      if (keepSgr && s[end] === 'm') out += s.slice(i, end + 1)
+      i = end + 1
     } else if (kind === ']') {
-      // OSC：ESC ] … BEL 或 ESC \
+      // OSC（标题/超链接）：ESC ] … BEL 或 ESC \
       i += 2
       while (i < s.length) {
         if (s[i] === '\u0007') {
@@ -132,22 +134,37 @@ function stripAnsi(s: string): string {
   return out
 }
 
+/** 只留文本：去掉 SGR 颜色与所有控制序列。 */
+function stripSgr(s: string): string {
+  return scanEscapes(s, false)
+}
+
+/** 保留 SGR 颜色，剥掉其余控制序列。 */
+function stripControls(s: string): string {
+  return scanEscapes(s, true)
+}
+
 class PlmRunner {
   constructor(private readonly emit: Emit) {}
 
   private readonly pids = new Map<string, number>()
   private readonly children = new Map<string, ChildProcess>()
   private readonly logs = new Map<string, LogLine[]>()
+  /** 每条流（stdout / stderr）各自还没遇到 \n 的半行，避免两条流拼成一行。 */
+  private readonly pending = new Map<string, string>()
   /** 已发过退出事件的键：error 与 exit 只发先到的一个，避免渲染层收到双份。 */
   private readonly closedKeys = new Set<string>()
 
-  /** 推一行日志：进环形缓冲并广播给渲染层。 */
-  pushLog(key: string, msg: string): void {
-    const line: LogLine = { time: now(), msg }
+  /**
+   * 推一行日志：进环形缓冲并广播给渲染层。progressive 表示覆盖式刷新（进度条），
+   * 原地替换最近一条进度行——stdout 与 stderr 交错时也能收在同一行里。
+   */
+  pushLog(key: string, msg: string, progressive = false): void {
     const list = this.logs.get(key) ?? []
-    list.push(line)
-    this.logs.set(key, list.length > MAX_LOGS ? list.slice(-MAX_LOGS) : list)
-    this.emit('log', { serviceKey: key, ...line })
+    mergeLog(list, { msg, progressive }, progressive)
+    this.logs.set(key, list)
+    const event: ServiceLogEvent = { serviceKey: key, msg, progressive }
+    this.emit('log', event)
   }
 
   isRunning(key: string): boolean {
@@ -158,8 +175,16 @@ class PlmRunner {
     const key = service.serviceKey
     if (this.isRunning(key)) return
     this.closedKeys.delete(key)
+    // 上一次运行留下的进度行不再可覆盖，否则新进度条会插到旧位置
+    for (const line of this.logs.get(key) ?? []) line.progressive = false
 
-    const env: NodeJS.ProcessEnv = { ...process.env, FORCE_COLOR: '0' }
+    // 日志保留 ANSI 颜色：强制子进程按彩色输出，并统一终端类型；NO_COLOR 优先级更高，去掉
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      FORCE_COLOR: '1',
+      TERM: 'xterm-256color',
+    }
+    delete env.NO_COLOR
     // v11 固定用 node 18：把 nvm 的 v18 目录前置到本子进程 PATH，不动全局 nvm 选择
     const node18 = service.version === 'v11' ? node18Dir() : null
     if (node18) env.PATH = node18 + ';' + (process.env.PATH ?? '')
@@ -178,8 +203,8 @@ class PlmRunner {
       this.pushLog(key, node18 ? 'node 18: ' + node18 : '未找到 NVM_HOME 下的 v18.x，回退全局 node')
     }
 
-    this.watchStream(key, child.stdout)
-    this.watchStream(key, child.stderr)
+    this.watchStream(key, child.stdout, 'out')
+    this.watchStream(key, child.stderr, 'err')
     child.on('error', (error) => {
       // 与基准一致：退出事件无条件发（手动停止后再退出也发）；这里只防 error/exit 双发
       if (this.closedKeys.has(key)) return
@@ -220,13 +245,41 @@ class PlmRunner {
     this.children.delete(key)
   }
 
-  private watchStream(key: string, stream: Readable | null): void {
+  private watchStream(key: string, stream: Readable | null, tag: 'out' | 'err'): void {
     if (!stream) return
-    const rl = createInterface({ input: stream })
-    rl.on('line', (raw) => {
-      const msg = sanitize(String(raw))
-      if (msg !== null) this.pushLog(key, msg)
-    })
+    // 不能再用 readline：进度条只发 \r 不发 \n，等换行会把过程吞掉
+    // pending 按流分开：stdout 与 stderr 的半行不能拼到一起
+    const slot = key + '\u0000' + tag
+    stream.on('data', (chunk: Buffer | string) => this.consume(key, slot, String(chunk)))
+    stream.on('close', () => this.flushPending(key, slot))
+  }
+
+  /** 原始块按 \n 切行；行尾的 \r 是 CRLF，剥掉后再判断段内是否还有 \r。 */
+  private consume(key: string, slot: string, chunk: string): void {
+    const parts = ((this.pending.get(slot) ?? '') + chunk).split('\n')
+    this.pending.set(slot, parts.pop() ?? '')
+    for (const part of parts) this.pushLine(key, part)
+    const rest = this.pending.get(slot) ?? ''
+    // 只有「不是行尾」的 \r 才值得立刻刷出来；行尾 \r 等下一块的 \n
+    if (rest.slice(0, -1).includes('\r')) this.pushLine(key, rest)
+  }
+
+  /** 流结束时把最后半行补上；只有含 \r 的进度条才参与覆盖。 */
+  private flushPending(key: string, slot: string): void {
+    const rest = this.pending.get(slot)
+    this.pending.delete(slot)
+    if (rest) this.pushLine(key, rest)
+  }
+
+  /** 去掉 CRLF 的行尾 \r，剩下的 \r 才是进度条覆盖。 */
+  private pushLine(key: string, raw: string): void {
+    const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw
+    this.pushRaw(key, line, line.includes('\r'))
+  }
+
+  private pushRaw(key: string, raw: string, progressive: boolean): void {
+    const msg = sanitize(raw)
+    if (msg !== null) this.pushLog(key, msg, progressive)
   }
 }
 
@@ -412,7 +465,7 @@ export class PlmService {
   }
 
   /** 订阅：主进程不执行，预加载把它接到 services:event:log。 */
-  onLog(_listener: (event: { serviceKey: string } & LogLine) => void): () => void {
+  onLog(_listener: (event: ServiceLogEvent) => void): () => void {
     throw new Error('订阅在预加载侧实现')
   }
 

@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import { computed } from 'vue'
-import { Blocks, Info, Keyboard, Palette, Tag } from '@lucide/vue'
+import { Blocks, Info, Palette, Tag } from '@lucide/vue'
 import { moduleSettingSections } from '@renderer/shell/registry'
 import { enabledModules } from '@renderer/shell/state'
 
@@ -17,7 +17,6 @@ const BUILTIN_SECTIONS: SettingsSection[] = [
   { id: 'appearance', label: '外观', icon: Palette },
   { id: 'modules', label: '模块', icon: Blocks },
   { id: 'tags', label: '标签', icon: Tag },
-  { id: 'shortcuts', label: '快捷键', icon: Keyboard },
   { id: 'about', label: '关于', icon: Info },
 ]
 

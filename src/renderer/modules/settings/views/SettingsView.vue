@@ -7,7 +7,6 @@ import { settingsSections } from '../sections'
 import AboutSection from './AboutSection.vue'
 import AppearanceSection from './AppearanceSection.vue'
 import ModulesSection from './ModulesSection.vue'
-import ShortcutsSection from './ShortcutsSection.vue'
 import TagsSection from './TagsSection.vue'
 
 const route = useRoute()
@@ -19,11 +18,11 @@ const meta = computed(
 )
 const moduleSection = computed(() => meta.value?.component)
 
-// 模块被禁用后它注册的分区会消失，停在上面时退回第一个可用分区
+// 模块被禁用后它注册的分区会消失，停在上面（或旧书签指向已删分区）时退回第一个可用分区
 watch(
-  settingsSections,
-  (list) => {
-    if (list.length > 0 && !list.some((item) => item.id === section.value)) {
+  [settingsSections, section],
+  ([list, current]) => {
+    if (list.length > 0 && !list.some((item) => item.id === current)) {
       void router.replace('/settings/' + list[0].id)
     }
   },
@@ -38,7 +37,6 @@ watch(
       <AppearanceSection v-if="section === 'appearance'" />
       <ModulesSection v-else-if="section === 'modules'" />
       <TagsSection v-else-if="section === 'tags'" />
-      <ShortcutsSection v-else-if="section === 'shortcuts'" />
       <AboutSection v-else-if="section === 'about'" />
       <component :is="moduleSection" v-else-if="moduleSection" />
       <AppearanceSection v-else />

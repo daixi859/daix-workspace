@@ -22,7 +22,6 @@ import {
   pullRun,
   resetFilters,
   scope,
-  searchFocus,
   stats,
   status,
 } from '../state'
@@ -46,7 +45,6 @@ const {
 } = postList
 const { pulling, text: pullText, dialog, cancel: cancelPull, quick: quickPull } = pullRun
 
-const searchInput = ref<InstanceType<typeof UiInput> | null>(null)
 const body = ref<HTMLElement | null>(null)
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
@@ -92,7 +90,6 @@ let stopListReset: (() => void) | undefined
 onMounted(async () => {
   stopListReset = onReset(scrollToTop)
   await initCommunity()
-  searchFocus.value = () => searchInput.value?.focus()
   observer = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) loadMore()
   })
@@ -103,7 +100,6 @@ onBeforeUnmount(() => {
   stopListReset?.()
   observer?.disconnect()
   window.clearTimeout(timer)
-  searchFocus.value = null
 })
 
 watch(draft, (value) => {
@@ -142,7 +138,6 @@ watch(lightbox, (url) => {
     <template #inspector><CommunityInspector /></template>
     <template #toolbar>
       <UiInput
-        ref="searchInput"
         v-model="draft"
         class="community__search"
         type="search"
@@ -174,7 +169,7 @@ watch(lightbox, (url) => {
         variant="primary"
         :icon="RefreshCw"
         :loading="pulling"
-        label="拉取新动态（F5）"
+        label="拉取新动态"
         @click="quickPull()"
       >
         拉取新动态

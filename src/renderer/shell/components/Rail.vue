@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { formatShortcut } from '@renderer/lib/shortcut'
 import UiTooltip from '@renderer/ui/UiTooltip.vue'
 import { useActiveModule } from '../active'
 import { manifestById } from '../registry'
@@ -12,8 +11,8 @@ const active = useActiveModule()
 
 const items = computed(() =>
   enabledModules.value
-    .map((id, index) => ({ manifest: manifestById.get(id), index }))
-    .filter((item): item is { manifest: NonNullable<typeof item.manifest>; index: number } =>
+    .map((id) => ({ manifest: manifestById.get(id) }))
+    .filter((item): item is { manifest: NonNullable<typeof item.manifest> } =>
       Boolean(item.manifest),
     ),
 )
@@ -32,7 +31,6 @@ function go(id: string): void {
       v-for="item in primary"
       :key="item.manifest.id"
       :label="item.manifest.title"
-      :shortcut="formatShortcut('Mod+' + (item.index + 1))"
       side="right"
     >
       <button
@@ -51,7 +49,6 @@ function go(id: string): void {
       v-for="item in pinned"
       :key="item.manifest.id"
       :label="item.manifest.title"
-      :shortcut="formatShortcut('Mod+' + (item.index + 1))"
       side="right"
     >
       <button

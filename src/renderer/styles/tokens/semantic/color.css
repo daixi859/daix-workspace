@@ -56,6 +56,26 @@
   --tag-violet-soft: light-dark(oklch(0.94 0.03 295), oklch(0.285 0.055 295));
   --tag-violet-text: light-dark(oklch(0.43 0.12 295), oklch(0.8 0.1 295));
 
+  /* 服务日志的 ANSI 16 色：颜色由子进程指定，这里只决定它在亮暗两套主题下
+     如何呈现（亮色取深台阶、暗色取浅台阶）。日志组件只引用这一组变量；
+     1~6 独立取值，不复用标签色，调标签色不会连带改日志。 */
+  --ansi-0: light-dark(var(--neutral-700), var(--neutral-400));
+  --ansi-1: light-dark(oklch(0.47 0.15 25), oklch(0.76 0.12 25));
+  --ansi-2: light-dark(oklch(0.44 0.1 150), oklch(0.78 0.11 150));
+  --ansi-3: light-dark(oklch(0.47 0.11 65), oklch(0.8 0.11 75));
+  --ansi-4: light-dark(oklch(0.44 0.12 255), oklch(0.78 0.1 255));
+  --ansi-5: light-dark(oklch(0.43 0.12 295), oklch(0.8 0.1 295));
+  --ansi-6: light-dark(oklch(0.42 0.075 190), oklch(0.8 0.085 190));
+  --ansi-7: var(--color-text-primary);
+  --ansi-8: var(--color-text-tertiary);
+  --ansi-9: var(--color-danger);
+  --ansi-10: var(--color-success);
+  --ansi-11: var(--color-warning);
+  --ansi-12: var(--color-info);
+  --ansi-13: light-dark(var(--violet-600), var(--violet-200));
+  --ansi-14: light-dark(var(--celadon-600), var(--celadon-200));
+  --ansi-15: var(--color-text-primary);
+
   /* 滚动条滑块：对背景至少 3:1 */
   --color-scrollbar: light-dark(var(--neutral-500), oklch(0.54 0.011 250));
 

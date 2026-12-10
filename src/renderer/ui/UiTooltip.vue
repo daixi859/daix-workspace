@@ -2,7 +2,7 @@
 import { onBeforeUnmount, ref, useId } from 'vue'
 
 const props = withDefaults(
-  defineProps<{ label: string; shortcut?: string; side?: 'top' | 'right' | 'bottom' | 'left' }>(),
+  defineProps<{ label: string; side?: 'top' | 'right' | 'bottom' | 'left' }>(),
   { side: 'top' },
 )
 
@@ -51,7 +51,6 @@ onBeforeUnmount(hide)
       :style="{ positionAnchor: anchor }"
     >
       {{ label }}
-      <kbd v-if="shortcut" class="ui-tooltip__kbd">{{ shortcut }}</kbd>
     </span>
   </span>
 </template>
@@ -116,12 +115,5 @@ onBeforeUnmount(hide)
   .ui-tooltip__tip:popover-open {
     opacity: 0;
   }
-}
-
-.ui-tooltip__kbd {
-  margin-inline-start: 6px;
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  opacity: 0.7;
 }
 </style>

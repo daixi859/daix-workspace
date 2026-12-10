@@ -15,6 +15,8 @@ export interface Appearance {
   fontScale: FontScaleId
   /** 界面字体栈，用户自填；空串 = 用默认栈。 */
   fontFamily: string
+  /** 代码字体栈（日志、代码块等），用户自填；空串 = 用默认栈。 */
+  fontMono: string
 }
 
 export const THEME_OPTIONS = [
@@ -58,6 +60,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   radius: 'small',
   fontScale: 100,
   fontFamily: '',
+  fontMono: '',
 }
 
 /**
@@ -131,10 +134,10 @@ const GENERIC_FAMILIES = new Set([
 ])
 
 /**
- * 清洗用户填写的字体栈：逐段剥掉引号、反斜杠、分号等可能破坏 CSS 的字符，
- * 通用关键字保持原样，其余段包引号；总长不超过 120 字符。
+ * 清洗用户填写的字体栈（界面字体与代码字体共用）：逐段剥掉引号、反斜杠、分号等
+ * 可能破坏 CSS 的字符，通用关键字保持原样，其余段包引号；总长不超过 120 字符。
  */
-function sanitizeFontFamily(input: unknown): string {
+function sanitizeFontStack(input: unknown): string {
   if (typeof input !== 'string') return ''
   const out: string[] = []
   let total = 0
@@ -187,7 +190,8 @@ export function sanitizeAppearance(input: unknown): Appearance {
     density,
     radius,
     fontScale,
-    fontFamily: sanitizeFontFamily(raw.fontFamily),
+    fontFamily: sanitizeFontStack(raw.fontFamily),
+    fontMono: sanitizeFontStack(raw.fontMono),
   }
 }
 

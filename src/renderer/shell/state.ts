@@ -33,13 +33,15 @@ export function applyAppearance(next: Appearance): void {
   root.dataset.radius = next.radius
   root.dataset.fontScale = String(next.fontScale)
   // 字体：用户栈在前，var() 引用样式表里的默认栈兜底；留空移除内联覆盖。
-  if (next.fontFamily) {
-    root.style.setProperty('--font-sans', next.fontFamily + ', var(--font-sans-default)')
-  } else {
-    root.style.removeProperty('--font-sans')
-  }
+  applyFont(root, '--font-sans', '--font-sans-default', next.fontFamily)
+  applyFont(root, '--font-mono', '--font-mono-default', next.fontMono)
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
   if (meta) meta.content = next.theme === 'system' ? 'light dark' : next.theme
+}
+
+function applyFont(root: HTMLElement, property: string, fallback: string, stack: string): void {
+  if (stack) root.style.setProperty(property, stack + ', var(' + fallback + ')')
+  else root.style.removeProperty(property)
 }
 
 applyAppearance(appearance.value)

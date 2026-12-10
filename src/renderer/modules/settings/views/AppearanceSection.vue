@@ -50,16 +50,26 @@ function pickAccent(id: AccentId): void {
   void setAppearance({ accent: id })
 }
 
-// 字体:输入中只改草稿,失焦或回车才提交;外部变更(重启、恢复默认)同步进来。
-const fontDraft = ref(appearance.value.fontFamily)
-watch(appearance, (value) => {
-  fontDraft.value = value.fontFamily
-})
-
-async function commitFont(): Promise<void> {
-  if (fontDraft.value.trim() === appearance.value.fontFamily) return
-  await setAppearance({ fontFamily: fontDraft.value })
+/** 字体字段：输入只改草稿，失焦或回车才提交；外部变更只同步该字段，不打断另一格。 */
+function useFontField(field: 'fontFamily' | 'fontMono') {
+  const draft = ref(appearance.value[field])
+  watch(
+    () => appearance.value[field],
+    (value) => {
+      draft.value = value
+    },
+  )
+  async function commit(): Promise<void> {
+    if (draft.value.trim() === appearance.value[field]) return
+    await setAppearance(
+      field === 'fontFamily' ? { fontFamily: draft.value } : { fontMono: draft.value },
+    )
+  }
+  return { draft, commit }
 }
+
+const { draft: fontDraft, commit: commitFont } = useFontField('fontFamily')
+const { draft: monoDraft, commit: commitMono } = useFontField('fontMono')
 </script>
 
 <template>
@@ -131,7 +141,7 @@ async function commitFont(): Promise<void> {
 
     <div class="settings__row">
       <div class="settings__row-label">
-        <span class="settings__row-title">字体</span>
+        <span class="settings__row-title">界面字体</span>
         <span class="settings__row-hint">填字体名，逗号分隔多个；留空恢复默认</span>
       </div>
       <div class="settings__row-control">
@@ -142,6 +152,23 @@ async function commitFont(): Promise<void> {
           placeholder="默认字体"
           @enter="commitFont"
           @blur="commitFont"
+        />
+      </div>
+    </div>
+
+    <div class="settings__row">
+      <div class="settings__row-label">
+        <span class="settings__row-title">代码字体</span>
+        <span class="settings__row-hint">日志、代码块等等宽文字使用；留空恢复默认</span>
+      </div>
+      <div class="settings__row-control">
+        <UiInput
+          v-model="monoDraft"
+          class="font-input"
+          label="代码字体"
+          placeholder="默认字体"
+          @enter="commitMono"
+          @blur="commitMono"
         />
       </div>
     </div>
@@ -165,6 +192,7 @@ async function commitFont(): Promise<void> {
               <span class="preview__tag">设计</span>
               <span class="preview__tag is-blue">前端</span>
             </div>
+            <p class="preview__log">ready in 312 ms</p>
             <div class="preview__progress"><span></span></div>
             <div class="preview__actions">
               <span class="preview__button">新建文档</span>
@@ -190,6 +218,7 @@ async function commitFont(): Promise<void> {
               <span class="preview__tag">设计</span>
               <span class="preview__tag is-blue">前端</span>
             </div>
+            <p class="preview__log">ready in 312 ms</p>
             <div class="preview__progress"><span></span></div>
             <div class="preview__actions">
               <span class="preview__button">新建文档</span>
@@ -367,6 +396,12 @@ async function commitFont(): Promise<void> {
 .preview__tag.is-blue {
   background: var(--tag-blue-soft);
   color: var(--tag-blue-text);
+}
+
+.preview__log {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
 }
 
 .preview__progress {

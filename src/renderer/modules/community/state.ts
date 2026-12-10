@@ -43,13 +43,6 @@ export function resetFilters(): void {
   kind.value = 'all'
 }
 
-/** 模块侧边栏注册的搜索聚焦动作，「/」快捷键调用它。 */
-export const searchFocus = shallowRef<(() => void) | null>(null)
-
-export function focusSearch(): void {
-  searchFocus.value?.()
-}
-
 // ── 归档概况与配置 ───────────────────────────────────────
 export const stats = shallowRef<CommunityStats>({
   posts: 0,
