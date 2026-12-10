@@ -5,6 +5,7 @@
 import { computed, ref } from 'vue'
 import { service } from '@renderer/data/service'
 import { endOfWeek, toIsoDay } from '@renderer/lib/date'
+import type { StatusItem } from '@renderer/shell/types'
 import type {
   OpResult,
   CrmTask,
@@ -47,6 +48,16 @@ export const unfinishedTaskCount = computed(() => tasks.value.filter((task) => !
 export const needsSetup = computed(
   () => sessionInfo.value !== null && !sessionInfo.value.hasCredentials,
 )
+
+/** 模块状态栏条目：未完成任务与加班时长。 */
+export const status = computed<StatusItem[]>(() => [
+  { text: unfinishedTaskCount.value + ' 个未完成任务' },
+  {
+    text:
+      overtimeTotalHour.value !== null ? '加班 ' + overtimeTotalHour.value + ' h' : '加班待同步',
+    tone: 'muted',
+  },
+])
 
 // ── 任务表排序 ──────────────────────────────────────────
 /** default 是数据层顺序：未完成置顶、进行中置前，其余按编号。 */

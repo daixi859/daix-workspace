@@ -1,36 +1,26 @@
 <script setup lang="ts">
-import { PanelLeftClose } from '@lucide/vue'
-import UiIconButton from '@renderer/ui/UiIconButton.vue'
-import { useActiveModule } from '../active'
-import { beginResize, layout, sidebarCollapsed } from '../state'
-
-const active = useActiveModule()
+defineProps<{ title?: string; width?: number | null }>()
+const emit = defineEmits<{ resize: [event: PointerEvent] }>()
 </script>
 
 <template>
   <aside
     class="sidebar"
     aria-label="模块侧边栏"
-    :style="layout.sidebarWidth ? { width: layout.sidebarWidth + 'px' } : undefined"
+    :style="width ? { width: width + 'px' } : undefined"
   >
     <header class="sidebar__head">
-      <h2 class="sidebar__title">{{ active?.title }}</h2>
-      <UiIconButton
-        :icon="PanelLeftClose"
-        label="收起模块侧边栏"
-        size="sm"
-        @click="sidebarCollapsed = true"
-      />
+      <h2 class="sidebar__title">{{ title }}</h2>
     </header>
     <div class="sidebar__body">
-      <component :is="active?.sidebar" v-if="active?.sidebar" />
+      <slot />
     </div>
     <div
       class="panel-resizer"
       role="separator"
       aria-orientation="vertical"
       aria-label="拖动调整侧边栏宽度"
-      @pointerdown="beginResize('sidebar', $event)"
+      @pointerdown="emit('resize', $event)"
     ></div>
   </aside>
 </template>
@@ -73,10 +63,9 @@ const active = useActiveModule()
 .sidebar__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex: none;
   height: var(--toolbar-h);
-  padding-inline: var(--panel-pad) var(--space-4);
+  padding-inline: var(--panel-pad);
 }
 
 .sidebar__title {

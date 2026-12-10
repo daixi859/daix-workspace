@@ -4,13 +4,7 @@ import UiButton from '@renderer/ui/UiButton.vue'
 import UiDialog from '@renderer/ui/UiDialog.vue'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSwitch from '@renderer/ui/UiSwitch.vue'
-import {
-  cards,
-  overviewCardRows,
-  resetOverview,
-  statusBarRows,
-  statusViews,
-} from '@renderer/shell/overview'
+import { cards, overviewCardRows, resetOverview } from '@renderer/shell/overview'
 
 defineProps<{ open: boolean }>()
 const emit = defineEmits<{ 'update:open': [open: boolean] }>()
@@ -20,7 +14,7 @@ const emit = defineEmits<{ 'update:open': [open: boolean] }>()
   <UiDialog
     :open="$props.open"
     title="概览设置"
-    description="调整卡片的显示与顺序；状态栏部分只在概览页生效，其他页面显示当前模块自己的状态。改动即时保存。"
+    description="调整卡片的显示与顺序。改动即时保存。"
     @update:open="emit('update:open', $event)"
   >
     <section class="ov-settings__group">
@@ -59,42 +53,6 @@ const emit = defineEmits<{ 'update:open': [open: boolean] }>()
       </ul>
     </section>
 
-    <section class="ov-settings__group">
-      <h3 class="ov-settings__title">状态栏</h3>
-      <ul class="ov-settings__list">
-        <li v-for="row in statusBarRows" :key="row.id" class="ov-settings__row">
-          <span class="ov-settings__text">
-            <span class="ov-settings__name">{{ row.title }}</span>
-            <span class="ov-settings__hint">状态栏条目</span>
-          </span>
-          <span class="ov-settings__move">
-            <UiIconButton
-              :icon="ArrowUp"
-              label="上移"
-              size="sm"
-              :disabled="!statusViews.canMove(row.id, -1)"
-              @click="statusViews.move(row.id, -1)"
-            />
-            <UiIconButton
-              :icon="ArrowDown"
-              label="下移"
-              size="sm"
-              :disabled="!statusViews.canMove(row.id, 1)"
-              @click="statusViews.move(row.id, 1)"
-            />
-          </span>
-          <UiSwitch
-            :model-value="!row.hidden"
-            :label="'显示 ' + row.title + ' 的状态栏条目'"
-            @update:model-value="(value) => statusViews.toggle(row.id, value)"
-          />
-        </li>
-        <li v-if="statusBarRows.length === 0" class="ov-settings__empty">
-          没有已启用模块注册的状态栏条目
-        </li>
-      </ul>
-    </section>
-
     <template #footer>
       <UiButton variant="ghost" @click="resetOverview()">恢复默认</UiButton>
     </template>
@@ -102,10 +60,6 @@ const emit = defineEmits<{ 'update:open': [open: boolean] }>()
 </template>
 
 <style>
-.ov-settings__group + .ov-settings__group {
-  margin-block-start: var(--space-6);
-}
-
 .ov-settings__title {
   margin: 0 0 var(--space-3);
   font-size: var(--text-sm);

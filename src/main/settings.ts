@@ -1,4 +1,4 @@
-/** 外观与模块管理的持久化：存 workbench.db 的 app_kv，建窗前同步读出。 */
+/** 外观、模块与概览的持久化：存 workbench.db 的 app_kv，建窗前同步读出。 */
 import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
@@ -113,16 +113,6 @@ export class Settings {
     this.state.modules = sanitizeModules(next)
     this.persist()
     return this.modules()
-  }
-
-  layout(): LayoutState {
-    return structuredClone(this.state.layout)
-  }
-
-  setLayout(patch: Partial<LayoutState>): LayoutState {
-    this.state.layout = sanitizeLayout({ ...this.state.layout, ...patch })
-    this.persist()
-    return this.layout()
   }
 
   overview(): OverviewState {

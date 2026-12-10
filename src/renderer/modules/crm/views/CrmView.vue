@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { CalendarDays, ClipboardCheck, Copy, RefreshCw } from '@lucide/vue'
 import { shortDay } from '@renderer/lib/date'
+import Content from '@renderer/shell/components/Content.vue'
 import { toast } from '@renderer/shell/state'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
@@ -30,6 +31,7 @@ import {
   overtimeTotalHour,
   refreshAll,
   sortedTasks,
+  status,
   taskSort,
   tasks,
   tasksError,
@@ -116,9 +118,8 @@ function copyTasks(): void {
 </script>
 
 <template>
-  <div class="module crm">
-    <div class="module__toolbar">
-      <h1 class="module__toolbar-title">CRM</h1>
+  <Content class="crm" title="CRM" :status="status">
+    <template #toolbar>
       <div class="crm-toolbar">
         <span class="crm-toolbar__label">迭代周期</span>
         <UiSelect
@@ -151,7 +152,7 @@ function copyTasks(): void {
           刷新
         </UiButton>
       </div>
-    </div>
+    </template>
 
     <div class="module__body crm__body">
       <div v-if="needsSetup" class="crm-notice">
@@ -209,7 +210,7 @@ function copyTasks(): void {
           <UiIconButton :icon="Copy" size="xs" label="复制编号与标题" @click="copyTasks" />
         </template>
         <template #cell-number="{ row }">{{ row.objectNumber || '（无编号）' }}</template>
-   
+
         <template #cell-lifecycle="{ row }">
           <span
             class="crm-status"
@@ -239,16 +240,10 @@ function copyTasks(): void {
     <CrmCalendarDialog v-model:open="calendarOpen" :period="hours" :summary="overtime" />
     <CrmBatchFillDialog v-if="batchOpen" @close="batchOpen = false" />
     <CrmFillHoursDialog v-if="fillTask" :task="fillTask" @close="fillTask = null" />
-  </div>
+  </Content>
 </template>
 
 <style>
-.crm .module__toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-}
-
 .crm-toolbar {
   display: flex;
   align-items: center;

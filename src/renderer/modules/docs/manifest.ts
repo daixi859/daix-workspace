@@ -1,27 +1,17 @@
 import { BookOpen } from '@lucide/vue'
 import type { ModuleManifest } from '@renderer/shell/types'
 import { createDoc } from './actions'
-import DocInspector from './components/DocInspector.vue'
-import DocsSidebar from './components/DocsSidebar.vue'
 import DocsView from './views/DocsView.vue'
 import OverviewRecentCard from './components/OverviewRecentCard.vue'
 import OverviewStatCard from './components/OverviewStatCard.vue'
 import OverviewTagsCard from './components/OverviewTagsCard.vue'
 import OverviewTrendCard from './components/OverviewTrendCard.vue'
-import { docCount, folderCount, revealDoc, selectedDoc } from './state'
+import { revealDoc, selectedDoc } from './state'
 
 export const docsManifest: ModuleManifest = {
   id: 'docs',
   title: '文档',
   icon: BookOpen,
-  sidebar: DocsSidebar,
-  inspector: DocInspector,
-  inspectorTitle: () => '文档信息',
-  hasInspector: () => selectedDoc.value !== null,
-  status: () => [
-    { text: docCount.value + ' 篇文档' },
-    { text: folderCount.value + ' 个文件夹', tone: 'muted' },
-  ],
   shortcuts: () => [
     {
       key: 'Mod+N',

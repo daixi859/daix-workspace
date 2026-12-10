@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { EyeOff, SlidersHorizontal } from '@lucide/vue'
+import Content from '@renderer/shell/components/Content.vue'
 import { overviewCards } from '@renderer/shell/overview'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiEmpty from '@renderer/ui/UiEmpty.vue'
@@ -14,12 +15,11 @@ const settingsOpen = ref(false)
 </script>
 
 <template>
-  <div class="module overview">
-    <div class="module__toolbar">
-      <h1 class="module__toolbar-title">概览</h1>
-      <span class="module__toolbar-spacer" />
+  <Content class="overview" title="概览">
+    <template #toolbar>
+      <span class="content__toolbar-spacer" />
       <UiIconButton :icon="SlidersHorizontal" label="概览设置" @click="settingsOpen = true" />
-    </div>
+    </template>
 
     <div class="module__body overview__body">
       <UiEmpty
@@ -41,7 +41,7 @@ const settingsOpen = ref(false)
     </div>
 
     <OverviewSettingsDialog v-model:open="settingsOpen" />
-  </div>
+  </Content>
 </template>
 
 <style>

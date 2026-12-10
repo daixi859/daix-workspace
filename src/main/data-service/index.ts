@@ -11,7 +11,7 @@ import { DocumentsService, TagsService } from './documents.service'
 import type { Emit } from './emit'
 import { PlmService } from './plm.service'
 import { ProxyService } from './proxy.service'
-import { AppearanceService, LayoutService, ModulesService, OverviewService } from './shell.service'
+import { AppearanceService, ModulesService, OverviewService } from './shell.service'
 import { WindowService } from './window.service'
 
 export interface DataServiceDeps {
@@ -29,7 +29,6 @@ export function createDataService(deps: DataServiceDeps) {
     app: new AppService(deps.store),
     appearance: new AppearanceService(settings),
     modules: new ModulesService(settings),
-    layout: new LayoutService(settings),
     overview: new OverviewService(settings),
     documents: new DocumentsService(deps.store),
     tags: new TagsService(deps.store),

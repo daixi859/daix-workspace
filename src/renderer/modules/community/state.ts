@@ -11,6 +11,8 @@ import type {
   KindFilter,
   SearchScope,
 } from '@shared/types'
+import type { StatusItem } from '@renderer/shell/types'
+import { formatCount, postRange } from './format'
 import { createPostList } from './post-list'
 import { createPullRun } from './pull'
 
@@ -80,6 +82,25 @@ export const pullRun = createPullRun({
     postList.refresh()
   },
 })
+
+/** 模块状态栏条目：拉取中显示进度，空闲时显示归档概况。 */
+export const status = computed<StatusItem[]>(() =>
+  pullRun.pulling.value
+    ? [{ text: pullRun.text.value, tone: 'accent' }]
+    : [
+        {
+          text:
+            formatCount(stats.value.posts) +
+            ' 条动态 · ' +
+            formatCount(stats.value.comments) +
+            ' 条评论',
+        },
+        {
+          text: postRange(stats.value.firstPostAt, stats.value.lastPostAt) ?? '还没有动态',
+          tone: 'muted',
+        },
+      ],
+)
 
 // ── 灯箱 ────────────────────────────────────────────────
 /** 灯箱里正在看的大图。 */

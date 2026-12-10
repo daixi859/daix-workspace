@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { service } from '@renderer/data/service'
 import { toast } from '@renderer/shell/state'
+import type { StatusItem } from '@renderer/shell/types'
 import type {
   LogLine,
   PlmVersion,
@@ -38,6 +39,19 @@ export const currentService = computed(() =>
 export const currentLogs = computed<LogLine[]>(() => logBuffers.value.get(currentKey.value) ?? [])
 export const runningCount = computed(() => running.value.size)
 export const selectedCount = computed(() => services.value.filter((svc) => svc.selected).length)
+
+/** 模块状态栏条目：运行数、选中数与本机资源占用。 */
+export const status = computed<StatusItem[]>(() => [
+  {
+    text: runningCount.value + ' 运行 / ' + services.value.length + ' 服务',
+    tone: runningCount.value > 0 ? 'accent' : 'default',
+  },
+  { text: selectedCount.value + ' 已选', tone: 'muted' },
+  {
+    text: 'CPU ' + Math.round(stats.value.cpu) + '% · 内存 ' + Math.round(stats.value.mem) + '%',
+    tone: 'muted',
+  },
+])
 
 /** 按项目分组（列表已按项目/名称排序，连续折叠即可）。 */
 export const grouped = computed(() => {

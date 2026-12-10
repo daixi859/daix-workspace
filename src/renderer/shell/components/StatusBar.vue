@@ -1,25 +1,21 @@
 <script setup lang="ts">
-// 状态栏按页面区分：概览页平铺全部启用模块的条目（显隐与顺序可在概览设置里调），
-// 其他页面只显示当前模块自己的条目，原始展示、不受配置影响。
-import { useActiveModule } from '../active'
-import { statusBarGroups } from '../overview'
+// 状态栏是模块页面的一部分：条目由模块自己给出，空数组时整条不渲染。
+import type { StatusItem } from '../types'
 
-const groups = statusBarGroups(useActiveModule())
+defineProps<{ items: StatusItem[]; label?: string }>()
 </script>
 
 <template>
-  <footer v-if="groups.length > 0" class="statusbar">
+  <footer v-if="items.length > 0" class="statusbar">
     <ul class="statusbar__items">
-      <li v-for="group in groups" :key="group.id" class="statusbar__group">
-        <span class="statusbar__module">{{ group.title }}</span>
-        <span
-          v-for="(item, index) in group.items"
-          :key="index"
-          class="statusbar__item"
-          :data-tone="item.tone ?? 'default'"
-        >
-          {{ item.text }}
-        </span>
+      <li v-if="label" class="statusbar__module">{{ label }}</li>
+      <li
+        v-for="(item, index) in items"
+        :key="index"
+        class="statusbar__item"
+        :data-tone="item.tone ?? 'default'"
+      >
+        {{ item.text }}
       </li>
     </ul>
     <div class="statusbar__right">
@@ -52,19 +48,6 @@ const groups = statusBarGroups(useActiveModule())
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.statusbar__group {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-/* 组间细分隔线：模块名是分组锚点，条目跟着本组走 */
-.statusbar__group + .statusbar__group {
-  margin-inline-start: var(--space-2);
-  padding-inline-start: var(--space-4);
-  border-inline-start: var(--hairline) solid var(--color-border-subtle);
 }
 
 .statusbar__module {

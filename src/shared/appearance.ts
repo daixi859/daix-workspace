@@ -75,19 +75,15 @@ export interface ModulesState {
   disabled: ModuleId[]
 }
 
-/** 概览与状态栏的呈现定制：概览卡片的显隐与顺序、状态栏模块分组的显隐与顺序。 */
+/** 概览的呈现定制：卡片的显隐与顺序。 */
 export interface OverviewState {
   /** 概览卡片键（模块:卡片）的完整顺序；缺的键按清单顺序补在后面 */
   cardOrder: string[]
   /** 隐藏的概览卡片键 */
   hiddenCards: string[]
-  /** 状态栏模块分组的顺序；缺的按清单顺序补在后面 */
-  statusOrder: ModuleId[]
-  /** 隐藏状态栏条目的模块 */
-  hiddenStatus: ModuleId[]
 }
 
-/** 外壳布局：侧边栏与检查器的拖动宽度；null 表示用样式里的默认值。 */
+/** 旧版面板宽度：只作为模块第一次打开时的默认值；null 表示用样式里的默认值。 */
 export interface LayoutState {
   sidebarWidth: number | null
   inspectorWidth: number | null
@@ -108,11 +104,9 @@ export const DEFAULT_MODULES: ModulesState = {
 export const DEFAULT_OVERVIEW: OverviewState = {
   cardOrder: [],
   hiddenCards: [],
-  statusOrder: [],
-  hiddenStatus: [],
 }
 
-/** 建窗前同步读出的初始状态：外观、模块开关、布局与概览定制。 */
+/** 建窗前同步读出的初始状态：外观、模块开关、旧版布局默认值与概览定制。 */
 export interface InitialState {
   appearance: Appearance
   modules: ModulesState
@@ -236,7 +230,6 @@ function pinEndpoints(order: ModuleId[]): ModuleId[] {
  */
 export function sanitizeOverview(input: unknown): OverviewState {
   const raw = (input ?? {}) as Partial<Record<keyof OverviewState, unknown>>
-  const known: ModuleId[] = [...MODULE_IDS]
   const strings = (value: unknown): string[] =>
     Array.isArray(value)
       ? [
@@ -248,12 +241,8 @@ export function sanitizeOverview(input: unknown): OverviewState {
           ),
         ].slice(0, 128)
       : []
-  const ids = (value: unknown): ModuleId[] =>
-    Array.isArray(value) ? [...new Set(value.filter((id): id is ModuleId => has(known, id)))] : []
   return {
     cardOrder: strings(raw.cardOrder),
     hiddenCards: strings(raw.hiddenCards),
-    statusOrder: ids(raw.statusOrder),
-    hiddenStatus: ids(raw.hiddenStatus),
   }
 }

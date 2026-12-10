@@ -1,16 +1,16 @@
 /**
- * 概览与状态栏的呈现定制：显隐与排序交给有序视图，改动即时落库
- *（app_kv 的 settings 键，走 service.overview）。概览页与状态栏只消费派生值，
+ * 概览卡片的呈现定制：显隐与排序交给有序视图，改动即时落库
+ *（app_kv 的 settings 键，走 service.overview）。概览页与设置面板只消费派生值，
  * 设置面板只调用动作。
  */
-import { computed, ref, type ComputedRef } from 'vue'
+import { computed, ref } from 'vue'
 import type { OverviewState } from '@shared/appearance'
 import type { ModuleId } from '@shared/types'
 import { service } from '@renderer/data/service'
 import { createOrderedView } from './ordered-view'
-import { manifestById, moduleOverviewCards, manifests } from './registry'
+import { manifestById, moduleOverviewCards } from './registry'
 import { enabledModules } from './state'
-import type { ModuleManifest, ModuleOverviewCard, StatusItem } from './types'
+import type { ModuleOverviewCard } from './types'
 
 const overview = ref<OverviewState>(cloneState(service.initial.overview))
 export { overview }
@@ -23,8 +23,6 @@ function cloneState(state: OverviewState): OverviewState {
   return {
     cardOrder: [...state.cardOrder],
     hiddenCards: [...state.hiddenCards],
-    statusOrder: [...state.statusOrder],
-    hiddenStatus: [...state.hiddenStatus],
   }
 }
 
@@ -91,80 +89,7 @@ export const overviewCardRows = computed<OverviewCardRow[]>(() => {
   }))
 })
 
-/** 有状态栏条目声明的启用模块就是状态栏视图的登记项，键是模块 id。 */
-type StatusManifest = ModuleManifest & { status: () => StatusItem[] }
-const enabledStatus = computed<StatusManifest[]>(() =>
-  manifests.filter(
-    (manifest): manifest is StatusManifest =>
-      enabledModules.value.includes(manifest.id) && manifest.status !== undefined,
-  ),
-)
-
-export const statusViews = createOrderedView<StatusManifest, ModuleId>({
-  items: enabledStatus,
-  keyOf: (manifest) => manifest.id,
-  state: computed(() => ({
-    order: overview.value.statusOrder,
-    hidden: overview.value.hiddenStatus,
-  })),
-  save: (next) =>
-    void saveOverview(nextState({ statusOrder: next.order, hiddenStatus: next.hidden })),
-})
-
-export interface StatusBarGroup {
-  id: ModuleId
-  title: string
-  items: StatusItem[]
-}
-
-/**
- * 状态栏的全局配置视图：滤掉被隐藏的模块分组。status() 在这里调用，
- * 模块状态的响应式依赖被跟踪。
- */
-export const statusGroups = computed<StatusBarGroup[]>(() =>
-  statusViews.visible.value.map((manifest) => ({
-    id: manifest.id,
-    title: manifest.title,
-    items: manifest.status(),
-  })),
-)
-
-/**
- * 状态栏按页面区分：概览页平铺全部启用模块的条目（显隐与顺序由概览设置管），
- * 其他页面只显示当前模块自己的条目，原始展示、不受配置影响。
- */
-export function statusBarGroups(
-  active: ComputedRef<ModuleManifest | null>,
-): ComputedRef<StatusBarGroup[]> {
-  return computed(() => {
-    const current = active.value
-    if (current && current.id !== 'overview') {
-      return current.status
-        ? [{ id: current.id, title: current.title, items: current.status() }]
-        : []
-    }
-    return statusGroups.value
-  })
-}
-
-export interface StatusBarRow {
-  id: ModuleId
-  title: string
-  hidden: boolean
-}
-
-/** 概览设置面板的状态栏行：含隐藏的，便于重新打开。 */
-export const statusBarRows = computed<StatusBarRow[]>(() => {
-  const hidden = new Set(overview.value.hiddenStatus)
-  return statusViews.ordered.value.map((manifest) => ({
-    id: manifest.id,
-    title: manifest.title,
-    hidden: hidden.has(manifest.id),
-  }))
-})
-
-/** 清空全部定制：卡片与状态栏回到清单顺序并全部显示。 */
+/** 清空全部卡片定制：回到清单顺序并全部显示。 */
 export function resetOverview(): void {
   cards.reset()
-  statusViews.reset()
 }

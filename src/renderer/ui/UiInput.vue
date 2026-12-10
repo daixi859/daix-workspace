@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+
 withDefaults(
   defineProps<{
     modelValue: string
@@ -19,6 +21,14 @@ const emit = defineEmits<{
   blur: []
 }>()
 
+const field = ref<HTMLInputElement | null>(null)
+
+function focus(): void {
+  field.value?.focus()
+}
+
+defineExpose({ focus })
+
 function onInput(event: Event): void {
   emit('update:modelValue', (event.target as HTMLInputElement).value)
 }
@@ -28,6 +38,7 @@ function onInput(event: Event): void {
   <label class="ui-input" :class="{ 'is-disabled': disabled }">
     <span v-if="$slots.prefix" class="ui-input__prefix"><slot name="prefix" /></span>
     <input
+      ref="field"
       class="ui-input__field"
       :type="type"
       :value="modelValue"

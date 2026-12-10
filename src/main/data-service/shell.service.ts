@@ -1,5 +1,5 @@
-/** 外壳设置：外观、模块开关、布局与概览定制的写入口。 */
-import type { Appearance, LayoutState, ModulesState, OverviewState } from '@shared/appearance'
+/** 外壳设置：外观、模块开关与概览定制的写入口。 */
+import type { Appearance, ModulesState, OverviewState } from '@shared/appearance'
 import type { Settings } from '../settings'
 import { applyAppearance } from '../window'
 
@@ -19,14 +19,6 @@ export class ModulesService {
 
   set(state: ModulesState): ModulesState {
     return this.settings.setModules(state)
-  }
-}
-
-export class LayoutService {
-  constructor(private readonly settings: Settings) {}
-
-  set(patch: Partial<LayoutState>): LayoutState {
-    return this.settings.setLayout(patch)
   }
 }
 

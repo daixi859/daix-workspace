@@ -1,7 +1,6 @@
-/** 外壳状态：外观、面板开关、提示条、模块管理。全部是模块级单例。 */
+/** 外壳状态：外观、提示条、模块管理。全部是模块级单例；面板开关跟着模块走。 */
 import { computed, ref } from 'vue'
-import type { Appearance, LayoutState, ModulesState, PanelSide } from '@shared/appearance'
-import { PANEL_LIMITS } from '@shared/appearance'
+import type { Appearance, ModulesState } from '@shared/appearance'
 import type { ModuleId } from '@shared/types'
 import { service } from '@renderer/data/service'
 
@@ -62,58 +61,6 @@ export async function setAppearance(patch: Partial<Appearance>): Promise<void> {
 
 export function toggleTheme(): void {
   void setAppearance({ theme: resolvedTheme.value === 'dark' ? 'light' : 'dark' })
-}
-
-// ── 面板 ────────────────────────────────────────────────
-export const sidebarCollapsed = ref(false)
-export const inspectorOpen = ref(true)
-
-/** 侧边栏与检查器的拖动宽度；null 表示用样式默认值。 */
-export const layout = ref<LayoutState>({ ...initial.layout })
-
-function setPanelWidth(side: PanelSide, width: number): void {
-  layout.value = { ...layout.value, [side + 'Width']: width }
-}
-
-function persistPanelWidths(): void {
-  service.layout.set({ ...layout.value }).then((saved) => {
-    layout.value = saved
-  })
-}
-
-/** 从分隔条开始拖动；拖动中实时更新，松手（或 pointercancel）后落库。 */
-export function beginResize(side: PanelSide, event: PointerEvent): void {
-  event.preventDefault()
-  const host = (event.currentTarget as HTMLElement).parentElement
-  if (!host) return
-  const startX = event.clientX
-  const startWidth = host.getBoundingClientRect().width
-  const [min, max] = PANEL_LIMITS[side]
-  document.body.style.userSelect = 'none'
-  const move = (moveEvent: PointerEvent): void => {
-    const delta = side === 'sidebar' ? moveEvent.clientX - startX : startX - moveEvent.clientX
-    const width = Math.min(max, Math.max(min, Math.round(startWidth + delta)))
-    setPanelWidth(side, width)
-  }
-  let stopped = false
-  const stop = (): void => {
-    if (stopped) return
-    stopped = true
-    window.removeEventListener('pointermove', move)
-    document.body.style.userSelect = ''
-    persistPanelWidths()
-  }
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', stop, { once: true })
-  window.addEventListener('pointercancel', stop, { once: true })
-}
-
-export function toggleSidebar(): void {
-  sidebarCollapsed.value = !sidebarCollapsed.value
-}
-
-export function toggleInspector(): void {
-  inspectorOpen.value = !inspectorOpen.value
 }
 
 // ── 提示条 ──────────────────────────────────────────────

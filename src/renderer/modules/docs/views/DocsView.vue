@@ -7,7 +7,10 @@ import { formatDateTime } from '@renderer/lib/date'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiEmpty from '@renderer/ui/UiEmpty.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
+import Content from '@renderer/shell/components/Content.vue'
 import { createDoc } from '../actions'
+import DocInspector from '../components/DocInspector.vue'
+import DocsSidebar from '../components/DocsSidebar.vue'
 import MarkdownPreview from '../components/MarkdownPreview.vue'
 import {
   ensureExpanded,
@@ -16,6 +19,7 @@ import {
   selectDoc,
   selectedDoc,
   selectedDocId,
+  status,
   type DocMode,
 } from '../state'
 
@@ -104,8 +108,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="module docs">
-    <div class="module__toolbar">
+  <Content
+    class="docs"
+    inspector-title="文档信息"
+    :inspector="selectedDoc !== null"
+    :status="status"
+  >
+    <template #sidebar><DocsSidebar /></template>
+    <template #inspector><DocInspector /></template>
+    <template #toolbar>
       <span class="doc-crumbs">
         <template v-for="crumb in crumbs" :key="crumb.id">
           <span class="doc-crumbs__item">{{ crumb.title }}</span>
@@ -113,7 +124,7 @@ onBeforeUnmount(() => {
         </template>
         <span class="doc-crumbs__current">{{ doc?.title ?? '文档' }}</span>
       </span>
-      <span class="module__toolbar-spacer"></span>
+      <span class="content__toolbar-spacer"></span>
       <span class="doc-save" :data-state="saving ? 'saving' : dirty ? 'dirty' : 'saved'">
         {{ saving ? '保存中…' : dirty ? '待保存' : '已保存' }}
       </span>
@@ -123,7 +134,7 @@ onBeforeUnmount(() => {
         label="阅读模式"
         @update:model-value="(value: string) => (mode = value as DocMode)"
       />
-    </div>
+    </template>
 
     <div class="module__body docs__body">
       <div v-if="doc?.kind === 'doc'" class="doc">
@@ -184,7 +195,7 @@ onBeforeUnmount(() => {
         description="在左侧文档树里选一篇，或者新建一篇。"
       />
     </div>
-  </div>
+  </Content>
 </template>
 
 <style>

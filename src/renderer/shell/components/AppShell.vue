@@ -1,44 +1,17 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeUnmount, onMounted } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import { isEditableTarget, matchesShortcut } from '@renderer/lib/shortcut'
 import { provideActiveModule } from '../active'
-import {
-  enabledModules,
-  inspectorOpen,
-  sidebarCollapsed,
-  toggleInspector,
-  toggleSidebar,
-} from '../state'
-import InspectorFrame from './InspectorFrame.vue'
+import { enabledModules } from '../state'
 import Rail from './Rail.vue'
-import SidebarFrame from './SidebarFrame.vue'
-import StatusBar from './StatusBar.vue'
 import TitleBar from './TitleBar.vue'
 
 const router = useRouter()
 const active = provideActiveModule()
 
-const showSidebar = computed(() => !sidebarCollapsed.value && Boolean(active.value?.sidebar))
-const showInspector = computed(
-  () =>
-    inspectorOpen.value &&
-    Boolean(active.value?.inspector) &&
-    (active.value?.hasInspector?.() ?? true),
-)
-
 function onKeydown(event: KeyboardEvent): void {
   if (event.defaultPrevented) return
-  if (matchesShortcut(event, 'Mod+B')) {
-    event.preventDefault()
-    toggleSidebar()
-    return
-  }
-  if (matchesShortcut(event, 'Mod+\\')) {
-    event.preventDefault()
-    toggleInspector()
-    return
-  }
   if (matchesShortcut(event, 'Mod+,')) {
     event.preventDefault()
     void router.push('/settings/appearance')
@@ -77,13 +50,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <TitleBar />
     <div class="app-shell__body">
       <Rail />
-      <SidebarFrame v-if="showSidebar" />
-      <main class="app-shell__main">
-        <RouterView v-if="active" :key="active.id" />
-      </main>
-      <InspectorFrame v-if="showInspector" />
+      <RouterView v-if="active" :key="active.id" />
     </div>
-    <StatusBar />
   </div>
 </template>
 
@@ -91,8 +59,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .app-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* 状态栏整条隐藏（概览设置里全部分组关闭）时第三行不留空位，行高交给内容 */
-  grid-template-rows: var(--titlebar-h) minmax(0, 1fr) auto;
+  grid-template-rows: var(--titlebar-h) minmax(0, 1fr);
   height: 100%;
   overflow: hidden;
   background: var(--color-bg-app);
@@ -103,13 +70,5 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-}
-
-.app-shell__main {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  background: var(--page-bg);
 }
 </style>

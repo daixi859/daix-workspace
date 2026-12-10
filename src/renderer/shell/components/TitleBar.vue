@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { Moon, PanelLeft, PanelRight, Sun } from '@lucide/vue'
+import { Moon, Sun } from '@lucide/vue'
 import { service } from '@renderer/data/service'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import { useActiveModule } from '../active'
-import {
-  inspectorOpen,
-  resolvedTheme,
-  sidebarCollapsed,
-  toggleInspector,
-  toggleSidebar,
-  toggleTheme,
-} from '../state'
+import { resolvedTheme, toggleTheme } from '../state'
 
 const active = useActiveModule()
 const isMac = service.platform === 'darwin'
@@ -27,8 +20,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => stop?.())
 
-const hasSidebar = computed(() => Boolean(active.value?.sidebar))
-const hasInspector = computed(() => Boolean(active.value?.inspector))
 const themeLabel = computed(() =>
   resolvedTheme.value === 'dark' ? '切换到亮色主题' : '切换到暗色主题',
 )
@@ -50,22 +41,6 @@ const themeLabel = computed(() =>
     </div>
 
     <div class="titlebar__right">
-      <UiIconButton
-        v-if="hasSidebar"
-        :icon="PanelLeft"
-        :label="sidebarCollapsed ? '展开模块侧边栏' : '收起模块侧边栏'"
-        size="sm"
-        :active="!sidebarCollapsed"
-        @click="toggleSidebar"
-      />
-      <UiIconButton
-        v-if="hasInspector"
-        :icon="PanelRight"
-        :label="inspectorOpen ? '收起检查器' : '展开检查器'"
-        size="sm"
-        :active="inspectorOpen"
-        @click="toggleInspector"
-      />
       <UiIconButton
         :icon="resolvedTheme === 'dark' ? Sun : Moon"
         :label="themeLabel"

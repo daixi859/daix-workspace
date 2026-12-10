@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import Content from '@renderer/shell/components/Content.vue'
+import SettingsSidebar from '../components/SettingsSidebar.vue'
 import { settingsSections } from '../sections'
 import AboutSection from './AboutSection.vue'
 import AppearanceSection from './AppearanceSection.vue'
@@ -30,10 +32,8 @@ watch(
 </script>
 
 <template>
-  <div class="module settings">
-    <div class="module__toolbar">
-      <h1 class="module__toolbar-title">{{ meta?.label }}</h1>
-    </div>
+  <Content class="settings" :title="meta?.label">
+    <template #sidebar><SettingsSidebar /></template>
     <div class="module__body settings__body">
       <AppearanceSection v-if="section === 'appearance'" />
       <ModulesSection v-else-if="section === 'modules'" />
@@ -43,7 +43,7 @@ watch(
       <component :is="moduleSection" v-else-if="moduleSection" />
       <AppearanceSection v-else />
     </div>
-  </div>
+  </Content>
 </template>
 
 <style>

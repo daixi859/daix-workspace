@@ -1,32 +1,4 @@
-/* 模块页面的共用骨架：工具栏 + 滚动区 */
-.module {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-width: 0;
-}
-
-.module__toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  flex: none;
-  min-height: var(--toolbar-h);
-  padding-inline: var(--page-pad);
-  border-block-end: var(--hairline) solid var(--color-border-subtle);
-}
-
-.module__toolbar-title {
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-}
-
-.module__toolbar-spacer {
-  flex: 1;
-  min-width: var(--space-4);
-}
-
+/* 模块页面的滚动区 */
 .module__body {
   flex: 1;
   min-height: 0;

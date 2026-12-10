@@ -34,14 +34,6 @@ export interface ModuleManifest {
   icon: Component
   /** 概览与设置不可禁用、不可移动 */
   locked?: boolean
-  /** 模块侧边栏 */
-  sidebar?: Component
-  /** 检查器内容；模块自己决定当前有没有选中项 */
-  inspector?: Component
-  inspectorTitle?: () => string
-  hasInspector?: () => boolean
-  /** 状态栏左侧的条目，在渲染期间调用，响应式依赖会被跟踪 */
-  status?: () => StatusItem[]
   /** 模块自己的快捷键；label 供设置页的快捷键清单展示 */
   shortcuts?: () => { key: string; label: string; run: () => void }[]
   /** 模块自己的设置分区；模块被禁用后分区随之消失，配置仍留在本机 */

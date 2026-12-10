@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { Doc } from '@shared/types'
 import { entities } from '@renderer/data/entities'
 import { navigate } from '@renderer/shell/navigate'
+import type { StatusItem } from '@renderer/shell/types'
 
 export type DocMode = 'edit' | 'split' | 'preview'
 
@@ -94,3 +95,9 @@ export const docCount = computed(
 export const folderCount = computed(
   () => entities.documents.value.filter((doc) => doc.kind === 'folder').length,
 )
+
+/** 模块状态栏条目：文档页底部显示文档与文件夹数量。 */
+export const status = computed<StatusItem[]>(() => [
+  { text: docCount.value + ' 篇文档' },
+  { text: folderCount.value + ' 个文件夹', tone: 'muted' },
+])

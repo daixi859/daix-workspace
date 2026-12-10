@@ -1,36 +1,22 @@
 <script setup lang="ts">
-import { PanelRightClose } from '@lucide/vue'
-import UiIconButton from '@renderer/ui/UiIconButton.vue'
-import { useActiveModule } from '../active'
-import { beginResize, inspectorOpen, layout } from '../state'
-
-const active = useActiveModule()
+defineProps<{ title?: string; width?: number | null }>()
+const emit = defineEmits<{ resize: [event: PointerEvent] }>()
 </script>
 
 <template>
-  <aside
-    class="inspector"
-    aria-label="检查器"
-    :style="layout.inspectorWidth ? { width: layout.inspectorWidth + 'px' } : undefined"
-  >
+  <aside class="inspector" aria-label="检查器" :style="width ? { width: width + 'px' } : undefined">
     <header class="inspector__head">
-      <h2 class="inspector__title">{{ active?.inspectorTitle?.() ?? '详情' }}</h2>
-      <UiIconButton
-        :icon="PanelRightClose"
-        label="收起检查器"
-        size="sm"
-        @click="inspectorOpen = false"
-      />
+      <h2 class="inspector__title">{{ title ?? '详情' }}</h2>
     </header>
     <div class="inspector__body">
-      <component :is="active?.inspector" v-if="active?.inspector" />
+      <slot />
     </div>
     <div
       class="panel-resizer panel-resizer--start"
       role="separator"
       aria-orientation="vertical"
       aria-label="拖动调整检查器宽度"
-      @pointerdown="beginResize('inspector', $event)"
+      @pointerdown="emit('resize', $event)"
     ></div>
   </aside>
 </template>
@@ -83,10 +69,9 @@ const active = useActiveModule()
 .inspector__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex: none;
   height: var(--toolbar-h);
-  padding-inline: var(--panel-pad) var(--space-4);
+  padding-inline: var(--panel-pad);
   border-block-end: var(--hairline) solid var(--color-border-subtle);
 }
 

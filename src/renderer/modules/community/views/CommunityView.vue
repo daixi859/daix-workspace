@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown, Inbox, RefreshCw, Search, X } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import Content from '@renderer/shell/components/Content.vue'
 import { navigate } from '@renderer/shell/navigate'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiEmpty from '@renderer/ui/UiEmpty.vue'
@@ -23,7 +24,10 @@ import {
   scope,
   searchFocus,
   stats,
+  status,
 } from '../state'
+import CommunityInspector from '../components/CommunityInspector.vue'
+import CommunitySidebar from '../components/CommunitySidebar.vue'
 import PostCard from '../components/PostCard.vue'
 import PullDialogs from '../components/PullDialogs.vue'
 
@@ -42,7 +46,7 @@ const {
 } = postList
 const { pulling, text: pullText, dialog, cancel: cancelPull, quick: quickPull } = pullRun
 
-const root = ref<HTMLElement | null>(null)
+const searchInput = ref<InstanceType<typeof UiInput> | null>(null)
 const body = ref<HTMLElement | null>(null)
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
@@ -88,7 +92,7 @@ let stopListReset: (() => void) | undefined
 onMounted(async () => {
   stopListReset = onReset(scrollToTop)
   await initCommunity()
-  searchFocus.value = () => root.value?.querySelector('input')?.focus()
+  searchFocus.value = () => searchInput.value?.focus()
   observer = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) loadMore()
   })
@@ -128,9 +132,17 @@ watch(lightbox, (url) => {
 </script>
 
 <template>
-  <div ref="root" class="module community">
-    <div class="module__toolbar">
+  <Content
+    class="community"
+    inspector-title="评论与点赞"
+    :inspector="selectedId !== null"
+    :status="status"
+  >
+    <template #sidebar><CommunitySidebar /></template>
+    <template #inspector><CommunityInspector /></template>
+    <template #toolbar>
       <UiInput
+        ref="searchInput"
         v-model="draft"
         class="community__search"
         type="search"
@@ -157,7 +169,7 @@ watch(lightbox, (url) => {
         <UiButton size="sm" :icon="X" @click="cancelPull()">取消</UiButton>
       </div>
 
-      <span class="module__toolbar-spacer"></span>
+      <span class="content__toolbar-spacer"></span>
       <UiButton
         variant="primary"
         :icon="RefreshCw"
@@ -176,7 +188,7 @@ watch(lightbox, (url) => {
         <UiMenuItem @select="dialog = 'range'">区间拉取…</UiMenuItem>
         <UiMenuItem @select="dialog = 'full'">全量拉取…</UiMenuItem>
       </UiMenu>
-    </div>
+    </template>
 
     <div ref="body" class="module__body community__body">
       <div class="community__stream">
@@ -250,7 +262,7 @@ watch(lightbox, (url) => {
     >
       <img v-if="lightbox" :src="lightbox" alt="" />
     </dialog>
-  </div>
+  </Content>
 </template>
 
 <style>

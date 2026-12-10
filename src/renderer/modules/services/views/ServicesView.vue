@@ -4,7 +4,9 @@ import { onMounted } from 'vue'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
+import Content from '@renderer/shell/components/Content.vue'
 import LogsPane from '../components/LogsPane.vue'
+import ModuleSidebar from '../components/ModuleSidebar.vue'
 import ProxyPane from '../components/ProxyPane.vue'
 import { initProxy, importFromProjects, syncToProjects } from '../proxyState'
 import {
@@ -15,6 +17,7 @@ import {
   setTab,
   startSelected,
   stopAll,
+  status,
   switchVersion,
   tab,
   version,
@@ -44,8 +47,9 @@ function onVersion(value: string): void {
 </script>
 
 <template>
-  <div class="module services">
-    <div class="module__toolbar">
+  <Content class="services" :status="status">
+    <template #sidebar><ModuleSidebar /></template>
+    <template #toolbar>
       <UiSegmented
         :model-value="tab"
         :options="TAB_OPTIONS"
@@ -59,7 +63,7 @@ function onVersion(value: string): void {
           label="PLM 版本"
           @update:model-value="onVersion"
         />
-        <span class="module__toolbar-spacer"></span>
+        <span class="content__toolbar-spacer"></span>
         <UiIconButton :icon="RefreshCw" label="刷新服务列表" @click="refresh()" />
         <UiButton variant="danger" :icon="Square" :disabled="runningCount === 0" @click="stopAll()">
           停止全部
@@ -75,16 +79,16 @@ function onVersion(value: string): void {
       </template>
       <template v-else>
         <span class="services__sub">proxy-url-list-new.json · 未锁定条目随所选主机批量切换</span>
-        <span class="module__toolbar-spacer"></span>
+        <span class="content__toolbar-spacer"></span>
         <UiButton :icon="Import" @click="importFromProjects()">从项目导入</UiButton>
         <UiButton variant="primary" :icon="Check" @click="syncToProjects()">同步到项目</UiButton>
       </template>
-    </div>
+    </template>
     <div class="services__body">
       <LogsPane v-if="tab === 'logs'" />
       <ProxyPane v-else />
     </div>
-  </div>
+  </Content>
 </template>
 
 <style>
