@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ArrowDown, ArrowUp, Lock } from '@lucide/vue'
-import { manifestById } from '@renderer/shell/registry'
-import { isModuleLocked, modules, moveModule, setModuleEnabled } from '@renderer/shell/state'
+import { isModuleLocked, manifestById } from '@renderer/shell/registry'
+import { moveModule, setModuleEnabled } from '@renderer/shell/module-actions'
+import { modules } from '@renderer/shell/state'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSwitch from '@renderer/ui/UiSwitch.vue'
 import SettingsSection from '@renderer/shell/components/SettingsSection.vue'

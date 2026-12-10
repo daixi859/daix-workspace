@@ -1,7 +1,7 @@
 /** PLM 项目路径与模块界面状态的持久化：存 workbench.db 的 app_kv（ADR 0007）。 */
 import { parsePathList } from '@shared/plm-paths'
 import type { PlmPaths, PlmVersion, PlmVersionState, ServicesState } from '@shared/types'
-import { kvGet, kvSet } from '../db'
+import type { WorkbenchDb } from '../db'
 
 const PATHS_KEY = 'services.paths'
 const STATE_KEY = 'services.state'
@@ -16,8 +16,8 @@ function defaultPaths(): PlmPaths {
   return { v20: [], v11: [] }
 }
 
-export function loadPaths(): PlmPaths {
-  const raw = kvGet(PATHS_KEY)
+export function loadPaths(db: WorkbenchDb): PlmPaths {
+  const raw = db.kvGet(PATHS_KEY)
   if (raw === null) return defaultPaths()
   try {
     const parsed = JSON.parse(raw) as Partial<PlmPaths>
@@ -27,21 +27,21 @@ export function loadPaths(): PlmPaths {
   }
 }
 
-export function savePaths(input: unknown): PlmPaths {
+export function savePaths(db: WorkbenchDb, input: unknown): PlmPaths {
   const raw = (input ?? {}) as Partial<PlmPaths>
   const paths: PlmPaths = { v20: parsePathList(raw.v20), v11: parsePathList(raw.v11) }
-  kvSet(PATHS_KEY, JSON.stringify(paths))
+  db.kvSet(PATHS_KEY, JSON.stringify(paths))
   return paths
 }
 
 /** 扫描与代理同步用的项目目录列表。 */
-export function projectPaths(version: PlmVersion): string[] {
-  return loadPaths()[version]
+export function projectPaths(db: WorkbenchDb, version: PlmVersion): string[] {
+  return loadPaths(db)[version]
 }
 
-export function loadServicesState(): ServicesState {
+export function loadServicesState(db: WorkbenchDb): ServicesState {
   let saved: Partial<ServicesState> = {}
-  const raw = kvGet(STATE_KEY)
+  const raw = db.kvGet(STATE_KEY)
   if (raw !== null) {
     try {
       saved = JSON.parse(raw) as Partial<ServicesState>
@@ -68,6 +68,6 @@ export function loadServicesState(): ServicesState {
   return { version, tab, versions }
 }
 
-export function saveServicesState(state: ServicesState): void {
-  kvSet(STATE_KEY, JSON.stringify(state))
+export function saveServicesState(db: WorkbenchDb, state: ServicesState): void {
+  db.kvSet(STATE_KEY, JSON.stringify(state))
 }

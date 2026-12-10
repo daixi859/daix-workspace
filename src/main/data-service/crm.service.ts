@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../db'
+import type { WorkbenchDb } from '../db'
 import { decryptSecret, encryptSecret } from '../lib/secrets'
 import { createCipheriv, createDecipheriv } from 'node:crypto'
 import { IpcError, opResult } from '../lib/result'
@@ -35,8 +35,8 @@ interface StoredCredentials {
 
 const CREDENTIALS_KEY = 'crm-credentials'
 
-function loadStored(): StoredCredentials {
-  const raw = kvGet(CREDENTIALS_KEY)
+function loadStored(db: WorkbenchDb): StoredCredentials {
+  const raw = db.kvGet(CREDENTIALS_KEY)
   if (raw === null) return { version: 1, crmAccount: '', crmPasswordEnc: '', dingtalkMcpUrl: '' }
   try {
     const parsed = JSON.parse(raw) as Partial<StoredCredentials>
@@ -51,42 +51,44 @@ function loadStored(): StoredCredentials {
   }
 }
 
-function persist(stored: StoredCredentials): void {
-  kvSet(CREDENTIALS_KEY, JSON.stringify(stored))
+function persist(db: WorkbenchDb, stored: StoredCredentials): void {
+  db.kvSet(CREDENTIALS_KEY, JSON.stringify(stored))
 }
 
 /** 保存集成配置；密码传空串表示保留已保存的密码。 */
-async function saveCredentials(input: CrmCredentialsInput): Promise<void> {
-  const stored = loadStored()
+async function saveCredentials(db: WorkbenchDb, input: CrmCredentialsInput): Promise<void> {
+  const stored = loadStored(db)
   // 账号留空表示沿用已保存的账号（与密码同理），否则只改 MCP 地址也会把账号清掉
   if (input.crmAccount.trim()) stored.crmAccount = input.crmAccount.trim()
   if (input.crmPassword) stored.crmPasswordEnc = await encryptSecret(input.crmPassword)
   if (!stored.crmAccount) stored.crmPasswordEnc = ''
   stored.dingtalkMcpUrl = input.dingtalkMcpUrl.trim()
-  persist(stored)
+  persist(db, stored)
 }
 
 /** 读取 CRM 账号密码；账号或密码缺失时返回 null。 */
-async function getCrmAccount(): Promise<{ account: string; password: string } | null> {
-  const stored = loadStored()
+async function getCrmAccount(
+  db: WorkbenchDb,
+): Promise<{ account: string; password: string } | null> {
+  const stored = loadStored(db)
   if (!stored.crmAccount) return null
   const password = await decryptSecret(stored.crmPasswordEnc)
   if (!password) return null
   return { account: stored.crmAccount, password }
 }
 
-function getDingtalkMcpUrl(): string {
-  return loadStored().dingtalkMcpUrl
+function getDingtalkMcpUrl(db: WorkbenchDb): string {
+  return loadStored(db).dingtalkMcpUrl
 }
 
-function credentialsStatus(): {
+function credentialsStatus(db: WorkbenchDb): {
   hasCredentials: boolean
   hasDingtalkMcpUrl: boolean
   crmAccountMasked: string
   crmAccount: string
   dingtalkMcpUrl: string
 } {
-  const stored = loadStored()
+  const stored = loadStored(db)
   return {
     hasCredentials: Boolean(stored.crmAccount) && Boolean(stored.crmPasswordEnc),
     hasDingtalkMcpUrl: Boolean(stored.dingtalkMcpUrl),
@@ -164,8 +166,8 @@ function parseUserInfo(encrypted: string): CrmUserInfo | null {
   }
 }
 
-async function doLogin(): Promise<void> {
-  const credentials = await getCrmAccount()
+async function doLogin(db: WorkbenchDb): Promise<void> {
+  const credentials = await getCrmAccount(db)
   if (!credentials) {
     throw new IpcError('请先在设置中保存 CRM 账号和密码', {
       needsSetup: true,
@@ -215,9 +217,9 @@ async function doLogin(): Promise<void> {
   throw new IpcError('CRM 登录失败：请勿重复提交', { unauthenticated: true })
 }
 
-async function ensureCrmLogin(): Promise<void> {
+async function ensureCrmLogin(db: WorkbenchDb): Promise<void> {
   if (hasActiveCrmSession()) return
-  await doLogin()
+  await doLogin(db)
 }
 
 interface AttemptOutcome<T> {
@@ -268,12 +270,17 @@ async function attemptRequest<T>(
   return { unauthenticated: false, data: extractData<T>(json) }
 }
 
-async function crmRequest<T>(method: 'GET' | 'POST', url: string, data?: unknown): Promise<T> {
-  await ensureCrmLogin()
+async function crmRequest<T>(
+  db: WorkbenchDb,
+  method: 'GET' | 'POST',
+  url: string,
+  data?: unknown,
+): Promise<T> {
+  await ensureCrmLogin(db)
   let outcome = await attemptRequest<T>(method, url, data)
   if (outcome.unauthenticated) {
     clearCrmSession()
-    await doLogin()
+    await doLogin(db)
     outcome = await attemptRequest<T>(method, url, data)
     if (outcome.unauthenticated) {
       throw new IpcError('CRM 登录态已失效，请重新登录', { unauthenticated: true })
@@ -315,14 +322,14 @@ interface RawTaskRow {
   } | null
 }
 
-async function getTypeList(types: readonly string[]): Promise<TypeInfo[]> {
+async function getTypeList(db: WorkbenchDb, types: readonly string[]): Promise<TypeInfo[]> {
   // 类型接口返回的原始字段是 inthid / oid，查询接口要的是 typeInthid / typeOid，必须显式改名
   const map = await crmRequest<
     Record<
       string,
       { oid?: unknown; inthid?: unknown; otype?: unknown; name?: unknown; displayName?: unknown }
     >
-  >('POST', '/basic/rest/v1/type/batchQueryTypeByTypeDefName', types)
+  >(db, 'POST', '/basic/rest/v1/type/batchQueryTypeByTypeDefName', types)
   const list: TypeInfo[] = []
   if (map === null || typeof map !== 'object') return list
   for (const key of types) {
@@ -342,8 +349,8 @@ async function getTypeList(types: readonly string[]): Promise<TypeInfo[]> {
   return list
 }
 
-async function fetchIterationTasks(period: IterationPeriod): Promise<CrmTask[]> {
-  const typeList = await getTypeList(TASK_TYPES)
+async function fetchIterationTasks(db: WorkbenchDb, period: IterationPeriod): Promise<CrmTask[]> {
+  const typeList = await getTypeList(db, TASK_TYPES)
   if (typeList.length === 0) throw new IpcError('未取到任务类型元数据，无法查询迭代任务')
   // 条件里只用「任务」类型；万一它缺失，退回全部类型而不是退化成空列表
   const taskOnly = typeList.filter((item) => item.typeInthid === TASK_TYPE)
@@ -386,6 +393,7 @@ async function fetchIterationTasks(period: IterationPeriod): Promise<CrmTask[]> 
     ignoreCase: '',
   }
   const result = await crmRequest<{ list?: RawTaskRow[] } | null>(
+    db,
     'POST',
     '/ipd/rest/v1/plantask/queryMyOwnerPlanTask',
     {
@@ -508,12 +516,17 @@ function mapTaskLine(line: RawTaskLine, group: RawWeekGroup | null): WorkHourTas
  * 先按区间精确匹配；匹配不到时容忍首日相差一天，防止 CRM 用周日起点之类的写法时
  * 明明有单却认不出来，进而又建一张，让「替换」退化成「新增」。
  */
-async function findWeekRegister(startDay: string, endDay: string): Promise<RegisterRow | null> {
+async function findWeekRegister(
+  db: WorkbenchDb,
+  startDay: string,
+  endDay: string,
+): Promise<RegisterRow | null> {
   const want = startDay + '~' + endDay
   const startMs = parseDay(startDay).getTime()
   // 列表按时间倒序，翻两页足以覆盖近两年的周登记单
   for (const pageNum of [1, 2]) {
     const json = await crmRequest<{ list?: Array<Record<string, unknown>> | null }>(
+      db,
       'POST',
       '/ipd/rest/v1/workHour/getWorkHourRegisterList',
       { pageNum, pageSize: 100, typeList: [REGISTER_TYPE] },
@@ -541,8 +554,9 @@ async function findWeekRegister(startDay: string, endDay: string): Promise<Regis
 }
 
 /** 登记单详情（扁平任务行），是判断「任务是否已有工时行」的可靠来源。 */
-async function getRegisterDetail(registerOid: string): Promise<RegisterLine[]> {
+async function getRegisterDetail(db: WorkbenchDb, registerOid: string): Promise<RegisterLine[]> {
   const json = await crmRequest<{ workItemDetails?: RawWeekGroup[] | null } | null>(
+    db,
     'GET',
     '/ipd/rest/v1/workHour/getWorkHourRegister?oid=' + encodeURIComponent(registerOid),
   )
@@ -558,10 +572,12 @@ async function getRegisterDetail(registerOid: string): Promise<RegisterLine[]> {
 }
 
 async function fetchWeekTaskGroups(
+  db: WorkbenchDb,
   startDay: string,
   endDay: string,
 ): Promise<RawWeekGroup[] | null> {
   return crmRequest<RawWeekGroup[] | null>(
+    db,
     'POST',
     '/ipd/rest/v1/workHour/queryTaskByWorkItemType',
     {
@@ -586,16 +602,20 @@ function flattenWeekTasks(
 }
 
 /** 一周内的填报状态：queryTaskByWorkItemType 的树拍平，再用登记单详情校准行值。 */
-async function fetchWeekHours(startDay: string, endDay: string): Promise<WeekHoursInfo> {
-  const groups = await fetchWeekTaskGroups(startDay, endDay)
+async function fetchWeekHours(
+  db: WorkbenchDb,
+  startDay: string,
+  endDay: string,
+): Promise<WeekHoursInfo> {
+  const groups = await fetchWeekTaskGroups(db, startDay, endDay)
   const tasks: WorkHourTask[] = []
   for (const row of flattenWeekTasks(groups)) tasks.push(mapTaskLine(row.line, row.group))
-  const register = await findWeekRegister(startDay, endDay)
+  const register = await findWeekRegister(db, startDay, endDay)
   let registerOid: string | null = null
   if (register) {
     registerOid = register.oid
     const lineMap = new Map<string, RegisterLine>()
-    for (const line of await getRegisterDetail(register.oid)) lineMap.set(line.oid, line)
+    for (const line of await getRegisterDetail(db, register.oid)) lineMap.set(line.oid, line)
     for (const task of tasks) {
       const line = lineMap.get(task.oid)
       if (!line) continue
@@ -647,19 +667,19 @@ function buildWorkItemTree(rows: Array<{ payload: TaskPayload; registerHour: num
  * 成功后按需把任务标记为已完成。
  * 语义与 CRM 的周登记单一致：传入的是该任务本周的登记工时（绝对值），直接替换行值，不累加。
  */
-async function fillWorkHours(input: FillHoursInput): Promise<FillHoursResult> {
+async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<FillHoursResult> {
   const items = input.items.filter((item) => item.hours > 0)
   const results: FillHoursResultItem[] = []
   if (!items.length) return { mode: 'none', items: [] }
 
-  const register = await findWeekRegister(input.startDay, input.endDay)
+  const register = await findWeekRegister(db, input.startDay, input.endDay)
   const registerOid = register ? register.oid : null
   const lineMap = new Map<string, RegisterLine>()
   if (registerOid) {
-    for (const line of await getRegisterDetail(registerOid)) lineMap.set(line.oid, line)
+    for (const line of await getRegisterDetail(db, registerOid)) lineMap.set(line.oid, line)
   }
   // 重拉周任务，载荷字段用最新值（弹窗停留期间数据可能变化）
-  const groups = await fetchWeekTaskGroups(input.startDay, input.endDay)
+  const groups = await fetchWeekTaskGroups(db, input.startDay, input.endDay)
   const taskMap = new Map<string, { line: RawTaskLine; group: RawWeekGroup | null }>()
   for (const row of flattenWeekTasks(groups)) taskMap.set(textValue(row.line.oid), row)
 
@@ -734,7 +754,7 @@ async function fillWorkHours(input: FillHoursInput): Promise<FillHoursResult> {
   let mode: FillHoursResult['mode'] = 'none'
   if (prepared.length > 0) {
     if (!registerOid) {
-      await crmRequest('POST', '/ipd/rest/v1/workHour/createWorkHourRegister', {
+      await crmRequest(db, 'POST', '/ipd/rest/v1/workHour/createWorkHourRegister', {
         workItemType: 'requirement',
         startTime: input.startDay + ' 00:00:00',
         finishTime: input.endDay + ' 23:59:59',
@@ -765,7 +785,7 @@ async function fillWorkHours(input: FillHoursInput): Promise<FillHoursResult> {
       for (const row of prepared) {
         if (!names.includes(row.payload.name)) names.push(row.payload.name)
       }
-      await crmRequest('POST', '/ipd/rest/v1/workHour/updateWorkHourRegister', {
+      await crmRequest(db, 'POST', '/ipd/rest/v1/workHour/updateWorkHourRegister', {
         oid: registerOid,
         workContent: names.join(';'),
         workHourUpdates,
@@ -778,7 +798,7 @@ async function fillWorkHours(input: FillHoursInput): Promise<FillHoursResult> {
       const entry = results.find((result) => result.taskId === item.taskId)
       if (!entry || entry.status !== 'filled') continue
       try {
-        await completeTask(item.taskId)
+        await completeTask(db, item.taskId)
         entry.status = 'completed'
         entry.message = '已登记并标记完成'
       } catch (error) {
@@ -792,16 +812,21 @@ async function fillWorkHours(input: FillHoursInput): Promise<FillHoursResult> {
 }
 
 /** 标记任务为已完成（字段名 compelteSate 是接口本身的拼写）。 */
-async function completeTask(oid: string, otype = TASK_OTYPE): Promise<void> {
-  await crmRequest('POST', '/ipd/rest/v1/plantask/completeTask', {
+async function completeTask(db: WorkbenchDb, oid: string, otype = TASK_OTYPE): Promise<void> {
+  await crmRequest(db, 'POST', '/ipd/rest/v1/plantask/completeTask', {
     identifier: { oid, otype },
     compelteSate: 'COMPLETED',
   })
 }
 
 /** 区间内未提交送审的工时记录：条数与待送审 oid（站内提交按钮红点同款）。 */
-async function fetchUnsubmitted(startDate: string, endDate: string): Promise<UnsubmittedInfo> {
+async function fetchUnsubmitted(
+  db: WorkbenchDb,
+  startDate: string,
+  endDate: string,
+): Promise<UnsubmittedInfo> {
   const json = await crmRequest<{ count?: unknown; oids?: unknown } | null>(
+    db,
     'POST',
     '/ipd/rest/v1/workHour/getNoStartWorkHour',
     {
@@ -816,12 +841,17 @@ async function fetchUnsubmitted(startDate: string, endDate: string): Promise<Uns
 }
 
 /** 提交送审：把工时记录批量发起审批流程（站内「提交」同款）。返回提交条数。 */
-async function submitWorkHours(oids: string[]): Promise<number> {
+async function submitWorkHours(db: WorkbenchDb, oids: string[]): Promise<number> {
   const list = oids.map(textValue).filter(Boolean)
   if (list.length === 0) return 0
-  const json = await crmRequest<unknown>('POST', '/ipd/rest/v1/workHourReview/batchCreateFlow', {
-    oids: list,
-  })
+  const json = await crmRequest<unknown>(
+    db,
+    'POST',
+    '/ipd/rest/v1/workHourReview/batchCreateFlow',
+    {
+      oids: list,
+    },
+  )
   // 站内把响应数字当「已提交条数」展示；缺省时按入参条数计
   const num = typeof json === 'number' ? json : Number(json)
   return Number.isFinite(num) && num > 0 ? num : list.length
@@ -1084,8 +1114,11 @@ function summarizeDay(date: Date, payload: DayPayload | undefined): OvertimeDay 
 }
 
 /** 工时月账期（26~25）的加班日明细与合计；整期都按钉钉排班统计。 */
-async function fetchOvertimeSummary(period: HoursPeriod): Promise<OvertimeSummary> {
-  const mcpUrl = getDingtalkMcpUrl()
+async function fetchOvertimeSummary(
+  db: WorkbenchDb,
+  period: HoursPeriod,
+): Promise<OvertimeSummary> {
+  const mcpUrl = getDingtalkMcpUrl(db)
   if (!mcpUrl) {
     throw new IpcError('请先在设置中填写钉钉考勤 MCP 地址', { needsSetup: true })
   }
@@ -1144,10 +1177,12 @@ async function fetchOvertimeSummary(period: HoursPeriod): Promise<OvertimeSummar
 
 /** CRM 数据服务：会话、迭代任务、工时登记与钉钉加班统计。一个域一个类，公共方法即 IPC 面。 */
 export class CrmService {
+  constructor(private readonly db: WorkbenchDb) {}
+
   /** 登录态与配置状态；密码与令牌不出主进程。 */
   session(): CrmSessionInfo {
     const state = crmSessionState()
-    const status = credentialsStatus()
+    const status = credentialsStatus(this.db)
     return {
       loggedIn: Boolean(state.authorization),
       userName: state.userInfo?.userName ?? '',
@@ -1163,7 +1198,7 @@ export class CrmService {
   /** 用已保存的凭证登录；失败时返回 ok=false 与原因。 */
   login(): Promise<OpResult<CrmSessionInfo>> {
     return opResult(async () => {
-      await ensureCrmLogin()
+      await ensureCrmLogin(this.db)
       return this.session()
     })
   }
@@ -1171,7 +1206,7 @@ export class CrmService {
   /** 保存集成配置；密码留空表示保留已保存的密码。登录失败不阻塞保存。 */
   async setCredentials(input: CrmCredentialsInput): Promise<OpResult<CrmSessionInfo>> {
     try {
-      await saveCredentials(input)
+      await saveCredentials(this.db, input)
     } catch (error) {
       return {
         ok: false,
@@ -1182,7 +1217,7 @@ export class CrmService {
     clearCrmSession()
     let message: string | undefined
     try {
-      await ensureCrmLogin()
+      await ensureCrmLogin(this.db)
     } catch (error) {
       message = error instanceof Error ? error.message : String(error)
     }
@@ -1191,38 +1226,38 @@ export class CrmService {
 
   /** 迭代周期（21~20）内的任务。 */
   tasks(period: IterationPeriod): Promise<OpResult<CrmTask[]>> {
-    return opResult(() => fetchIterationTasks(period))
+    return opResult(() => fetchIterationTasks(this.db, period))
   }
 
   /** 工时月账期（26~25）的加班日明细。 */
   overtime(period: HoursPeriod): Promise<OpResult<OvertimeSummary>> {
-    return opResult(() => fetchOvertimeSummary(period))
+    return opResult(() => fetchOvertimeSummary(this.db, period))
   }
 
   /** 一周内的工时填报状态（含登记单行值）。 */
   weekHours(input: { startDay: string; endDay: string }): Promise<OpResult<WeekHoursInfo>> {
-    return opResult(() => fetchWeekHours(input.startDay, input.endDay))
+    return opResult(() => fetchWeekHours(this.db, input.startDay, input.endDay))
   }
 
   /** 把工时写进周登记单；可同时标记任务完成。 */
   fillHours(input: FillHoursInput): Promise<OpResult<FillHoursResult>> {
-    return opResult(() => fillWorkHours(input))
+    return opResult(() => fillWorkHours(this.db, input))
   }
 
   /** 区间内未提交送审的登记条数与待送审 oid。 */
   unsubmitted(input: { startDate: string; endDate: string }): Promise<OpResult<UnsubmittedInfo>> {
-    return opResult(() => fetchUnsubmitted(input.startDate, input.endDate))
+    return opResult(() => fetchUnsubmitted(this.db, input.startDate, input.endDate))
   }
 
   /** 把工时记录批量提交送审；返回提交条数。 */
   submitWorkHours(oids: string[]): Promise<OpResult<number>> {
-    return opResult(() => submitWorkHours(oids))
+    return opResult(() => submitWorkHours(this.db, oids))
   }
 
   /** 标记任务为已完成。 */
   completeTask(input: { oid: string; otype: string }): Promise<OpResult<null>> {
     return opResult(async () => {
-      await completeTask(input.oid, input.otype)
+      await completeTask(this.db, input.oid, input.otype)
       return null
     })
   }

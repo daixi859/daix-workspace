@@ -25,6 +25,7 @@ export const docsManifest: ModuleManifest = {
   shortcuts: () => [
     {
       key: 'Mod+N',
+      label: '新建文档',
       run: () => {
         void createDoc(selectedDoc.value?.kind === 'folder' ? selectedDoc.value.id : null)
       },

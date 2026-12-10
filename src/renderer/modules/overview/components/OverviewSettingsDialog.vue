@@ -5,32 +5,15 @@ import UiDialog from '@renderer/ui/UiDialog.vue'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSwitch from '@renderer/ui/UiSwitch.vue'
 import {
-  moveCard,
-  moveStatusGroup,
+  cards,
   overviewCardRows,
   resetOverview,
-  setCardVisible,
-  setStatusVisible,
   statusBarRows,
+  statusViews,
 } from '@renderer/shell/overview'
-import type { ModuleId } from '@shared/types'
 
 defineProps<{ open: boolean }>()
 const emit = defineEmits<{ 'update:open': [open: boolean] }>()
-
-function canMoveCard(key: string, direction: -1 | 1): boolean {
-  const keys = overviewCardRows.value.map((row) => row.key)
-  const from = keys.indexOf(key)
-  const to = from + direction
-  return from >= 0 && to >= 0 && to < keys.length
-}
-
-function canMoveStatus(id: ModuleId, direction: -1 | 1): boolean {
-  const ids = statusBarRows.value.map((row) => row.id)
-  const from = ids.indexOf(id)
-  const to = from + direction
-  return from >= 0 && to >= 0 && to < ids.length
-}
 </script>
 
 <template>
@@ -53,21 +36,21 @@ function canMoveStatus(id: ModuleId, direction: -1 | 1): boolean {
               :icon="ArrowUp"
               label="上移"
               size="sm"
-              :disabled="!canMoveCard(row.key, -1)"
-              @click="moveCard(row.key, -1)"
+              :disabled="!cards.canMove(row.key, -1)"
+              @click="cards.move(row.key, -1)"
             />
             <UiIconButton
               :icon="ArrowDown"
               label="下移"
               size="sm"
-              :disabled="!canMoveCard(row.key, 1)"
-              @click="moveCard(row.key, 1)"
+              :disabled="!cards.canMove(row.key, 1)"
+              @click="cards.move(row.key, 1)"
             />
           </span>
           <UiSwitch
             :model-value="!row.hidden"
             :label="'显示 ' + row.label"
-            @update:model-value="(value) => setCardVisible(row.key, value)"
+            @update:model-value="(value) => cards.toggle(row.key, value)"
           />
         </li>
         <li v-if="overviewCardRows.length === 0" class="ov-settings__empty">
@@ -89,21 +72,21 @@ function canMoveStatus(id: ModuleId, direction: -1 | 1): boolean {
               :icon="ArrowUp"
               label="上移"
               size="sm"
-              :disabled="!canMoveStatus(row.id, -1)"
-              @click="moveStatusGroup(row.id, -1)"
+              :disabled="!statusViews.canMove(row.id, -1)"
+              @click="statusViews.move(row.id, -1)"
             />
             <UiIconButton
               :icon="ArrowDown"
               label="下移"
               size="sm"
-              :disabled="!canMoveStatus(row.id, 1)"
-              @click="moveStatusGroup(row.id, 1)"
+              :disabled="!statusViews.canMove(row.id, 1)"
+              @click="statusViews.move(row.id, 1)"
             />
           </span>
           <UiSwitch
             :model-value="!row.hidden"
             :label="'显示 ' + row.title + ' 的状态栏条目'"
-            @update:model-value="(value) => setStatusVisible(row.id, value)"
+            @update:model-value="(value) => statusViews.toggle(row.id, value)"
           />
         </li>
         <li v-if="statusBarRows.length === 0" class="ov-settings__empty">

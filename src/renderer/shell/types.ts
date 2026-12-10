@@ -42,7 +42,8 @@ export interface ModuleManifest {
   hasInspector?: () => boolean
   /** 状态栏左侧的条目，在渲染期间调用，响应式依赖会被跟踪 */
   status?: () => StatusItem[]
-  shortcuts?: () => { key: string; run: () => void }[]
+  /** 模块自己的快捷键；label 供设置页的快捷键清单展示 */
+  shortcuts?: () => { key: string; label: string; run: () => void }[]
   /** 模块自己的设置分区；模块被禁用后分区随之消失，配置仍留在本机 */
   settingsSections?: ModuleSettingSection[]
   /** 模块的概览卡片；模块被禁用后卡片随之消失 */

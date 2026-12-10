@@ -7,7 +7,7 @@ import CommunityView from './views/CommunityView.vue'
 import OverviewCommunityCard from './components/OverviewCommunityCard.vue'
 import CommunitySettingsSection from './views/CommunitySettingsSection.vue'
 import { formatCount, postRange } from './format'
-import { focusSearch, pulling, pullText, quickPull, selectedId, stats } from './state'
+import { focusSearch, postList, pullRun, stats } from './state'
 
 export const communityManifest: ModuleManifest = {
   id: 'community',
@@ -16,10 +16,10 @@ export const communityManifest: ModuleManifest = {
   sidebar: CommunitySidebar,
   inspector: CommunityInspector,
   inspectorTitle: () => '评论与点赞',
-  hasInspector: () => selectedId.value !== null,
+  hasInspector: () => postList.selectedId.value !== null,
   status: () =>
-    pulling.value
-      ? [{ text: pullText.value, tone: 'accent' }]
+    pullRun.pulling.value
+      ? [{ text: pullRun.text.value, tone: 'accent' }]
       : [
           {
             text:
@@ -34,8 +34,8 @@ export const communityManifest: ModuleManifest = {
           },
         ],
   shortcuts: () => [
-    { key: 'F5', run: quickPull },
-    { key: '/', run: focusSearch },
+    { key: 'F5', label: '快捷拉取', run: pullRun.quick },
+    { key: '/', label: '聚焦搜索', run: focusSearch },
   ],
   // 登录信息跟着模块走：模块被禁用后这个设置分区也不再出现
   settingsSections: [

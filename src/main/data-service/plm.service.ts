@@ -21,6 +21,7 @@ import {
   savePaths,
   saveServicesState,
 } from '../lib/plm-config'
+import type { WorkbenchDb } from '../db'
 import type { Emit } from './emit'
 import { opResult } from '../lib/result'
 
@@ -340,9 +341,9 @@ function sortServices(services: Service[]): void {
   })
 }
 
-function scanServices(version: PlmVersion): Service[] {
+function scanServices(db: WorkbenchDb, version: PlmVersion): Service[] {
   const all: Service[] = []
-  for (const dir of projectPaths(version)) {
+  for (const dir of projectPaths(db, version)) {
     all.push(...scanProject(dir, version))
   }
   markDuplicates(all)
@@ -354,13 +355,16 @@ function scanServices(version: PlmVersion): Service[] {
 export class PlmService {
   readonly #runner: PlmRunner
 
-  constructor(emit: Emit) {
+  constructor(
+    emit: Emit,
+    private readonly db: WorkbenchDb,
+  ) {
     this.#runner = new PlmRunner(emit)
   }
 
   /** 按版本扫描 PLM 项目里的服务。 */
   scan(version: PlmVersion): Service[] {
-    return scanServices(version)
+    return scanServices(this.db, version)
   }
 
   /** 启动一个服务；spawn 失败走结果信封。 */
@@ -391,20 +395,20 @@ export class PlmService {
 
   /** PLM 项目路径配置。 */
   paths(): PlmPaths {
-    return loadPaths()
+    return loadPaths(this.db)
   }
 
   setPaths(input: PlmPaths): PlmPaths {
-    return savePaths(input)
+    return savePaths(this.db, input)
   }
 
   /** 模块界面状态：版本、页签、各版本槽位。 */
   state(): ServicesState {
-    return loadServicesState()
+    return loadServicesState(this.db)
   }
 
   saveState(state: ServicesState): void {
-    saveServicesState(state)
+    saveServicesState(this.db, state)
   }
 
   /** 订阅：主进程不执行，预加载把它接到 services:event:log。 */

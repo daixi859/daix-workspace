@@ -15,7 +15,7 @@ import {
   type ModulesState,
   type OverviewState,
 } from '@shared/appearance'
-import { kvGet, kvSet } from './db'
+import type { WorkbenchDb } from './db'
 
 interface Persisted {
   version: 1
@@ -30,7 +30,7 @@ const KEY = 'settings'
 export class Settings {
   private state: Persisted
 
-  constructor() {
+  constructor(private readonly db: WorkbenchDb) {
     this.state = this.load()
   }
 
@@ -42,7 +42,7 @@ export class Settings {
       layout: { sidebarWidth: null, inspectorWidth: null },
       overview: { ...DEFAULT_OVERVIEW },
     }
-    const stored = kvGet(KEY)
+    const stored = this.db.kvGet(KEY)
     if (stored !== null) {
       try {
         const raw = JSON.parse(stored) as Partial<Persisted>
@@ -74,7 +74,7 @@ export class Settings {
         layout: sanitizeLayout(raw.layout),
         overview: sanitizeOverview(raw.overview),
       }
-      kvSet(KEY, JSON.stringify(state))
+      this.db.kvSet(KEY, JSON.stringify(state))
       unlinkSync(file)
       return state
     } catch {
@@ -83,7 +83,7 @@ export class Settings {
   }
 
   private persist(): void {
-    kvSet(KEY, JSON.stringify(this.state))
+    this.db.kvSet(KEY, JSON.stringify(this.state))
   }
 
   initial(): {
@@ -135,5 +135,3 @@ export class Settings {
     return this.overview()
   }
 }
-
-export const settings = new Settings()

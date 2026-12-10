@@ -17,12 +17,12 @@ import type {
   PullRequest,
   PullState,
 } from '@shared/types'
-import { kvGet, kvSet, db } from '../db'
+import type { WorkbenchDb } from '../db'
 import { decryptSecret, encryptSecret } from '../lib/secrets'
 import { bag, count, countOrNull, flag, list, numValue, text, textValue } from '../lib/json'
 import type { Raw } from '../lib/json'
 import { get as httpsGet } from 'node:https'
-import type { SQLOutputValue } from 'node:sqlite'
+import type { SQLOutputValue, StatementSync } from 'node:sqlite'
 import { COMMUNITY_LAST_PULL_KEY } from '../lib/community-schema'
 import { createPullState } from '@shared/types'
 import type { Emit } from './emit'
@@ -49,8 +49,8 @@ interface Session {
   cookie: string
 }
 
-function loadStored(): Stored {
-  const raw = kvGet(KEY)
+function loadStored(db: WorkbenchDb): Stored {
+  const raw = db.kvGet(KEY)
   if (raw === null) return { ...EMPTY }
   try {
     const parsed = JSON.parse(raw) as Partial<Stored>
@@ -65,8 +65,8 @@ function loadStored(): Stored {
   }
 }
 
-function configInfo(): CommunityConfigInfo {
-  const stored = loadStored()
+function configInfo(db: WorkbenchDb): CommunityConfigInfo {
+  const stored = loadStored(db)
   return {
     appId: stored.appId,
     communityId: stored.communityId,
@@ -75,24 +75,24 @@ function configInfo(): CommunityConfigInfo {
 }
 
 /** 拉取用的完整配置；任一项缺失返回 null。 */
-async function getConfig(): Promise<Session | null> {
-  const stored = loadStored()
+async function getConfig(db: WorkbenchDb): Promise<Session | null> {
+  const stored = loadStored(db)
   if (!stored.appId || !stored.communityId || !stored.cookieEnc) return null
   const cookie = await decryptSecret(stored.cookieEnc)
   return cookie ? { appId: stored.appId, communityId: stored.communityId, cookie } : null
 }
 
 /** 保存配置；Cookie 传空串表示保留已保存的。 */
-async function saveConfig(input: unknown): Promise<CommunityConfigInfo> {
+async function saveConfig(db: WorkbenchDb, input: unknown): Promise<CommunityConfigInfo> {
   const raw = (input ?? {}) as Partial<CommunityConfigInput>
-  const stored = loadStored()
+  const stored = loadStored(db)
   stored.appId = textValue(raw.appId).trim()
   stored.communityId = textValue(raw.communityId).trim()
   if (!stored.appId || !stored.communityId) throw new Error('APP_ID 与社群 ID 不能为空')
   const cookie = textValue(raw.cookie).trim()
   if (cookie) stored.cookieEnc = await encryptSecret(cookie)
-  kvSet(KEY, JSON.stringify(stored))
-  return configInfo()
+  db.kvSet(KEY, JSON.stringify(stored))
+  return configInfo(db)
 }
 
 /**
@@ -114,8 +114,8 @@ const TIMEOUT_MS = 30_000
 /** 请求之间随机等 0~1 秒：严格串行，不并发。 */
 const MAX_GAP_MS = 1000
 
-async function openSession(): Promise<Session> {
-  const config = await getConfig()
+async function openSession(db: WorkbenchDb): Promise<Session> {
+  const config = await getConfig(db)
   if (!config) throw new IpcError('尚未配置 Cookie、APP_ID 与社群 ID', { needsSetup: true })
   return config
 }
@@ -424,20 +424,20 @@ const MAX_PAGE_SIZE = 50
 const PREVIEW_LIMIT = 3
 
 // 归档只增不删：同一动态再次取到就整行覆盖（ADR 0008）
-const insertPost = db.prepare(`
+const INSERT_POST_SQL = `
   INSERT INTO community_posts (id, created_at, data, fetched_at) VALUES (?, ?, ?, ?)
   ON CONFLICT(id) DO UPDATE SET
     created_at = excluded.created_at, data = excluded.data, fetched_at = excluded.fetched_at
-`)
-const insertRaw = db.prepare(`
+`
+const INSERT_RAW_SQL = `
   INSERT INTO community_post_raw (post_id, raw) VALUES (?, ?)
   ON CONFLICT(post_id) DO UPDATE SET raw = excluded.raw
-`)
-const insertComment = db.prepare(`
+`
+const INSERT_COMMENT_SQL = `
   INSERT INTO community_comments (id, post_id, created_at, data) VALUES (?, ?, ?, ?)
   ON CONFLICT(id) DO UPDATE SET
     post_id = excluded.post_id, created_at = excluded.created_at, data = excluded.data
-`)
+`
 
 function toPost(row: PostRow): Post {
   return { id: row.id, createdAt: row.created_at, data: JSON.parse(row.data) as PostData }
@@ -453,6 +453,7 @@ function toComment(row: CommentRow): Comment {
 }
 
 function writeComment(
+  insertComment: StatementSync,
   id: unknown,
   postId: string,
   fallback: string,
@@ -470,7 +471,11 @@ function writeComment(
   return 1
 }
 
-function scalar(sql: string, params: Record<string, string | number> = {}): number {
+function scalar(
+  db: WorkbenchDb,
+  sql: string,
+  params: Record<string, string | number> = {},
+): number {
   const statement = db.prepare(sql)
   // node:sqlite 对语句里不存在的命名参数直接抛错：没有参数时不要传对象
   const row = (Object.keys(params).length ? statement.get(params) : statement.get()) as
@@ -479,10 +484,13 @@ function scalar(sql: string, params: Record<string, string | number> = {}): numb
 }
 
 /** 写入一页动态：连同接口原始响应与列表自带的评论预览，一个事务。 */
-function upsertPosts(posts: Raw[]): void {
+function upsertPosts(db: WorkbenchDb, posts: Raw[]): void {
   const stamp = new Date().toISOString()
-  db.exec('BEGIN')
-  try {
+  db.transaction(() => {
+    // 一页只准备一次语句：逐行 prepare 会把一页写入变成几百次语句编译
+    const insertPost = db.prepare(INSERT_POST_SQL)
+    const insertRaw = db.prepare(INSERT_RAW_SQL)
+    const insertComment = db.prepare(INSERT_COMMENT_SQL)
     for (const post of posts) {
       const id = text(post.id)
       if (!id) continue
@@ -490,70 +498,70 @@ function upsertPosts(posts: Raw[]): void {
       insertPost.run(id, createdAt, JSON.stringify(toPostData(post)), stamp)
       insertRaw.run(id, JSON.stringify(post))
       for (const item of list(bag(post.commentList).list))
-        writeComment(item.id, id, createdAt, item, null)
+        writeComment(insertComment, item.id, id, createdAt, item, null)
     }
-    db.exec('COMMIT')
-  } catch (error) {
-    db.exec('ROLLBACK')
-    throw error
-  }
+  })
 }
 
 /** 写入一批评论；fallback 是评论自己没带时间时用的发帖时间。返回写入条数。 */
-function upsertComments(postId: string, comments: RawComment[], fallback: string): number {
+function upsertComments(
+  db: WorkbenchDb,
+  postId: string,
+  comments: RawComment[],
+  fallback: string,
+): number {
   let written = 0
-  db.exec('BEGIN')
-  try {
+  db.transaction(() => {
+    const insertComment = db.prepare(INSERT_COMMENT_SQL)
     for (const { item, parent } of comments)
-      written += writeComment(item.id, postId, fallback, item, parent)
-    db.exec('COMMIT')
-  } catch (error) {
-    db.exec('ROLLBACK')
-    throw error
-  }
+      written += writeComment(insertComment, item.id, postId, fallback, item, parent)
+  })
   return written
 }
 
 /** 已存评论数少于动态自己的评论数时，说明评论还没取全。 */
-function needsComments(postId: string, commentCount: number): boolean {
+function needsComments(db: WorkbenchDb, postId: string, commentCount: number): boolean {
   return (
     commentCount >
-    scalar('SELECT COUNT(*) AS n FROM community_comments WHERE post_id = @id', { id: postId })
+    scalar(db, 'SELECT COUNT(*) AS n FROM community_comments WHERE post_id = @id', { id: postId })
   )
 }
 
-function stats(): CommunityStats {
+function stats(db: WorkbenchDb): CommunityStats {
   // 已存数每行数一次；近万条动态几十毫秒，够用
-  const pending = scalar(`
+  const pending = scalar(
+    db,
+    `
     SELECT COUNT(*) AS n FROM community_posts
     WHERE json_extract(data, '$.commentCount') >
       (SELECT COUNT(*) FROM community_comments WHERE post_id = community_posts.id)
-  `)
+  `,
+  )
   // created_at 是「YYYY-MM-DD HH:mm:ss」，字典序即时间序
   const range = db
     .prepare('SELECT MIN(created_at) AS first, MAX(created_at) AS last FROM community_posts')
     .get() as { first: string | null; last: string | null }
   return {
-    posts: scalar('SELECT COUNT(*) AS n FROM community_posts'),
-    comments: scalar('SELECT COUNT(*) AS n FROM community_comments'),
+    posts: scalar(db, 'SELECT COUNT(*) AS n FROM community_posts'),
+    comments: scalar(db, 'SELECT COUNT(*) AS n FROM community_comments'),
     pendingComments: pending,
-    lastPullAt: lastPullAt(),
+    lastPullAt: lastPullAt(db),
     firstPostAt: range.first,
     lastPostAt: range.last,
   }
 }
 
 /** 上次拉取时间（ISO 字符串）；从没拉过为 null。 */
-function lastPullAt(): string | null {
-  return kvGet(COMMUNITY_LAST_PULL_KEY)
+function lastPullAt(db: WorkbenchDb): string | null {
+  return db.kvGet(COMMUNITY_LAST_PULL_KEY)
 }
 
-function setLastPullAt(iso: string): void {
-  kvSet(COMMUNITY_LAST_PULL_KEY, iso)
+function setLastPullAt(db: WorkbenchDb, iso: string): void {
+  db.kvSet(COMMUNITY_LAST_PULL_KEY, iso)
 }
 
 /** 归档里最新一条动态的日期（YYYY-MM-DD）；从没拉过时用它作为快捷拉取的起点。 */
-function newestPostDay(): string | null {
+function newestPostDay(db: WorkbenchDb): string | null {
   const row = db
     .prepare('SELECT created_at FROM community_posts ORDER BY created_at DESC LIMIT 1')
     .get() as PostRow | undefined
@@ -561,7 +569,7 @@ function newestPostDay(): string | null {
 }
 
 /** 分页查询动态；筛选条件都落在 data 的 JSON 上，由 SQLite 的 JSON 函数求值。 */
-function queryPosts(input: unknown): PostPage {
+function queryPosts(db: WorkbenchDb, input: unknown): PostPage {
   const query = (input ?? {}) as Partial<PostQuery>
   const keyword = text(query.keyword).trim().slice(0, 100)
   const page = Math.max(1, Math.floor(count(query.page) || 1))
@@ -605,7 +613,7 @@ function queryPosts(input: unknown): PostPage {
   const countParams: Record<string, string | number> = {}
   if (keyword) countParams.kw = params.kw
   if (kind !== 'all') countParams.kind = kind
-  const total = scalar('SELECT COUNT(*) AS n FROM community_posts' + filter, countParams)
+  const total = scalar(db, 'SELECT COUNT(*) AS n FROM community_posts' + filter, countParams)
   const rows = db
     .prepare(
       'SELECT id, created_at, data FROM community_posts' +
@@ -633,7 +641,7 @@ function queryPosts(input: unknown): PostPage {
   return { total, page, pageSize, hasMore: page * pageSize < total, posts, previews }
 }
 
-function postDetail(id: string): PostDetail | null {
+function postDetail(db: WorkbenchDb, id: string): PostDetail | null {
   const row = db
     .prepare('SELECT id, created_at, data FROM community_posts WHERE id = ?')
     .get(id) as PostRow | undefined
@@ -655,12 +663,12 @@ interface Range {
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /** 三种拉取换算成接口要的起止日期。 */
-function resolveRange(request: PullRequest): Range {
+function resolveRange(db: WorkbenchDb, request: PullRequest): Range {
   const today = todayIso()
   if (request.mode === 'full') return { startDate: '', endDate: '' }
   if (request.mode === 'quick') {
     // 从上次拉取时间那一天（含）到今天；两条都没有说明是全新归档，等于把全部动态拉一遍
-    const anchor = lastPullAt() ?? newestPostDay()
+    const anchor = lastPullAt(db) ?? newestPostDay(db)
     return { startDate: anchor ? toIsoDay(new Date(anchor)) : '', endDate: today }
   }
   const day = (value: unknown): string =>
@@ -672,46 +680,48 @@ function resolveRange(request: PullRequest): Range {
  * 快捷拉取与全量拉取一直覆盖到现在，成功后把上次拉取时间推进到这一次开始的时刻。
  * 区间拉取只有终点是今天、且起点不晚于已有归档的衔接点时，才与已归档的部分连得上。
  */
-function advancesLastPull(mode: PullMode, range: Range): boolean {
+function advancesLastPull(db: WorkbenchDb, mode: PullMode, range: Range): boolean {
   if (mode !== 'range') return true
   if (range.endDate !== todayIso()) return false
-  const last = lastPullAt()
+  const last = lastPullAt(db)
   return last !== null && range.startDate <= toIsoDay(new Date(last))
 }
 
 /** 社群数据服务：配置、归档查询与后台拉取。公共方法即 IPC 面。 */
 export class CommunityService {
   readonly #emit: Emit
+  readonly #db: WorkbenchDb
   #state: PullState = createPullState()
   #controller: AbortController | null = null
 
-  constructor(emit: Emit) {
+  constructor(emit: Emit, db: WorkbenchDb) {
     this.#emit = emit
+    this.#db = db
   }
 
   /** 归档概况：动态数、评论数、待补全评论的动态数、上次拉取时间。 */
   stats(): CommunityStats {
-    return stats()
+    return stats(this.#db)
   }
 
   /** 分页查询动态。 */
   list(query: PostQuery): PostPage {
-    return queryPosts(query)
+    return queryPosts(this.#db, query)
   }
 
   /** 一条动态与它的全部评论。 */
   detail(id: string): PostDetail | null {
-    return postDetail(id)
+    return postDetail(this.#db, id)
   }
 
   /** 配置状态；Cookie 不出主进程。 */
   config(): CommunityConfigInfo {
-    return configInfo()
+    return configInfo(this.#db)
   }
 
   /** 保存配置；Cookie 留空表示保留已保存的。 */
   saveConfig(input: CommunityConfigInput): Promise<OpResult<CommunityConfigInfo>> {
-    return opResult(() => saveConfig(input))
+    return opResult(() => saveConfig(this.#db, input))
   }
 
   /** 发起拉取；未配置或已有拉取在进行时走结果信封。 */
@@ -746,14 +756,14 @@ export class CommunityService {
     const mode = request.mode
     if (mode !== 'quick' && mode !== 'range' && mode !== 'full')
       throw new IpcError('未知的拉取方式')
-    const range = resolveRange({ ...request, mode })
+    const range = resolveRange(this.#db, { ...request, mode })
     if (range.startDate > range.endDate) throw new IpcError('开始日期不能晚于结束日期')
 
     const job = new AbortController()
     this.#controller = job
     let session: Session
     try {
-      session = await openSession()
+      session = await openSession(this.#db)
     } catch (error) {
       this.#controller = null
       throw error
@@ -777,12 +787,12 @@ export class CommunityService {
   /** 给一条动态补全评论：详情接口每页 100 条顶层评论，楼中楼随顶层评论一起回来。 */
   async #completeComments(post: Raw, session: Session, signal: AbortSignal): Promise<void> {
     const postId = textValue(post.id)
-    if (!needsComments(postId, numValue(post.comment_count))) return
+    if (!needsComments(this.#db, postId, numValue(post.comment_count))) return
     let page = 1
     for (;;) {
       await pause(signal)
       const chunk = await fetchComments(postId, page, session, signal)
-      const stored = upsertComments(postId, chunk.comments, textValue(post.created_at))
+      const stored = upsertComments(this.#db, postId, chunk.comments, textValue(post.created_at))
       this.#update({ phase: 'comments', comments: this.#state.comments + stored })
       if (!chunk.hasMore) break
       page += 1
@@ -813,7 +823,7 @@ export class CommunityService {
         // 接口已按发帖日期筛选；这里再拦一道，别把早于起点的动态写进归档
         const floor = range.startDate ? range.startDate + ' 00:00:00' : ''
         const fresh = chunk.list.filter((post) => !floor || textValue(post.created_at) >= floor)
-        upsertPosts(fresh)
+        upsertPosts(this.#db, fresh)
         this.#update({
           phase: 'list',
           pages: this.#state.pages + 1,
@@ -831,7 +841,7 @@ export class CommunityService {
         cursor = chunk.cursor
         page += 1
       }
-      if (advancesLastPull(mode, range)) setLastPullAt(started.toISOString())
+      if (advancesLastPull(this.#db, mode, range)) setLastPullAt(this.#db, started.toISOString())
       this.#update({ status: 'done', phase: null, finishedAt: new Date().toISOString() })
     } catch (error) {
       const cancelled = signal.aborted

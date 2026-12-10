@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
-import { attachment, filtersActive, kind, resetFilters, total } from '../state'
+import { attachment, filtersActive, kind, postList, resetFilters } from '../state'
+
+const { total } = postList
 
 const ATTACHMENT_OPTIONS = [
   { value: 'any', label: '不限' },

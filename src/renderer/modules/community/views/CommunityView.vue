@@ -12,33 +12,35 @@ import UiSegmented from '@renderer/ui/UiSegmented.vue'
 import UiSkeleton from '@renderer/ui/UiSkeleton.vue'
 import UiSpinner from '@renderer/ui/UiSpinner.vue'
 import {
-  cancelPull,
   config,
-  dialog,
   filtersActive,
-  hasMore,
   initCommunity,
   keyword,
   lightbox,
-  loadError,
-  loadMore,
-  loading,
-  posts,
-  previews,
-  pulling,
-  pullText,
-  quickPull,
-  reload,
+  postList,
+  pullRun,
   resetFilters,
-  resetTick,
   scope,
   searchFocus,
-  select,
-  selectedId,
   stats,
 } from '../state'
 import PostCard from '../components/PostCard.vue'
 import PullDialogs from '../components/PullDialogs.vue'
+
+// 视图只认列表与拉取这两个对象，分页与进度规则都留在模块里
+const {
+  items: posts,
+  previews,
+  loading,
+  error: loadError,
+  hasMore,
+  selectedId,
+  select,
+  loadMore,
+  refresh: reload,
+  onReset,
+} = postList
+const { pulling, text: pullText, dialog, cancel: cancelPull, quick: quickPull } = pullRun
 
 const root = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
@@ -75,8 +77,16 @@ function onScope(value: string): void {
   if (value === 'all' || value === 'author' || value === 'content') scope.value = value
 }
 
+// 从头重新加载时把滚动条拨回顶部；列表不认识滚动容器，由视图订阅复位
+function scrollToTop(): void {
+  if (body.value) body.value.scrollTop = 0
+}
+
+let stopListReset: (() => void) | undefined
+
 // 模块视图每次切进来都会重新挂载；状态留在模块单例里，这里只负责接上滚动加载
 onMounted(async () => {
+  stopListReset = onReset(scrollToTop)
   await initCommunity()
   searchFocus.value = () => root.value?.querySelector('input')?.focus()
   observer = new IntersectionObserver((entries) => {
@@ -86,6 +96,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  stopListReset?.()
   observer?.disconnect()
   window.clearTimeout(timer)
   searchFocus.value = null
@@ -99,11 +110,6 @@ watch(draft, (value) => {
 })
 
 watch(keyword, syncDraft)
-
-// 从头重新加载时把滚动条拨回顶部
-watch(resetTick, () => {
-  if (body.value) body.value.scrollTop = 0
-})
 
 const empty = computed(() => !loading.value && posts.value.length === 0)
 

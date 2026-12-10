@@ -3,9 +3,9 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { THEME_BACKGROUND, type Appearance } from '@shared/appearance'
 import { eventChannel } from '@shared/ipc'
-import { kvGet, kvSet } from './db'
+import type { WorkbenchDb } from './db'
 import { resourcePath } from './paths'
-import { settings } from './settings'
+import type { Settings } from './settings'
 
 const WINDOW_KEY = 'window'
 const SAVE_DEBOUNCE = 500
@@ -29,8 +29,8 @@ interface WindowState {
   isMaximized: boolean
 }
 
-function loadWindowState(): WindowState | null {
-  const raw = kvGet(WINDOW_KEY)
+function loadWindowState(db: WorkbenchDb): WindowState | null {
+  const raw = db.kvGet(WINDOW_KEY)
   if (raw === null) return null
   try {
     const state = JSON.parse(raw) as Partial<WindowState>
@@ -65,7 +65,13 @@ function isOnScreen(state: WindowState): boolean {
   })
 }
 
-function bindWindowState(win: BrowserWindow): void {
+/** 最大化状态切换：保留已存的还原尺寸，只更新标记。 */
+function saveMaximizedFlag(db: WorkbenchDb): void {
+  const saved = loadWindowState(db)
+  if (saved) db.kvSet(WINDOW_KEY, JSON.stringify({ ...saved, isMaximized: true }))
+}
+
+function bindWindowState(win: BrowserWindow, db: WorkbenchDb): void {
   let timer: NodeJS.Timeout | null = null
 
   const save = (): void => {
@@ -80,13 +86,7 @@ function bindWindowState(win: BrowserWindow): void {
       y: bounds.y,
       isMaximized: win.isMaximized(),
     }
-    kvSet(WINDOW_KEY, JSON.stringify(state))
-  }
-
-  /** 最大化状态切换：保留已存的还原尺寸，只更新标记。 */
-  const saveMaximizedFlag = (): void => {
-    const saved = loadWindowState()
-    if (saved) kvSet(WINDOW_KEY, JSON.stringify({ ...saved, isMaximized: true }))
+    db.kvSet(WINDOW_KEY, JSON.stringify(state))
   }
 
   // 最大化与最小化都不改还原尺寸，跳过；unmaximize 后 bounds 已回到还原尺寸，直接存。
@@ -97,13 +97,13 @@ function bindWindowState(win: BrowserWindow): void {
   }
   win.on('resize', schedule)
   win.on('move', schedule)
-  win.on('maximize', saveMaximizedFlag)
+  win.on('maximize', () => saveMaximizedFlag(db))
   win.on('unmaximize', save)
 
   // 防抖窗口期内退出会丢最后一次变更，关闭时同步补写一次。
   win.on('close', () => {
     if (timer !== null) clearTimeout(timer)
-    if (win.isMaximized()) saveMaximizedFlag()
+    if (win.isMaximized()) saveMaximizedFlag(db)
     else if (!win.isMinimized()) save()
   })
 }
@@ -119,11 +119,11 @@ export function applyAppearance(appearance: Appearance): void {
   for (const win of BrowserWindow.getAllWindows()) win.setBackgroundColor(background)
 }
 
-export function createMainWindow(): BrowserWindow {
+export function createMainWindow(db: WorkbenchDb, settings: Settings): BrowserWindow {
   const { appearance } = settings.initial()
   nativeTheme.themeSource = appearance.theme
 
-  const saved = loadWindowState()
+  const saved = loadWindowState(db)
   const restorePosition = saved !== null && isOnScreen(saved)
   // 任务栏图标：随仓库放在 resources/；缺失时回落到可执行文件的默认图标。
   const iconPath = resourcePath('icon.ico')
@@ -156,7 +156,7 @@ export function createMainWindow(): BrowserWindow {
     if (saved?.isMaximized) win.maximize()
   })
 
-  bindWindowState(win)
+  bindWindowState(win, db)
 
   // 关闭按钮只把窗口收进托盘：真正退出在托盘图标的右键菜单里
   win.on('close', (event) => {

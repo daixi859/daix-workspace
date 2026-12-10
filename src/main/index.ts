@@ -1,19 +1,28 @@
 import { app, BrowserWindow } from 'electron'
+import { join } from 'node:path'
 import { createDataService } from './data-service'
+import { openWorkbenchDb, type WorkbenchDb } from './db'
 import { createEmit } from './ipc/emit'
 import { registerIpc } from './ipc/register'
-import { settings } from './settings'
+import { Settings } from './settings'
 import { Store } from './store'
 import { createTray, destroyTray } from './tray'
 import { createMainWindow, markQuitting } from './window'
 
 app.setAppUserModelId('com.daix.workspace')
 
+/**
+ * 库与设置要等 app ready 才能算出 userData；第二实例的事件可能早于 ready 触发，
+ * 所以这里允许为空，空时直接不处理。
+ */
+let context: { db: WorkbenchDb; settings: Settings } | null = null
+
 /** 托盘左键、第二实例、activate 都要把窗口叫回来，收拢成一处。 */
 function showMainWindow(): void {
   const win = BrowserWindow.getAllWindows()[0]
   if (!win) {
-    createMainWindow()
+    if (!context) return
+    createMainWindow(context.db, context.settings)
     return
   }
   if (win.isMinimized()) win.restore()
@@ -31,13 +40,17 @@ if (!hasLock) {
   })
 
   void app.whenReady().then(() => {
-    const api = createDataService({ store: new Store(), settings, emit: createEmit })
+    const db = openWorkbenchDb(join(app.getPath('userData'), 'workbench.db'))
+    const settings = new Settings(db)
+    const store = new Store(db)
+    context = { db, settings }
+    const api = createDataService({ store, settings, db, emit: createEmit })
     registerIpc(api, () => settings.initial())
-    createMainWindow()
+    createMainWindow(db, settings)
     createTray(showMainWindow)
 
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
+      if (BrowserWindow.getAllWindows().length === 0) createMainWindow(db, settings)
     })
   })
 

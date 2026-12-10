@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import UiSkeleton from '@renderer/ui/UiSkeleton.vue'
-import { detail, selectedId } from '../state'
+import { postList } from '../state'
 import { formatCount } from '../format'
 import CommentItem from './CommentItem.vue'
 import PostAvatar from './PostAvatar.vue'
+
+const { detail, selectedId } = postList
 
 const post = computed(() => detail.value?.post ?? null)
 const comments = computed(() => detail.value?.comments ?? [])

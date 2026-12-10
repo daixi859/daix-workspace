@@ -6,7 +6,9 @@ import UiDialog from '@renderer/ui/UiDialog.vue'
 import UiInput from '@renderer/ui/UiInput.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
 import { formatCount } from '../format'
-import { dialog, pulling, startPull, stats } from '../state'
+import { pullRun, stats } from '../state'
+
+const { dialog, pulling, start: startPull } = pullRun
 
 const PRESETS = [
   { value: '7', label: '近 7 天' },

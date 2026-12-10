@@ -142,41 +142,16 @@ function dismissToast(id: number): void {
 // ── 模块管理 ────────────────────────────────────────────
 export { modules }
 
-export function isModuleLocked(id: ModuleId): boolean {
-  return id === 'overview' || id === 'settings'
-}
-
 export const enabledModules = computed<ModuleId[]>(() =>
   modules.value.order.filter((id) => !modules.value.disabled.includes(id)),
 )
 
-async function saveModules(next: ModulesState): Promise<void> {
+/** 写回顺序与禁用清单；模块动作（module-actions）与设置页共用。 */
+export async function saveModules(next: ModulesState): Promise<void> {
   modules.value = next
   try {
     modules.value = await service.modules.set(next)
   } catch {
     // 保留界面上的选择
   }
-}
-
-export function setModuleEnabled(id: ModuleId, enabled: boolean): void {
-  if (isModuleLocked(id)) return
-  const disabled = enabled
-    ? modules.value.disabled.filter((candidate) => candidate !== id)
-    : [...modules.value.disabled, id]
-  void saveModules({ order: [...modules.value.order], disabled })
-}
-
-/** 在可移动的模块之间上移或下移一位。 */
-export function moveModule(id: ModuleId, direction: -1 | 1): void {
-  if (isModuleLocked(id)) return
-  const order = [...modules.value.order]
-  const movable = order.filter((candidate) => !isModuleLocked(candidate))
-  const from = movable.indexOf(id)
-  const to = from + direction
-  if (from === -1 || to < 0 || to >= movable.length) return
-  const a = order.indexOf(id)
-  const b = order.indexOf(movable[to])
-  ;[order[a], order[b]] = [order[b], order[a]]
-  void saveModules({ order, disabled: [...modules.value.disabled] })
 }

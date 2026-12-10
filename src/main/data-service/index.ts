@@ -1,6 +1,7 @@
 /** 数据服务的唯一声明：命名空间即主进程里的服务类，渲染侧类型从这里推出来。 */
 import type { InitialState } from '@shared/appearance'
 import type { IsEventMethod } from '@shared/ipc'
+import type { WorkbenchDb } from '../db'
 import type { Settings } from '../settings'
 import type { Store } from '../store'
 import { AppService } from './app.service'
@@ -16,13 +17,14 @@ import { WindowService } from './window.service'
 export interface DataServiceDeps {
   store: Store
   settings: Settings
+  db: WorkbenchDb
   /** 按命名空间绑定的事件发送器：services → services:event:*。 */
   emit: (ns: string) => Emit
 }
 
 /** 建一次数据服务：每个命名空间一个类，方法名即通道名。 */
 export function createDataService(deps: DataServiceDeps) {
-  const { settings } = deps
+  const { settings, db } = deps
   return {
     app: new AppService(deps.store),
     appearance: new AppearanceService(settings),
@@ -31,10 +33,10 @@ export function createDataService(deps: DataServiceDeps) {
     overview: new OverviewService(settings),
     documents: new DocumentsService(deps.store),
     tags: new TagsService(deps.store),
-    crm: new CrmService(),
-    services: new PlmService(deps.emit('services')),
-    proxy: new ProxyService(),
-    community: new CommunityService(deps.emit('community')),
+    crm: new CrmService(db),
+    services: new PlmService(deps.emit('services'), db),
+    proxy: new ProxyService(db),
+    community: new CommunityService(deps.emit('community'), db),
     window: new WindowService(),
   }
 }
