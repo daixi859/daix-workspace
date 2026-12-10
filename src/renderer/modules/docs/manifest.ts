@@ -1,12 +1,14 @@
 import { BookOpen } from '@lucide/vue'
-import { entities } from '@renderer/data/entities'
-import { navigate } from '@renderer/shell/navigate'
 import type { ModuleManifest } from '@renderer/shell/types'
 import { createDoc } from './actions'
 import DocInspector from './components/DocInspector.vue'
 import DocsSidebar from './components/DocsSidebar.vue'
 import DocsView from './views/DocsView.vue'
-import { docCount, ensureExpanded, folderCount, selectedDoc, selectedDocId } from './state'
+import OverviewRecentCard from './components/OverviewRecentCard.vue'
+import OverviewStatCard from './components/OverviewStatCard.vue'
+import OverviewTagsCard from './components/OverviewTagsCard.vue'
+import OverviewTrendCard from './components/OverviewTrendCard.vue'
+import { docCount, folderCount, revealDoc, selectedDoc } from './state'
 
 export const docsManifest: ModuleManifest = {
   id: 'docs',
@@ -29,11 +31,14 @@ export const docsManifest: ModuleManifest = {
     },
   ],
   reveal: (kind, id) => {
-    if (kind !== 'doc') return
-    if (!entities.documents.value.some((doc) => doc.id === id)) return
-    ensureExpanded(id)
-    selectedDocId.value = id
-    navigate('/docs')
+    if (kind === 'doc') revealDoc(id)
   },
+  // 概览卡随模块启用出现在概览页；span 按概览页 3 列栅格声明
+  overviewCards: [
+    { id: 'stat', component: OverviewStatCard, span: 3 },
+    { id: 'trend', component: OverviewTrendCard, span: 2 },
+    { id: 'tags', component: OverviewTagsCard },
+    { id: 'recent', component: OverviewRecentCard },
+  ],
   routes: [{ path: '/docs', name: 'docs', component: DocsView }],
 }

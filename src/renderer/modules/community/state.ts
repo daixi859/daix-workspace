@@ -143,11 +143,6 @@ export function select(id: string): void {
   void loadDetail(id)
 }
 
-export function clearSelection(): void {
-  selectedId.value = null
-  detail.value = null
-}
-
 async function loadDetail(id: string): Promise<void> {
   const seq = ++detailSeq
   const result = await service.community.detail(id)

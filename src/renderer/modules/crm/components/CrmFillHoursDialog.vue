@@ -5,6 +5,7 @@ import { toast } from '@renderer/shell/state'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiDialog from '@renderer/ui/UiDialog.vue'
 import UiInput from '@renderer/ui/UiInput.vue'
+import UiSkeleton from '@renderer/ui/UiSkeleton.vue'
 import UiSwitch from '@renderer/ui/UiSwitch.vue'
 import { hoursProgress } from '../hours'
 import { loadWeekHours, submitFillHours } from '../state'
@@ -124,7 +125,16 @@ async function save(): Promise<void> {
           <span class="crm-fill__chip-label">剩余</span>{{ progress.remaining }} h
         </span>
       </div>
-      <div v-if="loading" class="crm-fill__hint">正在加载本周填报状态…</div>
+      <!-- 加载中的骨架：三个指标条 + 一行登记表单，形状贴近真实内容 -->
+      <div v-if="loading" class="crm-fill__skeleton" aria-hidden="true">
+        <div class="crm-fill__chips">
+          <UiSkeleton v-for="i in 3" :key="i" width="76px" height="1.4em" />
+        </div>
+        <div class="crm-fill__row">
+          <UiSkeleton width="150px" height="var(--input-h)" />
+          <UiSkeleton width="56px" height="var(--button-h-sm)" />
+        </div>
+      </div>
       <template v-else>
         <div class="crm-fill__row">
           <span class="crm-fill__label">本次登记</span>
@@ -146,13 +156,26 @@ async function save(): Promise<void> {
     </div>
     <template #footer>
       <UiButton @click="close">取消</UiButton>
-      <UiButton variant="primary" :disabled="saving || loading" @click="save">保存</UiButton>
+      <UiButton
+        variant="primary"
+        :loading="saving"
+        :disabled="loading"
+        @click="save"
+      >
+        保存
+      </UiButton>
     </template>
   </UiDialog>
 </template>
 
 <style>
 .crm-fill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.crm-fill__skeleton {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);

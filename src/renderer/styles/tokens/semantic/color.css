@@ -16,6 +16,9 @@
   --color-bg-selected: var(--accent-soft);
   --color-bg-backdrop: light-dark(oklch(0.2 0.01 250 / 0.32), oklch(0 0 0 / 0.56));
 
+  /* 骨架屏占位底：比浮起面深一档、能从背景里读出形状即可 */
+  --color-skeleton: light-dark(var(--neutral-200), var(--neutral-850));
+
   /* 边框：细线分结构。控件边框亮色下取浅台阶保持界面轻盈，
      可辨识性交给 hover 加深与焦点环（键盘路径不依赖静止态边框）。 */
   --color-border-subtle: light-dark(var(--neutral-200), var(--neutral-900));

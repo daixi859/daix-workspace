@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import UiSkeleton from '@renderer/ui/UiSkeleton.vue'
 import { detail, selectedId } from '../state'
 import { formatCount } from '../format'
 import CommentItem from './CommentItem.vue'
@@ -38,7 +39,26 @@ const likeNames = computed(() => {
 
 <template>
   <div class="community-detail">
-    <p v-if="!post" class="community-detail__hint">加载中…</p>
+    <!-- 选中了但详情还没回来：骨架贴着真实版式占位 -->
+    <div v-if="!post" class="community-detail__skeleton" aria-busy="true">
+      <div class="community-detail__sk-head">
+        <UiSkeleton round width="var(--post-avatar-sm)" height="var(--post-avatar-sm)" />
+        <div class="community-detail__sk-lines">
+          <UiSkeleton width="96px" height="0.95em" />
+          <UiSkeleton width="150px" height="0.8em" />
+        </div>
+      </div>
+      <div class="community-detail__sk-body">
+        <UiSkeleton height="0.9em" />
+        <UiSkeleton width="86%" height="0.9em" />
+        <UiSkeleton width="60%" height="0.9em" />
+      </div>
+      <div class="community-detail__sk-section">
+        <UiSkeleton width="64px" height="0.85em" />
+        <UiSkeleton width="78%" height="0.8em" />
+        <UiSkeleton width="66%" height="0.8em" />
+      </div>
+    </div>
     <template v-else>
       <header class="community-detail__head">
         <div class="community-detail__author">
@@ -101,6 +121,38 @@ const likeNames = computed(() => {
 .community-detail {
   padding: var(--panel-pad);
   font-size: var(--text-sm);
+}
+
+/* 详情骨架：头像行、正文三行、分区各一段，节奏对照真实内容 */
+.community-detail__skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.community-detail__sk-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.community-detail__sk-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.community-detail__sk-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-end: var(--space-7);
+}
+
+.community-detail__sk-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .community-detail__head {

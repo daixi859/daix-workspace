@@ -33,21 +33,11 @@ export function relativeTime(value: string, now = Date.now()): string {
   return pad(date.getFullYear()) + '-' + dayAndTime(date)
 }
 
-/** 动态发布时间「YYYY-MM-DD HH:mm:ss」→「YYYY-MM-DD HH:mm」；解析失败原样返回。 */
+/** 动态发布时间「YYYY-MM-DD HH:mm:ss」→「MM-DD」；解析失败原样返回。 */
 export function postTime(value: string): string {
   const date = parseTime(value)
   if (Number.isNaN(date.getTime())) return value
-  return (
-    date.getFullYear() +
-    '-' +
-    pad(date.getMonth() + 1) +
-    '-' +
-    pad(date.getDate()) +
-    ' ' +
-    pad(date.getHours()) +
-    ':' +
-    pad(date.getMinutes())
-  )
+  return pad(date.getMonth() + 1) + '-' + pad(date.getDate())
 }
 
 /** 归档动态的发布时间范围「最早 ~ 最晚」；还没有动态为 null。 */

@@ -4,6 +4,7 @@ import type { ModuleManifest } from '@renderer/shell/types'
 import CommunityInspector from './components/CommunityInspector.vue'
 import CommunitySidebar from './components/CommunitySidebar.vue'
 import CommunityView from './views/CommunityView.vue'
+import OverviewCommunityCard from './components/OverviewCommunityCard.vue'
 import CommunitySettingsSection from './views/CommunitySettingsSection.vue'
 import { formatCount, postRange } from './format'
 import { focusSearch, pulling, pullText, quickPull, selectedId, stats } from './state'
@@ -40,5 +41,6 @@ export const communityManifest: ModuleManifest = {
   settingsSections: [
     { id: 'community', label: '里海的朋友们', icon: Rss, component: CommunitySettingsSection },
   ],
+  overviewCards: [{ id: 'community', component: OverviewCommunityCard }],
   routes: [{ path: '/community', name: 'community', component: CommunityView }],
 }

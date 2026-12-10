@@ -3,17 +3,18 @@ import { computed } from 'vue'
 import { entities } from '@renderer/data/entities'
 import { docsUpdatedSince } from '@renderer/data/selectors'
 import { startOfWeek, today } from '@renderer/lib/date'
+import UiCard from '@renderer/ui/UiCard.vue'
 
 const weekStart = computed(() => startOfWeek(today()))
-
+const updatedThisWeek = computed(() => docsUpdatedSince(weekStart.value).length)
 const docTotal = computed(() => entities.documents.value.filter((doc) => doc.kind === 'doc').length)
 const folderTotal = computed(
   () => entities.documents.value.filter((doc) => doc.kind === 'folder').length,
 )
-const updatedThisWeek = computed(() => docsUpdatedSince(weekStart.value).length)
 const taggedDocs = computed(
   () =>
-    entities.documents.value.filter((doc) => doc.kind === 'doc' && doc.tagIds.length > 0).length,
+    entities.documents.value.filter((doc) => doc.kind === 'doc' && doc.tagIds.length > 0)
+      .length,
 )
 const wordTotal = computed(() =>
   entities.documents.value.reduce(
@@ -47,13 +48,15 @@ const cells = computed(() => [
 </script>
 
 <template>
-  <dl class="stat-strip">
-    <div v-for="cell in cells" :key="cell.label" class="stat">
-      <dt class="stat__label">{{ cell.label }}</dt>
-      <dd class="stat__value">{{ cell.value }}</dd>
-      <dd class="stat__hint">{{ cell.hint }}</dd>
-    </div>
-  </dl>
+  <UiCard title="文档">
+    <dl class="stat-strip">
+      <div v-for="cell in cells" :key="cell.label" class="stat">
+        <dt class="stat__label">{{ cell.label }}</dt>
+        <dd class="stat__value">{{ cell.value }}</dd>
+        <dd class="stat__hint">{{ cell.hint }}</dd>
+      </div>
+    </dl>
+  </UiCard>
 </template>
 
 <style>
@@ -61,37 +64,29 @@ const cells = computed(() => [
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
-  border: var(--hairline) solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
-  overflow: hidden;
 }
 
 .stat {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--space-5) var(--panel-pad);
-  border-inline-end: var(--hairline) solid var(--color-border-subtle);
+  padding: var(--space-2) var(--panel-pad);
 }
 
-.stat:last-child {
-  border-inline-end: 0;
+.stat + .stat {
+  border-inline-start: var(--hairline) solid var(--color-border-subtle);
 }
 
 .stat__label {
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
 }
 
 .stat__value {
   margin: 0;
-  color: var(--color-text-primary);
-  font-size: var(--text-3xl);
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat__hint {

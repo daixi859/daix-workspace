@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
+import UiSpinner from './UiSpinner.vue'
 
 withDefaults(
   defineProps<{
@@ -7,9 +8,11 @@ withDefaults(
     label: string
     active?: boolean
     disabled?: boolean
+    /** 进行中的异步动作：图标位换转圈，按钮保持禁用直到完成。 */
+    loading?: boolean
     size?: 'md' | 'sm' | 'xs'
   }>(),
-  { active: false, disabled: false, size: 'md' },
+  { active: false, disabled: false, loading: false, size: 'md' },
 )
 
 defineEmits<{ click: [event: MouseEvent] }>()
@@ -21,10 +24,12 @@ defineEmits<{ click: [event: MouseEvent] }>()
     class="ui-icon-button"
     :class="['is-' + size, { 'is-active': active }]"
     :aria-label="label"
-    :disabled="disabled"
+    :aria-busy="loading || undefined"
+    :disabled="disabled || loading"
     @click="$emit('click', $event)"
   >
-    <component :is="icon" class="ui-icon-button__icon" aria-hidden="true" />
+    <UiSpinner v-if="loading" :size="size" class="ui-icon-button__icon" />
+    <component :is="icon" v-else class="ui-icon-button__icon" aria-hidden="true" />
   </button>
 </template>
 

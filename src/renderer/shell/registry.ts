@@ -19,4 +19,9 @@ export const moduleSettingSections = manifests.flatMap((manifest) =>
   (manifest.settingsSections ?? []).map((section) => ({ ...section, moduleId: manifest.id })),
 )
 
+/** 各模块注册的概览卡片，带归属模块，供概览页按启用状态筛选。 */
+export const moduleOverviewCards = manifests.flatMap((manifest) =>
+  (manifest.overviewCards ?? []).map((card) => ({ ...card, moduleId: manifest.id })),
+)
+
 export { manifests }

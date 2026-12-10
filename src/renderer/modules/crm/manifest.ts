@@ -1,5 +1,6 @@
 import { CalendarClock, KeyRound } from '@lucide/vue'
 import type { ModuleManifest } from '@renderer/shell/types'
+import OverviewCrmCard from './components/OverviewCrmCard.vue'
 import CrmSettingsSection from './views/CrmSettingsSection.vue'
 import CrmView from './views/CrmView.vue'
 import { overtimeTotalHour, unfinishedTaskCount } from './state'
@@ -18,5 +19,6 @@ export const crmManifest: ModuleManifest = {
   ],
   // 集成配置跟着模块走：模块被禁用后这个设置分区也不再出现
   settingsSections: [{ id: 'crm', label: 'CRM', icon: KeyRound, component: CrmSettingsSection }],
+  overviewCards: [{ id: 'crm', component: OverviewCrmCard }],
   routes: [{ path: '/crm', name: 'crm', component: CrmView }],
 }

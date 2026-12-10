@@ -9,6 +9,8 @@ import UiInput from '@renderer/ui/UiInput.vue'
 import UiMenu from '@renderer/ui/UiMenu.vue'
 import UiMenuItem from '@renderer/ui/UiMenuItem.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
+import UiSkeleton from '@renderer/ui/UiSkeleton.vue'
+import UiSpinner from '@renderer/ui/UiSpinner.vue'
 import {
   cancelPull,
   config,
@@ -153,7 +155,7 @@ watch(lightbox, (url) => {
       <UiButton
         variant="primary"
         :icon="RefreshCw"
-        :disabled="pulling"
+        :loading="pulling"
         label="拉取新动态（F5）"
         @click="quickPull()"
       >
@@ -161,7 +163,7 @@ watch(lightbox, (url) => {
       </UiButton>
       <UiMenu align="end">
         <template #trigger="{ trigger }">
-          <UiButton v-bind="trigger" :icon="ChevronDown" :disabled="pulling" label="更多拉取方式">
+          <UiButton v-bind="trigger" :icon="ChevronDown" :loading="pulling" label="更多拉取方式">
             更多方式
           </UiButton>
         </template>
@@ -197,6 +199,22 @@ watch(lightbox, (url) => {
           <UiButton @click="resetFilters">清除筛选</UiButton>
         </UiEmpty>
 
+        <!-- 首屏还没拉回数据：骨架卡片先占住版面 -->
+        <template v-if="loading && posts.length === 0">
+          <div v-for="i in 3" :key="'sk' + i" class="post community__sk-card" aria-hidden="true">
+            <div class="post__head">
+              <UiSkeleton round width="var(--post-avatar)" height="var(--post-avatar)" />
+              <div class="community__sk-lines">
+                <UiSkeleton :width="34 + (i % 3) * 10 + '%'" height="0.95em" />
+                <UiSkeleton width="42%" height="0.8em" />
+              </div>
+            </div>
+            <UiSkeleton height="0.9em" />
+            <UiSkeleton class="community__sk-line" width="88%" height="0.9em" />
+            <UiSkeleton class="community__sk-line" width="56%" height="0.9em" />
+          </div>
+        </template>
+
         <PostCard
           v-for="post in posts"
           :key="post.id"
@@ -207,8 +225,8 @@ watch(lightbox, (url) => {
           @preview="lightbox = $event"
         />
 
-        <div ref="sentinel" class="community__sentinel">
-          <span v-if="loading">加载中…</span>
+        <div ref="sentinel" class="community__sentinel" role="status">
+          <UiSpinner v-if="loading" size="sm" />
           <UiButton v-else-if="loadError" size="sm" @click="reload">加载失败，重试</UiButton>
           <span v-else-if="posts.length && !hasMore">已经到底了</span>
         </div>
@@ -277,10 +295,29 @@ watch(lightbox, (url) => {
 }
 
 .community__sentinel {
+  display: flex;
+  justify-content: center;
   padding: var(--space-7);
   text-align: center;
   color: var(--color-text-tertiary);
   font-size: var(--text-sm);
+}
+
+/* 首屏骨架卡片：复用 .post 的盒子外观，行距沿用卡片节奏 */
+.community__sk-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.community__sk-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.community__sk-line {
+  margin-block-start: var(--space-1);
 }
 
 .community-lightbox {

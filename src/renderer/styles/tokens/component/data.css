@@ -1,7 +1,19 @@
-/* 组件变量：标签。 */
+/* 组件变量：标签、加载态。 */
 :root {
   --tag-h: 18px;
   --tag-px: 6px;
   --tag-radius: var(--radius-sm);
   --tag-font: var(--text-xs);
+
+  /* 骨架占位：底色走语义层 --color-skeleton，扫光高光按明暗各给一档透明白 */
+  --skeleton-radius: var(--radius-sm);
+  --skeleton-shimmer: light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.07));
+
+  /* 加载指示与排序三角的尺寸 */
+  --spinner-h: 18px;
+  --spinner-h-sm: 14px;
+  --spinner-h-xs: 12px;
+  --sort-arrow-w: 7px;
+  --sort-arrow-h: 5px;
+  --sort-arrow-gap: 2px;
 }

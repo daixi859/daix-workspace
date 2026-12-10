@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { docsUpdatedPerDay, recentDays } from '@renderer/data/selectors'
 import { useElementSize } from '@renderer/composables/useElementSize'
 import { formatDay } from '@renderer/lib/date'
+import UiCard from '@renderer/ui/UiCard.vue'
 
-const props = defineProps<{ days: string[]; values: number[] }>()
+const days = computed(() => recentDays(14))
+const values = computed(() => docsUpdatedPerDay(days.value))
+const updatedTotal = computed(() => values.value.reduce((sum, value) => sum + value, 0))
 
 const wrap = ref<HTMLElement | null>(null)
 const size = useElementSize(wrap)
@@ -13,17 +17,17 @@ const HEIGHT = 168
 
 const innerWidth = computed(() => Math.max(120, size.value.width - PAD.left - PAD.right))
 const innerHeight = HEIGHT - PAD.top - PAD.bottom
-const max = computed(() => Math.max(4, ...props.values))
+const max = computed(() => Math.max(4, ...values.value))
 const stepX = computed(() =>
-  props.values.length > 1 ? innerWidth.value / (props.values.length - 1) : 0,
+  values.value.length > 1 ? innerWidth.value / (values.value.length - 1) : 0,
 )
 
 const points = computed(() =>
-  props.values.map((value, index) => ({
+  values.value.map((value, index) => ({
     x: PAD.left + stepX.value * index,
     y: PAD.top + innerHeight * (1 - value / max.value),
     value,
-    day: props.days[index] ?? '',
+    day: days.value[index] ?? '',
   })),
 )
 
@@ -62,9 +66,9 @@ const gridLines = computed(() =>
 )
 
 const xLabels = computed(() =>
-  props.days
+  days.value
     .map((day, index) => ({ day, index }))
-    .filter(({ index }) => index % 4 === 0 || index === props.days.length - 1)
+    .filter(({ index }) => index % 4 === 0 || index === days.value.length - 1)
     .map(({ day, index }) => ({
       x: PAD.left + stepX.value * index,
       text: formatDay(day) === '今天' ? '今天' : day.slice(5),
@@ -81,54 +85,56 @@ function onPointerMove(event: PointerEvent): void {
   if (!element || stepX.value === 0) return
   const rect = element.getBoundingClientRect()
   const index = Math.round((event.clientX - rect.left - PAD.left) / stepX.value)
-  hoverIndex.value = Math.min(props.values.length - 1, Math.max(0, index))
+  hoverIndex.value = Math.min(values.value.length - 1, Math.max(0, index))
 }
 </script>
 
 <template>
-  <div ref="wrap" class="trend">
-    <svg
-      :width="Math.max(120, size.width)"
-      :height="HEIGHT"
-      role="img"
-      aria-label="近 14 天每天的文档更新数"
-      @pointermove="onPointerMove"
-      @pointerleave="hoverIndex = null"
-    >
-      <g class="trend__grid">
-        <g v-for="line in gridLines" :key="line.label">
-          <line :x1="PAD.left" :x2="PAD.left + innerWidth" :y1="line.y" :y2="line.y" />
-          <text :x="PAD.left - 6" :y="line.y + 3.5" text-anchor="end">{{ line.label }}</text>
+  <UiCard title="文档更新趋势" :hint="'近 14 天更新 ' + updatedTotal + ' 篇'">
+    <div ref="wrap" class="trend">
+      <svg
+        :width="Math.max(120, size.width)"
+        :height="HEIGHT"
+        role="img"
+        aria-label="近 14 天每天的文档更新数"
+        @pointermove="onPointerMove"
+        @pointerleave="hoverIndex = null"
+      >
+        <g class="trend__grid">
+          <g v-for="line in gridLines" :key="line.label">
+            <line :x1="PAD.left" :x2="PAD.left + innerWidth" :y1="line.y" :y2="line.y" />
+            <text :x="PAD.left - 6" :y="line.y + 3.5" text-anchor="end">{{ line.label }}</text>
+          </g>
         </g>
-      </g>
 
-      <path class="trend__area" :d="areaPath" />
-      <path class="trend__line" :d="linePath" />
+        <path class="trend__area" :d="areaPath" />
+        <path class="trend__line" :d="linePath" />
 
-      <g class="trend__x">
-        <text
-          v-for="label in xLabels"
-          :key="label.text + label.x"
-          :x="label.x"
-          :y="HEIGHT - 6"
-          text-anchor="middle"
-        >
-          {{ label.text }}
-        </text>
-      </g>
+        <g class="trend__x">
+          <text
+            v-for="label in xLabels"
+            :key="label.text + label.x"
+            :x="label.x"
+            :y="HEIGHT - 6"
+            text-anchor="middle"
+          >
+            {{ label.text }}
+          </text>
+        </g>
 
-      <circle v-if="hovered" class="trend__dot" :cx="hovered.x" :cy="hovered.y" r="3.5" />
-    </svg>
+        <circle v-if="hovered" class="trend__dot" :cx="hovered.x" :cy="hovered.y" r="3.5" />
+      </svg>
 
-    <div
-      v-if="hovered"
-      class="trend__tip"
-      :style="{ left: hovered.x + 'px', top: hovered.y - 10 + 'px' }"
-    >
-      <span class="trend__tip-day">{{ formatDay(hovered.day) }}</span>
-      <span class="trend__tip-value">{{ hovered.value }} 篇更新</span>
+      <div
+        v-if="hovered"
+        class="trend__tip"
+        :style="{ left: hovered.x + 'px', top: hovered.y - 10 + 'px' }"
+      >
+        <span class="trend__tip-day">{{ formatDay(hovered.day) }}</span>
+        <span class="trend__tip-value">{{ hovered.value }} 篇更新</span>
+      </div>
     </div>
-  </div>
+  </UiCard>
 </template>
 
 <style>

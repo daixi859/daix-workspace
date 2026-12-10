@@ -17,6 +17,14 @@ export interface ModuleSettingSection {
   component: Component
 }
 
+/** 模块声明的概览卡片：只有模块启用时才出现在概览页栅格里。 */
+export interface ModuleOverviewCard {
+  id: string
+  component: Component
+  /** 栅格列跨度（概览栅格共 3 列），默认 1 */
+  span?: 1 | 2 | 3
+}
+
 /** 模块清单：模块对外声明的全部内容。外壳只认这份清单，不认识模块内部。 */
 export interface ModuleManifest {
   id: ModuleId
@@ -35,6 +43,8 @@ export interface ModuleManifest {
   shortcuts?: () => { key: string; run: () => void }[]
   /** 模块自己的设置分区；模块被禁用后分区随之消失，配置仍留在本机 */
   settingsSections?: ModuleSettingSection[]
+  /** 模块的概览卡片；模块被禁用后卡片随之消失 */
+  overviewCards?: ModuleOverviewCard[]
   /** 从别的模块打开某个实体 */
   reveal?: (kind: EntityKind, id: string) => void
   routes: RouteRecordRaw[]

@@ -7,7 +7,9 @@ import UiButton from '@renderer/ui/UiButton.vue'
 import UiDialog from '@renderer/ui/UiDialog.vue'
 import UiInput from '@renderer/ui/UiInput.vue'
 import UiSelect from '@renderer/ui/UiSelect.vue'
+import UiSkeleton from '@renderer/ui/UiSkeleton.vue'
 import UiTable from '@renderer/ui/UiTable.vue'
+import type { UiTableColumn } from '@renderer/ui/types'
 import { hoursProgress, type HoursProgress } from '../hours'
 import { weekOptions } from '../period'
 import {
@@ -38,6 +40,16 @@ const error = ref('')
 const hours = ref<Record<string, string>>({})
 
 const weekEnd = computed(() => endOfWeek(weekStart.value || info.value?.startDay || ''))
+
+/** 批量表的列声明：数字列钉死宽度，单元格内容走下面的插槽 */
+const batchColumns: UiTableColumn[] = [
+  { key: 'name', label: '工作内容', cellClass: 'crm-batch__name' },
+  { key: 'estimate', label: '预估', width: '72px', headerClass: 'crm-batch__num', cellClass: 'crm-batch__num' },
+  { key: 'filled', label: '已填工时', width: '72px', headerClass: 'crm-batch__num', cellClass: 'crm-batch__num' },
+  { key: 'remaining', label: '剩余', width: '72px', headerClass: 'crm-batch__num', cellClass: 'crm-batch__num' },
+  { key: 'input', label: '本次登记', width: '212px' },
+  { key: 'done', label: '完成', width: '64px', cellClass: 'crm-batch__done' },
+]
 
 type BatchRow = { row: WorkHourTask; done: boolean; otype: string } & HoursProgress
 
@@ -232,7 +244,7 @@ async function completeRow(r: BatchRow): Promise<void> {
         <UiButton
           v-if="unsubmittedInfo !== null && unsubmittedInfo.count > 0"
           size="sm"
-          :disabled="flowSubmitting"
+          :loading="flowSubmitting"
           label="把已登记的工时批量提交送审"
           @click="submitFlow"
         >
@@ -247,62 +259,59 @@ async function completeRow(r: BatchRow): Promise<void> {
         >
       </div>
 
-      <div v-if="loading" class="crm-batch__hint">正在加载本周填报状态…</div>
-      <UiTable v-else-if="rows.length > 0" class="crm-batch__table" copyable>
-        <colgroup>
-          <col />
-          <col class="crm-batch__col-num" />
-          <col class="crm-batch__col-num" />
-          <col class="crm-batch__col-num" />
-          <col class="crm-batch__col-input" />
-          <col class="crm-batch__col-done" />
-        </colgroup>
-        <thead>
-          <tr>
-            <th>工作内容</th>
-            <th class="crm-batch__num">预估</th>
-            <th class="crm-batch__num">已填工时</th>
-            <th class="crm-batch__num">剩余</th>
-            <th>本次登记</th>
-            <th>完成</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in rows" :key="r.row.oid">
-            <td class="crm-batch__name">
-              <span class="crm-batch__title">{{ r.row.number || r.row.parentName }}</span>
-              <span class="crm-batch__sub">{{ r.row.name }}</span>
-            </td>
-            <td class="crm-batch__num">{{ r.estimate }} h</td>
-            <td class="crm-batch__num">{{ r.filled }} h</td>
-            <td class="crm-batch__num">{{ r.remaining }} h</td>
-            <td class="crm-batch__input">
-              <div class="crm-batch__cell">
-                <UiInput v-model="hours[r.row.oid]" label="本次登记小时数" placeholder="0" />
-                <span class="crm-batch__unit">h</span>
-                <UiButton size="sm" :disabled="r.target <= 0" @click="fillRow(r)">填预估</UiButton>
-              </div>
-            </td>
-            <td class="crm-batch__done">
-              <UiButton
-                v-if="!r.done"
-                size="sm"
-                variant="ghost"
-                :disabled="!hasPlanTime(r) || completingOid === r.row.oid"
-                :title="hasPlanTime(r) ? '' : '未设置计划时间，不能标记完成'"
-                label="标记任务完成"
-                @click="completeRow(r)"
-              >
-                完成
-              </UiButton>
-              <span v-else class="crm-batch__done-mark" aria-label="已完成">—</span>
-            </td>
-          </tr>
-        </tbody>
+      <UiTable class="crm-batch__table" :columns="batchColumns" :data="rows" :loading="loading" copyable>
+        <template #empty>
+          <div class="crm-batch__hint">
+            本周调度里没有任务；需要时可以从任务行的「填工时」单独登记。
+          </div>
+        </template>
+        <!-- 骨架行自定义：名称双条、登记列画输入框形状，其余列短条 -->
+        <template #skeleton="{ index, column }">
+          <template v-if="column.key === 'name'">
+            <UiSkeleton :width="48 + (index % 3) * 14 + '%'" />
+            <UiSkeleton class="crm-batch__sk-sub" width="36%" height="0.8em" />
+          </template>
+          <div v-else-if="column.key === 'input'" class="crm-batch__cell">
+            <UiSkeleton width="112px" height="var(--input-h)" />
+            <UiSkeleton width="50px" height="var(--button-h-sm)" />
+          </div>
+          <UiSkeleton
+            v-else-if="column.key === 'done'"
+            width="40px"
+            height="var(--button-h-sm)"
+          />
+          <UiSkeleton v-else width="34px" />
+        </template>
+        <template #cell-name="{ row }">
+          <span class="crm-batch__title">{{ row.row.number || row.row.parentName }}</span>
+          <span class="crm-batch__sub">{{ row.row.name }}</span>
+        </template>
+        <template #cell-estimate="{ row }">{{ row.estimate }} h</template>
+        <template #cell-filled="{ row }">{{ row.filled }} h</template>
+        <template #cell-remaining="{ row }">{{ row.remaining }} h</template>
+        <template #cell-input="{ row }">
+          <div class="crm-batch__cell">
+            <UiInput v-model="hours[row.row.oid]" label="本次登记小时数" placeholder="0" />
+            <span class="crm-batch__unit">h</span>
+            <UiButton size="sm" :disabled="row.target <= 0" @click="fillRow(row)">填预估</UiButton>
+          </div>
+        </template>
+        <template #cell-done="{ row }">
+          <UiButton
+            v-if="!row.done"
+            size="sm"
+            variant="ghost"
+            :loading="completingOid === row.row.oid"
+            :disabled="!hasPlanTime(row)"
+            :title="hasPlanTime(row) ? '' : '未设置计划时间，不能标记完成'"
+            label="标记任务完成"
+            @click="completeRow(row)"
+          >
+            完成
+          </UiButton>
+          <span v-else class="crm-batch__done-mark" aria-label="已完成">—</span>
+        </template>
       </UiTable>
-      <div v-else class="crm-batch__hint">
-        本周调度里没有任务；需要时可以从任务行的「填工时」单独登记。
-      </div>
       <p v-if="error" class="crm-batch__error" aria-live="polite">{{ error }}</p>
     </div>
     <template #footer>
@@ -312,7 +321,8 @@ async function completeRow(r: BatchRow): Promise<void> {
       <UiButton @click="close">取消</UiButton>
       <UiButton
         variant="primary"
-        :disabled="saving || loading || pendingCount === 0"
+        :loading="saving"
+        :disabled="loading || pendingCount === 0"
         @click="submit"
       >
         提交登记
@@ -352,19 +362,6 @@ async function completeRow(r: BatchRow): Promise<void> {
   --table-border: var(--color-border-default);
 }
 
-/* 列宽钉死，避免数字右对齐与表头左对齐错位、行与行之间宽度漂移 */
-.crm-batch__col-num {
-  width: 72px;
-}
-
-.crm-batch__col-input {
-  width: 212px;
-}
-
-.crm-batch__col-done {
-  width: 64px;
-}
-
 .crm-batch__unsubmitted {
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
@@ -388,6 +385,11 @@ async function completeRow(r: BatchRow): Promise<void> {
 
 .crm-batch__name {
   min-width: 0;
+}
+
+/* 骨架行的名称列：主条与副条之间的间距沿用真实行 */
+.crm-batch__sk-sub {
+  margin-block-start: var(--space-2);
 }
 
 .crm-batch__title {

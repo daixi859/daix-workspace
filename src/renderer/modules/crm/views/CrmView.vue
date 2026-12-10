@@ -6,7 +6,9 @@ import { toast } from '@renderer/shell/state'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSelect from '@renderer/ui/UiSelect.vue'
+import UiSortArrows from '@renderer/ui/UiSortArrows.vue'
 import UiTable from '@renderer/ui/UiTable.vue'
+import type { UiTableColumn } from '@renderer/ui/types'
 import CrmBatchFillDialog from '../components/CrmBatchFillDialog.vue'
 import CrmCalendarDialog from '../components/CrmCalendarDialog.vue'
 import CrmFillHoursDialog from '../components/CrmFillHoursDialog.vue'
@@ -26,15 +28,29 @@ import {
   overtimeLoading,
   overtimeTotalHour,
   refreshAll,
+  sortedTasks,
+  taskSort,
   tasks,
   tasksError,
   tasksLoading,
+  toggleTaskSort,
   unsubmitted,
 } from '../state'
 import type { CrmTask } from '@shared/types'
 
 const calendarOpen = ref(false)
 const batchOpen = ref(false)
+
+/** 任务表的列声明：结构由 UiTable 接管，单元格内容走下面的插槽 */
+const taskColumns: UiTableColumn[] = [
+  // number 列的表头走插槽（要挂整列复制），sortable 只用来出 th 的 aria-sort
+  { key: 'number', label: '编号', sortable: true, cellClass: 'crm-table__no' },
+  { key: 'name', label: '标题', cellClass: 'crm-table__name' },
+  { key: 'lifecycle', label: '状态' },
+  { key: 'planStart', label: '计划工期', sortable: true, cellClass: 'crm-table__dates' },
+  { key: 'hours', label: '工时', cellClass: 'crm-table__hours' },
+  { key: 'actions', label: '', cellClass: 'crm-table__actions' },
+]
 // 浅层 ref：深层代理的 task 无法通过 IPC 克隆
 const fillTask = shallowRef<CrmTask | null>(null)
 
@@ -67,6 +83,15 @@ watch(hoursAnchor, () => {
 onMounted(() => {
   void refreshAll()
 })
+
+function taskRowClass(task: CrmTask): Record<string, boolean> {
+  return { 'is-done': task.done }
+}
+
+/** UiTable 只发字符串 key，这里收窄到已声明的可排序列 */
+function onTaskSort(key: string): void {
+  if (key === 'number' || key === 'planStart') toggleTaskSort(key)
+}
 
 function progress(task: CrmTask): number {
   if (task.estimatehour > 0) {
@@ -117,7 +142,7 @@ function copyTasks(): void {
         <UiButton
           :icon="RefreshCw"
           size="sm"
-          :disabled="tasksLoading || overtimeLoading"
+          :loading="tasksLoading || overtimeLoading"
           label="刷新"
           @click="refreshAll"
         >
@@ -155,52 +180,58 @@ function copyTasks(): void {
         </div>
       </div>
 
-      <UiTable v-if="tasks.length > 0" class="crm-table" copyable>
-        <thead>
-          <tr>
-            <th>
-              编号
-              <UiIconButton :icon="Copy" size="xs" label="复制编号与标题" @click="copyTasks" />
-            </th>
-            <th>标题</th>
-            <th>状态</th>
-            <th>计划工期</th>
-            <th>工时</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="task in tasks" :key="task.oid" :class="{ 'is-done': task.done }">
-            <td class="crm-table__no">{{ task.objectNumber || '（无编号）' }}</td>
-            <td class="crm-table__name">{{ task.name }}</td>
-            <td>
-              <span
-                class="crm-status"
-                :class="{ 'is-done': task.done, 'is-current': task.current && !task.done }"
-              >
-                {{ task.lifecycle }}
-              </span>
-            </td>
-            <td class="crm-table__dates">
-              <template v-if="task.planStart || task.planEnd">
-                {{ shortDay(task.planStart) }} ~ {{ shortDay(task.planEnd) }}
-              </template>
-            </td>
-            <td class="crm-table__hours">
-              <span class="crm-hours-num">{{ task.actualhour }} / {{ task.estimatehour }} h</span>
-              <span class="crm-progress" aria-hidden="true">
-                <span class="crm-progress__bar" :style="{ width: progress(task) + '%' }"></span>
-              </span>
-            </td>
-            <td class="crm-table__actions">
-              <UiButton size="sm" :disabled="task.done" @click="fillTask = task">填工时</UiButton>
-            </td>
-          </tr>
-        </tbody>
+      <UiTable
+        v-if="!tasksError"
+        class="crm-table"
+        :columns="taskColumns"
+        :data="sortedTasks"
+        row-key="oid"
+        :loading="tasksLoading"
+        :row-class="taskRowClass"
+        copyable
+        :sort="taskSort.key === 'default' ? null : { key: taskSort.key, order: taskSort.order }"
+        @sort="onTaskSort"
+      >
+        <template #empty><div class="crm-empty">迭代周期内没有任务</div></template>
+        <!-- 编号列表头接管：排序按钮之外还要挂整列复制 -->
+        <template #header-number="{ column }">
+          <button
+            type="button"
+            class="ui-table__sort"
+            title="按编号排序"
+            @click="toggleTaskSort('number')"
+          >
+            {{ column.label }}
+            <UiSortArrows :order="taskSort.key === 'number' ? taskSort.order : null" />
+          </button>
+          <UiIconButton :icon="Copy" size="xs" label="复制编号与标题" @click="copyTasks" />
+        </template>
+        <template #cell-number="{ row }">{{ row.objectNumber || '（无编号）' }}</template>
+   
+        <template #cell-lifecycle="{ row }">
+          <span
+            class="crm-status"
+            :class="{ 'is-done': row.done, 'is-current': row.current && !row.done }"
+          >
+            {{ row.lifecycle }}
+          </span>
+        </template>
+        <template #cell-planStart="{ row }">
+          <template v-if="row.planStart || row.planEnd">
+            {{ shortDay(row.planStart) }} ~ {{ shortDay(row.planEnd) }}
+          </template>
+        </template>
+        <template #cell-hours="{ row }">
+          <span class="crm-hours-num">{{ row.actualhour }} / {{ row.estimatehour }} h</span>
+          <span class="crm-progress" aria-hidden="true">
+            <span class="crm-progress__bar" :style="{ width: progress(row) + '%' }"></span>
+          </span>
+        </template>
+        <template #cell-actions="{ row }">
+          <UiButton size="sm" :disabled="row.done" @click="fillTask = row">填工时</UiButton>
+        </template>
       </UiTable>
-      <div v-else-if="tasksLoading" class="crm-empty">正在加载任务…</div>
-      <div v-else-if="tasksError" class="crm-notice">{{ tasksError }}</div>
-      <div v-else class="crm-empty">迭代周期内没有任务</div>
+      <div v-else class="crm-notice">{{ tasksError }}</div>
     </div>
 
     <CrmCalendarDialog v-model:open="calendarOpen" :period="hours" :summary="overtime" />
@@ -303,12 +334,6 @@ function copyTasks(): void {
 .crm-table tr.is-done .crm-table__name,
 .crm-table tr.is-done .crm-table__no {
   color: var(--color-text-tertiary);
-}
-
-/* 表头里的整列复制按钮：跟在列名后面，与文字垂直居中 */
-.crm-table th .ui-icon-button {
-  margin-inline-start: var(--space-2);
-  vertical-align: middle;
 }
 
 .crm-table__no {

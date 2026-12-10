@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { Doc } from '@shared/types'
 import { entities } from '@renderer/data/entities'
+import { navigate } from '@renderer/shell/navigate'
 
 export type DocMode = 'edit' | 'split' | 'preview'
 
@@ -21,6 +22,14 @@ export const selectedDoc = computed<Doc | null>(() =>
 
 export function selectDoc(id: string | null): void {
   selectedDocId.value = id
+}
+
+/** 从别的模块打开一篇文档：展开所在文件夹并选中，跳到文档页。 */
+export function revealDoc(id: string): void {
+  if (!entities.documents.value.some((doc) => doc.id === id)) return
+  ensureExpanded(id)
+  selectedDocId.value = id
+  navigate('/docs')
 }
 
 export interface TreeRow {

@@ -53,6 +53,39 @@ export const needsSetup = computed(
   () => sessionInfo.value !== null && !sessionInfo.value.hasCredentials,
 )
 
+// ── 任务表排序 ──────────────────────────────────────────
+/** default 是数据层顺序：未完成置顶、进行中置前，其余按编号。 */
+export const taskSort = ref<{ key: 'default' | 'number' | 'planStart'; order: 'asc' | 'desc' }>({
+  key: 'default',
+  order: 'asc',
+})
+
+/** 点表头三态切换：换列从升序开始，同列升 → 降 → 回默认。 */
+export function toggleTaskSort(key: 'number' | 'planStart'): void {
+  const sort = taskSort.value
+  if (sort.key !== key) taskSort.value = { key, order: 'asc' }
+  else if (sort.order === 'asc') taskSort.value = { key, order: 'desc' }
+  else taskSort.value = { key: 'default', order: 'asc' }
+}
+
+export const sortedTasks = computed<CrmTask[]>(() => {
+  const { key, order } = taskSort.value
+  if (key === 'default') return tasks.value
+  const dir = order === 'asc' ? 1 : -1
+  const rows = [...tasks.value]
+  if (key === 'number')
+    return rows.sort((a, b) =>
+      dir * a.objectNumber.localeCompare(b.objectNumber, 'zh-CN', { numeric: true }),
+    )
+  // 计划工期按开始时间排；没填开始时间的行始终垫底，不参与方向
+  return rows.sort((a, b) => {
+    if (!a.planStart && !b.planStart) return 0
+    if (!a.planStart) return 1
+    if (!b.planStart) return -1
+    return dir * a.planStart.localeCompare(b.planStart)
+  })
+})
+
 export async function loadSessionInfo(): Promise<void> {
   try {
     sessionInfo.value = await service.crm.session()

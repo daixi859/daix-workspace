@@ -21,11 +21,18 @@
   --duration-fast: 0ms;
   --duration-base: 0ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 加载态是持续运动：减少动态时 spinner 放慢而不是停（转着的圈才说明没卡死），
+     骨架扫光则直接停住，静态色块仍然占位。 */
+  --loading-spin: 2400ms;
+  --skeleton-sweep: 0ms;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   :root {
     --duration-fast: 90ms;
     --duration-base: 140ms;
+    --loading-spin: 900ms;
+    --skeleton-sweep: 1600ms;
   }
 }
