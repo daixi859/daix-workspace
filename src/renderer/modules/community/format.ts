@@ -33,11 +33,10 @@ export function relativeTime(value: string, now = Date.now()): string {
   return pad(date.getFullYear()) + '-' + dayAndTime(date)
 }
 
-/** 上次拉取时间：ISO 字符串 → 「YYYY-MM-DD HH:mm」。 */
-export function fullTime(iso: string | null): string | null {
-  if (!iso) return null
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return null
+/** 动态发布时间「YYYY-MM-DD HH:mm:ss」→「YYYY-MM-DD HH:mm」；解析失败原样返回。 */
+export function postTime(value: string): string {
+  const date = parseTime(value)
+  if (Number.isNaN(date.getTime())) return value
   return (
     date.getFullYear() +
     '-' +
@@ -49,6 +48,12 @@ export function fullTime(iso: string | null): string | null {
     ':' +
     pad(date.getMinutes())
   )
+}
+
+/** 归档动态的发布时间范围「最早 ~ 最晚」；还没有动态为 null。 */
+export function postRange(first: string | null, last: string | null): string | null {
+  if (!first || !last) return null
+  return postTime(first) + ' ~ ' + postTime(last)
 }
 
 export function formatCount(value: number): string {

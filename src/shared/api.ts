@@ -18,6 +18,7 @@ import type {
   ServiceStats,
   ServicesState,
   OvertimeSummary,
+  UnsubmittedInfo,
   WeekHoursInfo,
 } from './types'
 import type { Doc, Snapshot, Tag } from './types'
@@ -130,8 +131,12 @@ export interface WorkbenchApi {
     weekHours(input: { startDay: string; endDay: string }): Promise<CrmResult<WeekHoursInfo>>
     /** 把工时写进周登记单；可同时标记任务完成。 */
     fillHours(input: FillHoursInput): Promise<CrmResult<FillHoursResult>>
-    /** 工时月账期内未提交的登记条数。 */
-    unsubmitted(input: { startDate: string; endDate: string }): Promise<CrmResult<number>>
+    /** 区间内未提交送审的登记条数与待送审 oid。 */
+    unsubmitted(input: { startDate: string; endDate: string }): Promise<CrmResult<UnsubmittedInfo>>
+    /** 把工时记录批量提交送审；返回提交条数。 */
+    submitWorkHours(oids: string[]): Promise<CrmResult<number>>
+    /** 标记任务为已完成。 */
+    completeTask(input: { oid: string; otype: string }): Promise<CrmResult<null>>
   }
   services: {
     /** 按版本扫描 PLM 项目里的服务。 */
@@ -212,6 +217,8 @@ export const IPC = {
   crmWeekHours: 'crm:week-hours',
   crmFillHours: 'crm:fill-hours',
   crmUnsubmitted: 'crm:unsubmitted',
+  crmSubmitWorkHours: 'crm:submit-work-hours',
+  crmCompleteTask: 'crm:complete-task',
   servicesScan: 'services:scan',
   servicesStart: 'services:start',
   servicesStop: 'services:stop',

@@ -4,14 +4,16 @@ import type {
   FillHoursInput,
   FillHoursResult,
   FillHoursResultItem,
+  UnsubmittedInfo,
   WeekHoursInfo,
   WorkHourTask,
 } from '@shared/types'
+import { PLAN_TASK_OTYPE } from '@shared/types'
 import { crmRequest } from './crm-client'
 import { numValue, parseDay, textValue } from './day'
 
 const REGISTER_TYPE = { typeInthid: 'ty.inteplm.ipd.CTyWorkHourRegister', displayName: '工时登记' }
-const TASK_OTYPE = 'ty.inteplm.ipd.CTyPlanTask'
+const TASK_OTYPE = PLAN_TASK_OTYPE
 const REQUIREMENT_OTYPE = 'ty.inteplm.requirement.CTyRequirementMaster'
 
 interface RawWeekGroup {
@@ -376,9 +378,9 @@ export async function completeTask(oid: string, otype = TASK_OTYPE): Promise<voi
   })
 }
 
-/** 月账期内未提交的登记条数（站内提交按钮红点同款）。 */
-export async function fetchUnsubmittedCount(startDate: string, endDate: string): Promise<number> {
-  const json = await crmRequest<{ count?: unknown } | null>(
+/** 区间内未提交送审的工时记录：条数与待送审 oid（站内提交按钮红点同款）。 */
+export async function fetchUnsubmitted(startDate: string, endDate: string): Promise<UnsubmittedInfo> {
+  const json = await crmRequest<{ count?: unknown; oids?: unknown } | null>(
     'POST',
     '/ipd/rest/v1/workHour/getNoStartWorkHour',
     {
@@ -388,5 +390,20 @@ export async function fetchUnsubmittedCount(startDate: string, endDate: string):
       baseObjectList: [],
     },
   )
-  return numValue(json?.count)
+  const oids = Array.isArray(json?.oids) ? json.oids.map(textValue).filter(Boolean) : []
+  return { count: numValue(json?.count), oids }
+}
+
+/** 提交送审：把工时记录批量发起审批流程（站内「提交」同款）。返回提交条数。 */
+export async function submitWorkHours(oids: string[]): Promise<number> {
+  const list = oids.map(textValue).filter(Boolean)
+  if (list.length === 0) return 0
+  const json = await crmRequest<unknown>(
+    'POST',
+    '/ipd/rest/v1/workHourReview/batchCreateFlow',
+    { oids: list },
+  )
+  // 站内把响应数字当「已提交条数」展示；缺省时按入参条数计
+  const num = typeof json === 'number' ? json : Number(json)
+  return Number.isFinite(num) && num > 0 ? num : list.length
 }

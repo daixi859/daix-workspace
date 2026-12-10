@@ -11,6 +11,7 @@ import type {
   HoursPeriod,
   IterationPeriod,
   OvertimeSummary,
+  UnsubmittedInfo,
   WeekHoursInfo,
 } from '@shared/types'
 import { hoursMonthOptions, hoursPeriod, iterationOptions, iterationPeriod } from './period'
@@ -117,10 +118,40 @@ export async function loadUnsubmitted(): Promise<void> {
       startDate: hours.value.startDate,
       endDate: endOfWeek(hours.value.endDate),
     })
-    unsubmitted.value = result.ok ? (result.data ?? 0) : null
+    unsubmitted.value = result.ok ? (result.data?.count ?? 0) : null
   } catch {
     unsubmitted.value = null
   }
+}
+
+/** 查任意区间的未提交送审工时；批量填工时弹窗按所选周查询。 */
+export async function loadUnsubmittedBetween(
+  startDay: string,
+  endDay: string,
+): Promise<UnsubmittedInfo | null> {
+  try {
+    const result = await service.crm.unsubmitted({ startDate: startDay, endDate: endDay })
+    return result.ok ? (result.data ?? null) : null
+  } catch {
+    return null
+  }
+}
+
+/** 提交送审工时记录；成功后后台刷新月账期红点。 */
+export async function submitWorkHours(oids: string[]): Promise<CrmResult<number>> {
+  const result = await service.crm.submitWorkHours(oids)
+  if (result.ok) void loadUnsubmitted()
+  return result
+}
+
+/** 标记任务完成；成功后后台刷新任务列表。 */
+export async function completeTask(input: {
+  oid: string
+  otype: string
+}): Promise<CrmResult<null>> {
+  const result = await service.crm.completeTask(input)
+  if (result.ok) void loadTasks()
+  return result
 }
 
 export async function refreshAll(): Promise<void> {

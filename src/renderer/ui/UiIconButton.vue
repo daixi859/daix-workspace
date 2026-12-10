@@ -7,7 +7,7 @@ withDefaults(
     label: string
     active?: boolean
     disabled?: boolean
-    size?: 'md' | 'sm'
+    size?: 'md' | 'sm' | 'xs'
   }>(),
   { active: false, disabled: false, size: 'md' },
 )
@@ -48,6 +48,19 @@ defineEmits<{ click: [event: MouseEvent] }>()
 .ui-icon-button.is-sm {
   width: var(--control-h-sm);
   height: var(--control-h-sm);
+}
+
+/* xs 是表头内嵌的紧凑档，交互目标可以让出 24px 下限 */
+.ui-icon-button.is-xs {
+  min-width: 0;
+  min-height: 0;
+  width: var(--icon-button-h-xs);
+  height: var(--icon-button-h-xs);
+}
+
+.ui-icon-button.is-xs .ui-icon-button__icon {
+  width: 12px;
+  height: 12px;
 }
 
 .ui-icon-button:hover:not(:disabled) {

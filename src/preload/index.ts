@@ -44,6 +44,8 @@ const api: WorkbenchApi = {
     weekHours: (input) => ipcRenderer.invoke(IPC.crmWeekHours, input),
     fillHours: (input) => ipcRenderer.invoke(IPC.crmFillHours, input),
     unsubmitted: (input) => ipcRenderer.invoke(IPC.crmUnsubmitted, input),
+    submitWorkHours: (oids) => ipcRenderer.invoke(IPC.crmSubmitWorkHours, oids),
+    completeTask: (input) => ipcRenderer.invoke(IPC.crmCompleteTask, input),
   },
   services: {
     scan: (version) => ipcRenderer.invoke(IPC.servicesScan, version),

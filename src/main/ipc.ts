@@ -23,7 +23,13 @@ import { applyAppearance } from './window'
 import { CrmError, clearCrmSession, crmSessionState, ensureCrmLogin } from './services/crm-client'
 import { credentialsStatus, saveCredentials } from './services/crm-credentials'
 import { fetchIterationTasks } from './services/crm-tasks'
-import { fetchUnsubmittedCount, fetchWeekHours, fillWorkHours } from './services/crm-workhour'
+import {
+  completeTask,
+  fetchUnsubmitted,
+  fetchWeekHours,
+  fillWorkHours,
+  submitWorkHours,
+} from './services/crm-workhour'
 import { CommunityError } from './services/community-client'
 import { configInfo, saveConfig } from './services/community-config'
 import { cancelPull, pullState, startPull } from './services/community-pull'
@@ -158,7 +164,13 @@ export function registerIpc(): void {
   )
 
   ipcMain.handle(IPC.crmUnsubmitted, (_event, input: { startDate: string; endDate: string }) =>
-    opResult(() => fetchUnsubmittedCount(input.startDate, input.endDate)),
+    opResult(() => fetchUnsubmitted(input.startDate, input.endDate)),
+  )
+  ipcMain.handle(IPC.crmSubmitWorkHours, (_event, oids: string[]) =>
+    opResult(() => submitWorkHours(oids)),
+  )
+  ipcMain.handle(IPC.crmCompleteTask, (_event, input: { oid: string; otype: string }) =>
+    opResult(() => completeTask(input.oid, input.otype)),
   )
 
   // ── 服务管理模块 ──────────────────────────────────────

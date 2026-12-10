@@ -48,6 +48,8 @@ export const stats = shallowRef<CommunityStats>({
   comments: 0,
   pendingComments: 0,
   lastPullAt: null,
+  firstPostAt: null,
+  lastPostAt: null,
 })
 export const config = shallowRef<CommunityConfigInfo>({
   appId: '',

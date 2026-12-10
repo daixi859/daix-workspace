@@ -140,11 +140,17 @@ export function stats(): CommunityStats {
     WHERE json_extract(data, '$.commentCount') >
       (SELECT COUNT(*) FROM community_comments WHERE post_id = community_posts.id)
   `)
+  // created_at 是「YYYY-MM-DD HH:mm:ss」，字典序即时间序
+  const range = db
+    .prepare('SELECT MIN(created_at) AS first, MAX(created_at) AS last FROM community_posts')
+    .get() as { first: string | null; last: string | null }
   return {
     posts: scalar('SELECT COUNT(*) AS n FROM community_posts'),
     comments: scalar('SELECT COUNT(*) AS n FROM community_comments'),
     pendingComments: pending,
     lastPullAt: lastPullAt(),
+    firstPostAt: range.first,
+    lastPostAt: range.last,
   }
 }
 

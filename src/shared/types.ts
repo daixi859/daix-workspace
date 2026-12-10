@@ -122,6 +122,9 @@ export interface OvertimeSummary {
   days: OvertimeDay[]
 }
 
+/** 计划任务的对象类型；登记单行没带 otype 时的兜底。 */
+export const PLAN_TASK_OTYPE = 'ty.inteplm.ipd.CTyPlanTask'
+
 /** 工时登记（周）里的任务行，来自 queryTaskByWorkItemType 与登记单详情的合并。 */
 export interface WorkHourTask {
   oid: string
@@ -145,6 +148,13 @@ export interface WeekHoursInfo {
   endDay: string
   registerOid: string | null
   tasks: WorkHourTask[]
+}
+
+/** 区间内已登记但还没提交送审的工时记录（站内提交按钮红点同款口径）。 */
+export interface UnsubmittedInfo {
+  count: number
+  /** 待送审的工时记录 oid，提交送审时原样回传。 */
+  oids: string[]
 }
 
 export interface FillHoursItem {
@@ -380,6 +390,9 @@ export interface CommunityStats {
   /** 已存评论数少于评论数的动态数；拉取会补齐它们。 */
   pendingComments: number
   lastPullAt: string | null
+  /** 归档里最早 / 最新一条动态的发布时间（YYYY-MM-DD HH:mm:ss）；还没有动态为 null。 */
+  firstPostAt: string | null
+  lastPostAt: string | null
 }
 
 export interface CommunityConfigInput {

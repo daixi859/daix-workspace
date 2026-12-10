@@ -5,7 +5,7 @@ import CommunityInspector from './components/CommunityInspector.vue'
 import CommunitySidebar from './components/CommunitySidebar.vue'
 import CommunityView from './views/CommunityView.vue'
 import CommunitySettingsSection from './views/CommunitySettingsSection.vue'
-import { formatCount, fullTime } from './format'
+import { formatCount, postRange } from './format'
 import { focusSearch, pulling, pullText, quickPull, selectedId, stats } from './state'
 
 export const communityManifest: ModuleManifest = {
@@ -27,7 +27,10 @@ export const communityManifest: ModuleManifest = {
               formatCount(stats.value.comments) +
               ' 条评论',
           },
-          { text: '上次拉取 ' + (fullTime(stats.value.lastPullAt) ?? '从未'), tone: 'muted' },
+          {
+            text: postRange(stats.value.firstPostAt, stats.value.lastPostAt) ?? '还没有动态',
+            tone: 'muted',
+          },
         ],
   shortcuts: () => [
     { key: 'F5', run: quickPull },

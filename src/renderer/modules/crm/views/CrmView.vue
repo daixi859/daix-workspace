@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { CalendarDays, ClipboardCheck, RefreshCw } from '@lucide/vue'
+import { CalendarDays, ClipboardCheck, Copy, RefreshCw } from '@lucide/vue'
 import { shortDay } from '@renderer/lib/date'
+import { toast } from '@renderer/shell/state'
 import UiButton from '@renderer/ui/UiButton.vue'
+import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSelect from '@renderer/ui/UiSelect.vue'
+import UiTable from '@renderer/ui/UiTable.vue'
 import CrmBatchFillDialog from '../components/CrmBatchFillDialog.vue'
 import CrmCalendarDialog from '../components/CrmCalendarDialog.vue'
 import CrmFillHoursDialog from '../components/CrmFillHoursDialog.vue'
@@ -70,6 +73,18 @@ function progress(task: CrmTask): number {
     return Math.min(100, Math.round((task.actualhour / task.estimatehour) * 100))
   }
   return task.actualhour > 0 ? 100 : 0
+}
+
+/** 复制任务列表：一行「编号 + 空格 + 标题」，无编号的行只复制标题。 */
+function copyTasks(): void {
+  const lines = tasks.value.map((task) =>
+    task.objectNumber ? task.objectNumber + ' ' + task.name : task.name,
+  )
+  if (lines.length === 0) return
+  void navigator.clipboard
+    .writeText(lines.join('\n'))
+    .then(() => toast('已复制 ' + lines.length + ' 条任务', 'success'))
+    .catch(() => toast('复制失败', 'danger'))
 }
 </script>
 
@@ -140,10 +155,13 @@ function progress(task: CrmTask): number {
         </div>
       </div>
 
-      <table v-if="tasks.length > 0" class="crm-table">
+      <UiTable v-if="tasks.length > 0" class="crm-table" copyable>
         <thead>
           <tr>
-            <th>编号</th>
+            <th>
+              编号
+              <UiIconButton :icon="Copy" size="xs" label="复制编号与标题" @click="copyTasks" />
+            </th>
             <th>标题</th>
             <th>状态</th>
             <th>计划工期</th>
@@ -179,7 +197,7 @@ function progress(task: CrmTask): number {
             </td>
           </tr>
         </tbody>
-      </table>
+      </UiTable>
       <div v-else-if="tasksLoading" class="crm-empty">正在加载任务…</div>
       <div v-else-if="tasksError" class="crm-notice">{{ tasksError }}</div>
       <div v-else class="crm-empty">迭代周期内没有任务</div>
@@ -282,31 +300,15 @@ function progress(task: CrmTask): number {
   font-size: var(--text-xs);
 }
 
-.crm-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-md);
-}
-
-.crm-table th {
-  padding: var(--space-3) var(--space-4);
-  border-block-end: var(--hairline) solid var(--color-border-subtle);
-  color: var(--color-text-tertiary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  text-align: start;
-  white-space: nowrap;
-}
-
-.crm-table td {
-  padding: var(--space-3) var(--space-4);
-  border-block-end: var(--hairline) solid var(--color-border-subtle);
-  vertical-align: middle;
-}
-
 .crm-table tr.is-done .crm-table__name,
 .crm-table tr.is-done .crm-table__no {
   color: var(--color-text-tertiary);
+}
+
+/* 表头里的整列复制按钮：跟在列名后面，与文字垂直居中 */
+.crm-table th .ui-icon-button {
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
 }
 
 .crm-table__no {

@@ -1,7 +1,9 @@
-/* 组件变量：按钮、输入、选择、开关。 */
+/* 组件变量：按钮、输入、选择、开关、表格。 */
 :root {
   --button-h: var(--control-h);
   --button-h-sm: var(--control-h-sm);
+  /* 表头内嵌等紧凑位的图标按钮，比 sm 再小一档 */
+  --icon-button-h-xs: calc(var(--control-h-sm) - 4px);
   --button-px: var(--control-px);
   --button-gap: var(--control-gap);
   --button-radius: var(--radius-md);
@@ -46,4 +48,13 @@
   --segmented-active-bg: var(--color-bg-raised);
   --segmented-radius: var(--radius-md);
   --segmented-item-radius: calc(var(--radius-md) - 1px);
+
+  --table-font: var(--text-md);
+  --table-cell-py: var(--space-3);
+  --table-cell-px: var(--space-4);
+  --table-border: var(--color-border-subtle);
+  /* 表头用 sm 一档（12px）：xs 压不住表头，读起来吃力 */
+  --table-head-font: var(--text-sm);
+  --table-head-fg: var(--color-text-tertiary);
+  --table-head-bg: transparent;
 }

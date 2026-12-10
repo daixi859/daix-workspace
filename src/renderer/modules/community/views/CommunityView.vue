@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ChevronDown, Inbox, RefreshCw, X } from '@lucide/vue'
+import { ChevronDown, Inbox, RefreshCw, Search, X } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { navigate } from '@renderer/shell/navigate'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiEmpty from '@renderer/ui/UiEmpty.vue'
+import UiIconButton from '@renderer/ui/UiIconButton.vue'
+import UiInput from '@renderer/ui/UiInput.vue'
 import UiMenu from '@renderer/ui/UiMenu.vue'
 import UiMenuItem from '@renderer/ui/UiMenuItem.vue'
-import { fullTime } from '../format'
+import UiSegmented from '@renderer/ui/UiSegmented.vue'
 import {
   cancelPull,
   config,
@@ -14,6 +16,7 @@ import {
   filtersActive,
   hasMore,
   initCommunity,
+  keyword,
   lightbox,
   loadError,
   loadMore,
@@ -26,28 +29,74 @@ import {
   reload,
   resetFilters,
   resetTick,
+  scope,
+  searchFocus,
   select,
   selectedId,
   stats,
-  total,
 } from '../state'
 import PostCard from '../components/PostCard.vue'
 import PullDialogs from '../components/PullDialogs.vue'
 
+const root = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
+// ── 搜索：输入停顿 300ms 再搜，回车立即搜 ────────────────
+const SCOPE_OPTIONS = [
+  { value: 'all', label: '全部' },
+  { value: 'author', label: '作者' },
+  { value: 'content', label: '内容' },
+] as const
+
+const draft = ref(keyword.value)
+let timer: number | undefined
+
+function syncDraft(value: string): void {
+  // 「清除筛选」等外部改动 keyword 时，取消未触发的防抖并回填输入框
+  window.clearTimeout(timer)
+  if (draft.value.trim() !== value) draft.value = value
+}
+
+function searchNow(): void {
+  window.clearTimeout(timer)
+  keyword.value = draft.value.trim()
+}
+
+function clearSearch(): void {
+  draft.value = ''
+  searchNow()
+}
+
+function onScope(value: string): void {
+  if (value === 'all' || value === 'author' || value === 'content') scope.value = value
+}
+
 // 模块视图每次切进来都会重新挂载；状态留在模块单例里，这里只负责接上滚动加载
 onMounted(async () => {
   await initCommunity()
+  searchFocus.value = () => root.value?.querySelector('input')?.focus()
   observer = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) loadMore()
   })
   if (sentinel.value) observer.observe(sentinel.value)
 })
 
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  window.clearTimeout(timer)
+  searchFocus.value = null
+})
+
+watch(draft, (value) => {
+  window.clearTimeout(timer)
+  timer = window.setTimeout(() => {
+    keyword.value = value.trim()
+  }, 300)
+})
+
+watch(keyword, syncDraft)
 
 // 从头重新加载时把滚动条拨回顶部
 watch(resetTick, () => {
@@ -55,11 +104,6 @@ watch(resetTick, () => {
 })
 
 const empty = computed(() => !loading.value && posts.value.length === 0)
-const metaText = computed(() => {
-  if (filtersActive.value) return '匹配 ' + total.value.toLocaleString('zh-CN') + ' 条动态'
-  const last = fullTime(stats.value.lastPullAt)
-  return stats.value.posts.toLocaleString('zh-CN') + ' 条动态 · 上次拉取 ' + (last ?? '从未')
-})
 
 function openSettings(): void {
   navigate('/settings/community')
@@ -76,8 +120,36 @@ watch(lightbox, (url) => {
 </script>
 
 <template>
-  <div class="module community">
+  <div ref="root" class="module community">
     <div class="module__toolbar">
+      <UiInput
+        v-model="draft"
+        class="community__search"
+        type="search"
+        label="搜索动态"
+        placeholder="搜索作者或内容"
+        @enter="searchNow"
+      >
+        <template #prefix><Search aria-hidden="true" /></template>
+        <template v-if="draft" #suffix>
+          <UiIconButton :icon="X" label="清除搜索" size="sm" @click="clearSearch" />
+        </template>
+      </UiInput>
+      <UiSegmented
+        v-if="keyword"
+        :model-value="scope"
+        :options="SCOPE_OPTIONS"
+        label="搜索范围"
+        @update:model-value="onScope"
+      />
+
+      <div v-if="pulling" class="community__progress" role="status">
+        <progress class="community__bar"></progress>
+        <span class="community__progress-text">{{ pullText }}</span>
+        <UiButton size="sm" :icon="X" @click="cancelPull()">取消</UiButton>
+      </div>
+
+      <span class="module__toolbar-spacer"></span>
       <UiButton
         variant="primary"
         :icon="RefreshCw"
@@ -96,15 +168,6 @@ watch(lightbox, (url) => {
         <UiMenuItem @select="dialog = 'range'">区间拉取…</UiMenuItem>
         <UiMenuItem @select="dialog = 'full'">全量拉取…</UiMenuItem>
       </UiMenu>
-
-      <div v-if="pulling" class="community__progress" role="status">
-        <progress class="community__bar"></progress>
-        <span class="community__progress-text">{{ pullText }}</span>
-        <UiButton size="sm" :icon="X" @click="cancelPull()">取消</UiButton>
-      </div>
-
-      <span class="module__toolbar-spacer"></span>
-      <span class="community__meta">{{ metaText }}</span>
     </div>
 
     <div ref="body" class="module__body community__body">
@@ -203,11 +266,14 @@ watch(lightbox, (url) => {
   font-variant-numeric: tabular-nums;
 }
 
-.community__meta {
-  color: var(--color-text-tertiary);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+/* 工具栏上的搜索框：固定宽度，不随窗口拉伸 */
+.community__search {
+  width: var(--community-search-w);
+}
+
+/* 用自绘的清除按钮，不要 Chromium 给 search 输入框的原生小叉 */
+.community__search input[type='search']::-webkit-search-cancel-button {
+  display: none;
 }
 
 .community__sentinel {

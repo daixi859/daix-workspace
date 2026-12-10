@@ -14,6 +14,8 @@
   --post-thread-indent: var(--space-9);
   /* 动态流的最大宽度：再宽一行字就太长了。 */
   --community-stream-w: 760px;
+  /* 工具栏搜索框的宽度。 */
+  --community-search-w: 240px;
   --community-progress-w: 96px;
   --community-progress-h: 4px;
   --community-lightbox-margin: 24px;
