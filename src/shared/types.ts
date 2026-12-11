@@ -45,6 +45,8 @@ export interface AppInfo {
   chromium: string
   node: string
   v8: string
+  /** 本机数据库文件（workbench.db）的绝对路径。 */
+  storagePath: string
 }
 
 // ── CRM 模块 ────────────────────────────────────────────

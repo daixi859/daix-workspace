@@ -1,5 +1,6 @@
 /** 应用级能力：快照、版本信息、外部链接。 */
-import { shell } from 'electron'
+import { app, shell } from 'electron'
+import { join } from 'node:path'
 import type { AppInfo, Snapshot } from '@shared/types'
 import type { Store } from '../store'
 
@@ -17,6 +18,7 @@ export class AppService {
       chromium: process.versions.chrome,
       node: process.versions.node,
       v8: process.versions.v8,
+      storagePath: join(app.getPath('userData'), 'workbench.db'),
     }
   }
 

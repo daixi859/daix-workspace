@@ -39,6 +39,10 @@ onMounted(async () => {
         <dt>V8</dt>
         <dd>{{ info?.v8 ?? '—' }}</dd>
       </div>
+      <div class="about-row">
+        <dt>本机存储路径</dt>
+        <dd class="about-path" :title="info?.storagePath">{{ info?.storagePath ?? '—' }}</dd>
+      </div>
     </dl>
   </SettingsSection>
 </template>
@@ -76,5 +80,12 @@ onMounted(async () => {
 .about-row dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+}
+
+.about-path {
+  overflow-wrap: anywhere;
+  text-align: end;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 </style>
