@@ -6,6 +6,7 @@ import type {
   CommunityConfigInput,
   CommunityStats,
   OpResult,
+  PdfPreviewInput,
   Post,
   PostAuthor,
   PostData,
@@ -28,6 +29,7 @@ import { createPullState } from '@shared/types'
 import type { Emit } from './emit'
 import { IpcError, opResult } from '../lib/result'
 import { todayIso, toIsoDay } from '../lib/day'
+import { openPdfPreview } from '../pdf-preview'
 
 /** 社群集成配置：APP_ID、社群 ID 与 Cookie（加密）存 workbench.db 的 app_kv；Cookie 不出主进程。 */
 
@@ -155,6 +157,19 @@ function headers(session: Session): Record<string, string> {
     referer:
       `https://quanzi.xiaoe-tech.com/${session.communityId}/feed_list` +
       `?community_id=${session.communityId}&l_program=xe_know_pc&app_id=${session.appId}&share_type=12`,
+  }
+}
+
+/** 小鹅通自己的域：下载附件时才把保存的社区 Cookie 发给它们，第三方 CDN 不送。 */
+const FILE_COOKIE_HOSTS = ['xiaoe-tech.com', 'xiaoeknow.com']
+
+function isXiaoeHost(value: unknown): boolean {
+  if (typeof value !== 'string') return false
+  try {
+    const host = new URL(value).hostname.toLowerCase()
+    return FILE_COOKIE_HOSTS.some((domain) => host === domain || host.endsWith('.' + domain))
+  } catch {
+    return false
   }
 }
 
@@ -712,6 +727,19 @@ export class CommunityService {
   /** 一条动态与它的全部评论。 */
   detail(id: string): PostDetail | null {
     return postDetail(this.#db, id)
+  }
+
+  /** 下载 PDF 附件并在独立窗口预览；默认下载链接由主进程取回。 */
+  previewPdf(input: PdfPreviewInput): Promise<OpResult<null>> {
+    return opResult(async () => {
+      let headers: Record<string, string> | undefined
+      if (isXiaoeHost(input?.url)) {
+        const session = await getConfig(this.#db)
+        if (session) headers = { cookie: session.cookie }
+      }
+      await openPdfPreview(input, { headers })
+      return null
+    })
   }
 
   /** 配置状态；Cookie 不出主进程。 */

@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, MessageCircle, Share2, ThumbsUp } from '@lucide/vue'
+import { ChevronDown, ChevronUp, Eye, MessageCircle, Share2, ThumbsUp } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { service } from '@renderer/data/service'
 import { sanitizeHtml } from '@renderer/lib/sanitize-html'
-import type { Comment, Post, PostMedia } from '@shared/types'
-import { fileType, fileSize, formatCount, relativeTime } from '../format'
+import UiIconButton from '@renderer/ui/UiIconButton.vue'
+import type { Comment, Post, PostFile, PostMedia } from '@shared/types'
+import { fileExt, fileType, fileSize, formatCount, relativeTime } from '../format'
 import PostAvatar from './PostAvatar.vue'
 import PostImages from './PostImages.vue'
 import PostText from './PostText.vue'
 
-const props = defineProps<{ post: Post; comments: Comment[]; active: boolean }>()
+const props = defineProps<{
+  post: Post
+  comments: Comment[]
+  active: boolean
+  /** 正在下载/打开预览的 PDF 地址；模块状态统一管加载态。 */
+  pdfLoading: ReadonlySet<string>
+}>()
 
-const emit = defineEmits<{ select: []; preview: [url: string] }>()
+const emit = defineEmits<{ select: []; preview: [url: string]; previewPdf: [file: PostFile] }>()
 
 const data = computed(() => props.post.data)
 const rich = computed(() => sanitizeHtml(props.post.data.rich))
@@ -144,25 +151,29 @@ function openFile(url: string): void {
       <span v-if="audio.name" class="post__audio-name">{{ audio.name }}</span>
     </div>
 
-    <button
-      v-for="file in data.files"
-      :key="file.url"
-      type="button"
-      class="post__file"
-      :title="file.url"
-      @click.stop="openFile(file.url)"
-    >
-      <span class="post__file-type" :data-ext="fileType(file.name).toLowerCase()">
-        {{ fileType(file.name) }}
-      </span>
-      <span class="post__file-info">
-        <span class="post__file-name">{{ file.name }}</span>
-        <span class="post__file-sub">
-          {{ fileSize(file.size)
-          }}<template v-if="file.downloads"> · {{ formatCount(file.downloads) }} 次下载</template>
+    <div v-for="file in data.files" :key="file.url" class="post__file-row">
+      <button type="button" class="post__file" :title="file.url" @click.stop="openFile(file.url)">
+        <span class="post__file-type" :data-ext="fileType(file.name).toLowerCase()">
+          {{ fileType(file.name) }}
         </span>
-      </span>
-    </button>
+        <span class="post__file-info">
+          <span class="post__file-name">{{ file.name }}</span>
+          <span class="post__file-sub">
+            {{ fileSize(file.size)
+            }}<template v-if="file.downloads"> · {{ formatCount(file.downloads) }} 次下载</template>
+          </span>
+        </span>
+      </button>
+      <UiIconButton
+        v-if="fileExt(file.name) === 'pdf'"
+        :icon="Eye"
+        label="预览 PDF"
+        :title="'预览 ' + file.name"
+        size="sm"
+        :loading="pdfLoading.has(file.url)"
+        @click.stop="emit('previewPdf', file)"
+      />
+    </div>
 
     <button
       v-if="previewList.length"
@@ -339,8 +350,15 @@ function openFile(url: string): void {
 .post .post-images,
 .post__video,
 .post__audio,
-.post__file {
+.post__file-row {
   margin-block-start: var(--post-card-gap);
+}
+
+.post__file-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .post__video {
@@ -375,8 +393,9 @@ function openFile(url: string): void {
 .post__file {
   display: flex;
   align-items: center;
+  flex: 1;
   gap: var(--space-5);
-  width: 100%;
+  min-width: 0;
   padding: var(--space-4) var(--space-5);
   border: var(--hairline) solid var(--color-border-subtle);
   border-radius: var(--radius-md);

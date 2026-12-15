@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron'
+import { app } from 'electron'
 import { join } from 'node:path'
 import { createDataService } from './data-service'
 import { openWorkbenchDb, type WorkbenchDb } from './db'
@@ -6,8 +6,9 @@ import { createEmit } from './ipc/emit'
 import { registerIpc } from './ipc/register'
 import { Settings } from './settings'
 import { Store } from './store'
+import { cleanupPdfPreviews } from './pdf-preview'
 import { createTray, destroyTray } from './tray'
-import { createMainWindow, markQuitting } from './window'
+import { createMainWindow, getMainWindow, markQuitting } from './window'
 
 app.setAppUserModelId('com.daix.workspace')
 
@@ -19,7 +20,7 @@ let context: { db: WorkbenchDb; settings: Settings } | null = null
 
 /** 托盘左键、第二实例、activate 都要把窗口叫回来，收拢成一处。 */
 function showMainWindow(): void {
-  const win = BrowserWindow.getAllWindows()[0]
+  const win = getMainWindow()
   if (!win) {
     if (!context) return
     createMainWindow(context.db, context.settings)
@@ -50,7 +51,7 @@ if (!hasLock) {
     createTray(showMainWindow)
 
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createMainWindow(db, settings)
+      if (!getMainWindow()) createMainWindow(db, settings)
     })
   })
 
@@ -59,6 +60,9 @@ if (!hasLock) {
     markQuitting()
     destroyTray()
   })
+
+  // 退出前清掉 PDF 预览的临时文件；系统阅读器还占用的留到下次启动清理
+  app.on('will-quit', () => cleanupPdfPreviews())
 
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit()

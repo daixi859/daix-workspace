@@ -1,14 +1,16 @@
 /**
- * 里海的朋友们模块状态：列表协议在 post-list，拉取在 pull，这里只留筛选、归档概况与配置。
+ * 里海的朋友们模块状态：列表协议在 post-list，拉取在 pull，这里只留筛选、归档概况、配置与 PDF 预览。
  * 内置响应式（ADR 0005）；动态不进实体缓存，列表走数据服务的分页查询（ADR 0008）。
  */
 import { computed, ref, shallowRef } from 'vue'
 import { service } from '@renderer/data/service'
+import { toast } from '@renderer/shell/state'
 import type {
   AttachmentFilter,
   CommunityConfigInfo,
   CommunityStats,
   KindFilter,
+  PostFile,
   SearchScope,
 } from '@shared/types'
 import type { StatusItem } from '@renderer/shell/types'
@@ -98,6 +100,22 @@ export const status = computed<StatusItem[]>(() =>
 // ── 灯箱 ────────────────────────────────────────────────
 /** 灯箱里正在看的大图。 */
 export const lightbox = ref<string | null>(null)
+
+// ── PDF 预览 ─────────────────────────────────────────────
+/** 正在下载或打开预览窗口的 PDF 地址；按钮据此显示加载态。 */
+export const pdfLoading = ref<Set<string>>(new Set())
+
+/** 打开 PDF 附件预览；同一个附件同时只发一次请求，失败给提示。 */
+export async function previewPdf(file: PostFile): Promise<void> {
+  if (pdfLoading.value.has(file.url)) return
+  pdfLoading.value.add(file.url)
+  try {
+    const result = await service.community.previewPdf({ url: file.url, name: file.name })
+    if (!result.ok) toast(result.message ?? 'PDF 预览失败', 'danger')
+  } finally {
+    pdfLoading.value.delete(file.url)
+  }
+}
 
 /**
  * 模块初始化：接进度推送、读概况。视图挂载时调用一次（幂等）；

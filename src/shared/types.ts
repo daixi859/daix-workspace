@@ -326,6 +326,12 @@ export interface PostFile {
   downloads: number | null
 }
 
+/** PDF 预览请求：url 是默认下载链接，主进程取回文件后在独立窗口里显示。 */
+export interface PdfPreviewInput {
+  url: string
+  name: string
+}
+
 /** 一条动态归档后的内容；界面只认这份结构，接口原始响应另存。 */
 export interface PostData {
   kind: PostKind

@@ -10,6 +10,13 @@ import type { Settings } from './settings'
 const WINDOW_KEY = 'window'
 const SAVE_DEBOUNCE = 500
 
+/** 主窗口；托盘、第二实例与 macOS activate 找的是它，不是任意窗口。 */
+let mainWin: BrowserWindow | null = null
+
+export function getMainWindow(): BrowserWindow | null {
+  return mainWin !== null && !mainWin.isDestroyed() ? mainWin : null
+}
+
 /** 托盘「退出」会先打这个标记；只有打过标记，close 事件才真的销毁窗口。 */
 let quitting = false
 
@@ -149,6 +156,10 @@ export function createMainWindow(db: WorkbenchDb, settings: Settings): BrowserWi
       sandbox: true,
       spellcheck: false,
     },
+  })
+  mainWin = win
+  win.on('closed', () => {
+    if (mainWin === win) mainWin = null
   })
 
   win.once('ready-to-show', () => {

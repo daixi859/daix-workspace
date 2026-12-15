@@ -18,7 +18,9 @@ import {
   initCommunity,
   keyword,
   lightbox,
+  pdfLoading,
   postList,
+  previewPdf,
   pullRun,
   resetFilters,
   scope,
@@ -234,8 +236,10 @@ watch(lightbox, (url) => {
           :post="post"
           :comments="previews[post.id] ?? []"
           :active="post.id === selectedId"
+          :pdf-loading="pdfLoading"
           @select="select(post.id)"
           @preview="lightbox = $event"
+          @preview-pdf="previewPdf"
         />
 
         <div ref="sentinel" class="community__sentinel" role="status">
