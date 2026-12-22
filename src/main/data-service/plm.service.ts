@@ -24,7 +24,8 @@ import {
 } from '../lib/plm-config'
 import type { WorkbenchDb } from '../db'
 import type { Emit } from './emit'
-import { opResult } from '../lib/result'
+import { IpcError, opResult } from '../lib/result'
+import * as nginx from '../lib/nginx'
 
 /** 服务实例运行器 — 启停服务实例（连带子进程树）、日志环形缓冲、事件推送与资源采样。对齐 daix-gui 的 src-tauri/src/procman.rs。 */
 
@@ -73,6 +74,17 @@ function killPid(pid: number): void {
   } else {
     spawn('kill', ['-9', String(pid)], { stdio: 'ignore' })
   }
+}
+
+/** 子进程统一环境：保留 ANSI 颜色，强制终端类型；NO_COLOR 优先级更高，去掉。 */
+function baseEnv(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    FORCE_COLOR: '1',
+    TERM: 'xterm-256color',
+  }
+  delete env.NO_COLOR
+  return env
 }
 
 /**
@@ -178,13 +190,7 @@ class PlmRunner {
     // 上一次运行留下的进度行不再可覆盖，否则新进度条会插到旧位置
     for (const line of this.logs.get(key) ?? []) line.progressive = false
 
-    // 日志保留 ANSI 颜色：强制子进程按彩色输出，并统一终端类型；NO_COLOR 优先级更高，去掉
-    const env: NodeJS.ProcessEnv = {
-      ...process.env,
-      FORCE_COLOR: '1',
-      TERM: 'xterm-256color',
-    }
-    delete env.NO_COLOR
+    const env = baseEnv()
     // v11 固定用 node 18：把 nvm 的 v18 目录前置到本子进程 PATH，不动全局 nvm 选择
     const node18 = service.version === 'v11' ? node18Dir() : null
     if (node18) env.PATH = node18 + ';' + (process.env.PATH ?? '')
@@ -234,6 +240,32 @@ class PlmRunner {
   stopAll(): void {
     // 先收集再逐个停：stop 会改 pids，迭代中不能边走边删
     for (const key of Array.from(this.pids.keys())) this.stop(key)
+  }
+
+  /** 一次性任务（如 Maven 编译）：日志写到同一服务键，不进入运行态。 */
+  runOnce(key: string, cmd: string, cwd: string): Promise<number | null> {
+    return new Promise((resolve) => {
+      const child = spawn('cmd', ['/C', cmd], {
+        cwd,
+        env: baseEnv(),
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+      this.watchStream(key, child.stdout, 'out')
+      this.watchStream(key, child.stderr, 'err')
+      let settled = false
+      const finish = (code: number | null): void => {
+        if (settled) return
+        settled = true
+        resolve(code)
+      }
+      child.on('error', (error) => {
+        this.pushLog(key, '编译启动失败: ' + error.message)
+        finish(null)
+      })
+      // close 比 exit 晚：保证 stdio 已排空，日志不会漏在“编译成功”之后
+      child.on('close', (code) => finish(code))
+    })
   }
 
   dump(key: string): LogLine[] {
@@ -321,6 +353,105 @@ function sampleStats(): ServiceStats {
 
 /** 服务扫描 — 规则逐条对齐 daix-gui 的 src-tauri/src/services.rs（源头是 daix-cli）。 */
 
+/**
+ * v20 后端服务：仓库目录名、服务名、默认端口与 Maven 启动模块（相对仓库根），按启动顺序排列。
+ * 端口以启动模块本地 config/application-3rd.properties 为准，没有覆盖时用这里的默认端口。
+ */
+const BACKEND_SERVICES = [
+  {
+    repo: 'inteplm-common-v20',
+    name: 'common',
+    port: '8081',
+    module: 'inteplm_common_service/inteplm_common_start',
+  },
+  {
+    repo: 'inteplm-basic-v20',
+    name: 'basic',
+    port: '8082',
+    module: 'inteplm_basic_service/inteplm_basic_start',
+  },
+  {
+    repo: 'inteplm-pdm-v20',
+    name: 'pdm',
+    port: '8083',
+    module: 'inteplm_pdm_service/inteplm_pdm_start',
+  },
+  {
+    repo: 'IntePLM-FlowEngineMain',
+    name: 'flowengine',
+    port: '8095',
+    module: 'inteplm_flowengine_service/inteplm_flowengine_start',
+  },
+  {
+    repo: 'inteplm-application-v20',
+    name: 'application',
+    port: '8099',
+    module: 'inteplm_application_service/inteplm_application_start',
+  },
+] as const
+
+/** 后端 Maven：优先 MAVEN_HOME / M2_HOME，找不到时交给 PATH 上的 mvn。 */
+function mavenExecutable(): string {
+  for (const home of [process.env.MAVEN_HOME, process.env.M2_HOME]) {
+    if (!home) continue
+    const exe = join(home, 'bin', 'mvn.cmd')
+    if (existsSync(exe)) return exe
+  }
+  return 'mvn'
+}
+
+/** cmd /C 里带空格的路径要加引号（Maven 装在 Program Files 时）。 */
+function quotePath(path: string): string {
+  return path.includes(' ') ? '"' + path + '"' : path
+}
+
+/** 后端端口以启动模块本地覆盖配置为准，没有覆盖时读打包配置，最后回退清单默认值。 */
+function backendPort(startDir: string, fallback: string): string {
+  const files = [
+    join(startDir, 'config', 'application-3rd.properties'),
+    join(startDir, 'src', 'main', 'resources', 'config', 'application.properties'),
+    join(startDir, 'src', 'main', 'resources', 'application.properties'),
+  ]
+  for (const file of files) {
+    if (!existsSync(file)) continue
+    try {
+      const match = readFileSync(file, 'utf8').match(/^\s*server\.port\s*=\s*(\d+)/m)
+      if (match) return match[1]
+    } catch {
+      // 单个配置文件读不了就试下一个，不为它中断整次扫描
+    }
+  }
+  return fallback
+}
+
+/** 扫描一个后端根目录：只认清单里存在启动模块 pom 的仓库。 */
+function scanBackend(root: string): Service[] {
+  const out: Service[] = []
+  const mvn = quotePath(mavenExecutable())
+  for (const spec of BACKEND_SERVICES) {
+    const repoDir = join(root, spec.repo)
+    const startDir = join(repoDir, spec.module)
+    if (!existsSync(join(startDir, 'pom.xml'))) continue
+    const projectPath = startDir.replace(/\\/g, '/')
+    // 有仓库根 pom 就整仓编译：只编启动模块会漏掉兄弟模块的改动，命令却照样成功
+    const compileRoot = existsSync(join(repoDir, 'pom.xml')) ? repoDir : startDir
+    out.push({
+      version: 'v20-backend',
+      name: spec.name,
+      key: 'backend:' + spec.name,
+      cmd: mvn + ' -nsu -Ppostgres spring-boot:run',
+      compileCmd: mvn + ' -f ' + quotePath(compileRoot) + ' -nsu -Ppostgres -DskipTests compile',
+      port: backendPort(startDir, spec.port),
+      project: 'v20 后端',
+      projectPath,
+      serviceKey: projectPath + ':backend:' + spec.name,
+      selected: false,
+      isDuplicate: false,
+    })
+  }
+  return out
+}
+
 /** 提取 "--port=8081" 之类的旗标值。 */
 function extractFlag(cmd: string, flag: string): string | null {
   const i = cmd.indexOf(flag)
@@ -396,6 +527,11 @@ function sortServices(services: Service[]): void {
 
 function scanServices(db: WorkbenchDb, version: PlmVersion): Service[] {
   const all: Service[] = []
+  if (version === 'v20-backend') {
+    for (const dir of projectPaths(db, version)) all.push(...scanBackend(dir))
+    markDuplicates(all)
+    return all
+  }
   for (const dir of projectPaths(db, version)) {
     all.push(...scanProject(dir, version))
   }
@@ -407,6 +543,7 @@ function scanServices(db: WorkbenchDb, version: PlmVersion): Service[] {
 /** PLM 服务管理：扫描项目里的服务实例、启停进程、日志与资源采样。 */
 export class PlmService {
   readonly #runner: PlmRunner
+  readonly #compiling = new Set<string>()
 
   constructor(
     emit: Emit,
@@ -423,7 +560,54 @@ export class PlmService {
   /** 启动一个服务；spawn 失败走结果信封。 */
   start(service: Service): Promise<OpResult<null>> {
     return opResult(async () => {
+      if (this.#compiling.has(service.serviceKey)) throw new IpcError('正在编译，请稍候')
       this.#runner.start(service)
+      return null
+    })
+  }
+
+  /** 编译服务（v20 后端）：日志走同一服务键，编译期间不进入运行态。 */
+  compile(service: Service): Promise<OpResult<null>> {
+    return opResult(async () => {
+      const key = service.serviceKey
+      if (!service.compileCmd) throw new IpcError('该服务不支持编译')
+      if (this.#runner.isRunning(key)) throw new IpcError('服务运行中，请先停止再编译')
+      if (this.#compiling.has(key)) throw new IpcError('正在编译，请稍候')
+      this.#compiling.add(key)
+      try {
+        this.#runner.pushLog(key, '正在编译: ' + service.compileCmd)
+        const code = await this.#runner.runOnce(key, service.compileCmd, service.projectPath)
+        if (code !== 0) {
+          const message = code === null ? '编译启动失败' : '编译失败，退出码: ' + String(code)
+          // 启动失败时 runOnce 已把底层错误写进日志；非零退出码在这里补一行
+          if (code !== null) this.#runner.pushLog(key, message)
+          throw new IpcError(message)
+        }
+        this.#runner.pushLog(key, '编译成功')
+        return null
+      } finally {
+        this.#compiling.delete(key)
+      }
+    })
+  }
+
+  /** 本地 nginx 是否在运行（9000 端口后端映射）。 */
+  nginxRunning(): boolean {
+    return nginx.isRunning()
+  }
+
+  /** 启动本地 nginx；后台常驻，不随窗口关闭退出。 */
+  startNginx(): Promise<OpResult<null>> {
+    return opResult(async () => {
+      await nginx.start()
+      return null
+    })
+  }
+
+  /** 停止本地 nginx。 */
+  stopNginx(): Promise<OpResult<null>> {
+    return opResult(async () => {
+      await nginx.stop()
       return null
     })
   }

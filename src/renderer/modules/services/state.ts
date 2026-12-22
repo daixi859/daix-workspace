@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { service } from '@renderer/data/service'
 import { toast } from '@renderer/shell/state'
 import type { StatusItem } from '@renderer/shell/types'
+import { PLM_VERSIONS } from '@shared/types'
 import type {
   PlmVersion,
   PlmVersionState,
@@ -25,6 +26,12 @@ function emptySlot(): PlmVersionState {
   return { currentServiceKey: '', selectedServiceKeys: [] }
 }
 
+function emptySlots(): Record<PlmVersion, PlmVersionState> {
+  const slots = {} as Record<PlmVersion, PlmVersionState>
+  for (const version of PLM_VERSIONS) slots[version] = emptySlot()
+  return slots
+}
+
 // ── 模块界面状态 ────────────────────────────────────────
 
 export const tab = ref<'logs' | 'proxy'>('logs')
@@ -32,10 +39,13 @@ export const version = ref<PlmVersion>('v20')
 export const services = ref<Service[]>([])
 export const currentKey = ref('')
 export const running = ref<Set<string>>(new Set())
+export const compiling = ref<Set<string>>(new Set())
+export const nginxRunning = ref(false)
+export const nginxBusy = ref(false)
 export const stats = ref<ServiceStats>({ cpu: 0, mem: 0 })
 
 /** 每个版本槽位的选中状态；切换版本时互不覆盖。 */
-const slots = ref<Record<PlmVersion, PlmVersionState>>({ v20: emptySlot(), v11: emptySlot() })
+const slots = ref<Record<PlmVersion, PlmVersionState>>(emptySlots())
 
 /** 各服务的日志缓冲（渲染层镜像；主进程另有环形缓冲可整体拉取）。 */
 const logBuffers = ref(new Map<string, LogEntry[]>())
@@ -93,16 +103,25 @@ function persist(): void {
     currentServiceKey: slot.currentServiceKey,
     selectedServiceKeys: [...slot.selectedServiceKeys],
   })
+  const versions = {} as Record<PlmVersion, PlmVersionState>
+  for (const v of PLM_VERSIONS) versions[v] = plainSlot(slots.value[v])
   const state: ServicesState = {
     version: version.value,
     tab: tab.value,
-    versions: { v20: plainSlot(slots.value.v20), v11: plainSlot(slots.value.v11) },
+    versions,
   }
   void service.services.saveState(state)
 }
 
-async function scan(): Promise<void> {
-  const list = await service.services.scan(version.value)
+async function scan(): Promise<boolean> {
+  let list: Service[]
+  try {
+    list = await service.services.scan(version.value)
+  } catch (error) {
+    // 主进程扫描抛错（如后端配置文件读不了）时保留旧列表，只提示，不清空
+    toast('扫描服务失败：' + (error instanceof Error ? error.message : String(error)), 'danger')
+    return false
+  }
   const slot = slots.value[version.value]
   const selected = new Set(slot.selectedServiceKeys)
   for (const svc of list) svc.selected = selected.has(svc.serviceKey)
@@ -112,6 +131,8 @@ async function scan(): Promise<void> {
   for (const svc of list)
     if (!logBuffers.value.has(svc.serviceKey)) logBuffers.value.set(svc.serviceKey, [])
   persist()
+  if (version.value === 'v20-backend') await refreshNginx()
+  return true
 }
 
 export async function switchVersion(next: PlmVersion): Promise<void> {
@@ -124,7 +145,7 @@ export async function switchVersion(next: PlmVersion): Promise<void> {
 export async function refresh(): Promise<void> {
   const keep = currentKey.value
   cacheSlot()
-  await scan()
+  if (!(await scan())) return
   if (!services.value.some((svc) => svc.serviceKey === keep)) {
     currentKey.value = services.value[0]?.serviceKey ?? ''
     persist()
@@ -151,7 +172,7 @@ export function toggleSelect(svc: Service): void {
 
 export async function startService(svc: Service): Promise<void> {
   const key = svc.serviceKey
-  if (running.value.has(key)) return
+  if (running.value.has(key) || compiling.value.has(key)) return
   running.value = new Set([...running.value, key])
   // 上一次运行的进度行固定下来，新进度条不再覆盖它
   for (const entry of logBuffers.value.get(key) ?? []) entry.progressive = false
@@ -165,7 +186,47 @@ export async function startService(svc: Service): Promise<void> {
 }
 
 export function startSelected(): void {
-  for (const svc of services.value) if (svc.selected) void startService(svc)
+  for (const svc of services.value) {
+    if (svc.selected && !compiling.value.has(svc.serviceKey)) void startService(svc)
+  }
+}
+
+export async function compileService(svc: Service): Promise<void> {
+  const key = svc.serviceKey
+  if (compiling.value.has(key) || running.value.has(key)) return
+  compiling.value = new Set([...compiling.value, key])
+  try {
+    const result = await service.services.compile({ ...svc })
+    // 失败明细由主进程写进同一服务日志，这里只弹提示，避免同一次失败记两行
+    if (!result.ok) toast(result.message ?? '编译失败', 'danger')
+  } finally {
+    compiling.value = new Set([...compiling.value].filter((candidate) => candidate !== key))
+  }
+}
+
+/** 查询本地 nginx 状态；仅 v20 后端视图使用。 */
+export async function refreshNginx(): Promise<void> {
+  try {
+    nginxRunning.value = await service.services.nginxRunning()
+  } catch {
+    nginxRunning.value = false
+  }
+}
+
+/** 开关本地 nginx；操作后按主进程实际状态回填，失败弹提示。 */
+export async function toggleNginx(next: boolean): Promise<void> {
+  if (nginxBusy.value) return
+  nginxBusy.value = true
+  nginxRunning.value = next
+  try {
+    const result = next ? await service.services.startNginx() : await service.services.stopNginx()
+    if (!result.ok) toast(result.message ?? 'Nginx 操作失败', 'danger')
+  } catch (error) {
+    toast(error instanceof Error ? error.message : 'Nginx 操作失败', 'danger')
+  } finally {
+    await refreshNginx()
+    nginxBusy.value = false
+  }
 }
 
 export async function stopService(key: string): Promise<void> {
@@ -200,10 +261,11 @@ export async function initServices(): Promise<void> {
   inited = true
   const saved = await service.services.state()
   tab.value = saved.tab
-  slots.value = {
-    v20: { ...emptySlot(), ...saved.versions.v20 },
-    v11: { ...emptySlot(), ...saved.versions.v11 },
+  const merged = emptySlots()
+  for (const v of PLM_VERSIONS) {
+    merged[v] = { ...emptySlot(), ...saved.versions[v] }
   }
+  slots.value = merged
   version.value = saved.version
 
   service.services.onLog(({ serviceKey, msg, progressive }) =>

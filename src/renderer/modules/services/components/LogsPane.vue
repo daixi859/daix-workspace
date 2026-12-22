@@ -4,7 +4,7 @@ import { nextTick, ref, watch } from 'vue'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSwitch from '@renderer/ui/UiSwitch.vue'
 import UiTag from '@renderer/ui/UiTag.vue'
-import { clearCurrentLogs, currentKey, currentLogs, currentService, running } from '../state'
+import { clearCurrentLogs, compiling, currentKey, currentLogs, currentService, running } from '../state'
 
 const body = ref<HTMLElement>()
 const autoscroll = ref(true)
@@ -30,7 +30,10 @@ watch(currentKey, () => void scrollToEnd())
       <span v-if="currentService" class="svc-log__cmd"
         >{{ currentService.project }} · {{ currentService.cmd }}</span
       >
-      <UiTag v-if="currentService && running.has(currentService.serviceKey)" color="green"
+      <UiTag v-if="currentService && compiling.has(currentService.serviceKey)" color="blue"
+        >编译中</UiTag
+      >
+      <UiTag v-else-if="currentService && running.has(currentService.serviceKey)" color="green"
         >运行中</UiTag
       >
       <UiTag v-else-if="currentService" color="red">已停止</UiTag>

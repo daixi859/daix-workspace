@@ -207,23 +207,26 @@ export interface FillHoursResult {
 
 // ── 服务管理模块 ────────────────────────────────────────
 
-/** PLM 版本：v20 与 v11 两代，各自有项目路径与服务列表；v11 固定用 node 18 启动。 */
-export type PlmVersion = 'v20' | 'v11'
+/** PLM 版本：v20、v11 与 v20 后端；各有独立项目路径与服务列表，v11 固定用 node 18 启动。 */
+export const PLM_VERSIONS = ['v20', 'v11', 'v20-backend'] as const
+export type PlmVersion = (typeof PLM_VERSIONS)[number]
 
-/** 服务实例：项目 package.json 里一个 serve 脚本对应的可启动进程。 */
+/** 服务实例：前端项目 package.json 里的 serve 脚本，或 v20 后端的 Maven 启动模块。 */
 export interface Service {
   version: PlmVersion
-  /** 服务名：serve: 后缀或 --name= 旗标。 */
+  /** 服务名：serve: 后缀、--name= 旗标，或后端仓库的简称。 */
   name: string
-  /** package.json 里的脚本名。 */
+  /** 前端是 package.json 里的脚本名；后端是 backend:<简称>。 */
   key: string
-  /** 启动命令（npm run <key>）。 */
+  /** 启动命令：前端 npm run <key>，后端 Maven spring-boot:run。 */
   cmd: string
-  /** --port= 旗标提取的端口；serve-rpm 固定 8088。 */
+  /** 编译命令（v20 后端的 Maven compile）；前端服务没有。 */
+  compileCmd?: string
+  /** --port= 旗标提取的端口；serve-rpm 固定 8088，后端读本地配置。 */
   port: string
-  /** 所属项目的目录名。 */
+  /** 所属项目的目录名；v20 后端固定为「v20 后端」。 */
   project: string | null
-  /** 项目根目录（正斜杠）。 */
+  /** 项目根目录（正斜杠）；后端是启动模块目录。 */
   projectPath: string
   /** 全局唯一键：项目路径 + 脚本名（+ 服务名）。 */
   serviceKey: string
@@ -265,11 +268,8 @@ export interface ServicesState {
   versions: Record<PlmVersion, PlmVersionState>
 }
 
-/** 按版本配置的 PLM 项目根目录列表。 */
-export interface PlmPaths {
-  v20: string[]
-  v11: string[]
-}
+/** 按版本配置的 PLM 项目根目录列表；v20 后端填各后端仓库的上一级目录。 */
+export type PlmPaths = Record<PlmVersion, string[]>
 
 /** 代理条目：路由 KEY 到目标 URL 的映射；锁定后不随主机切换。 */
 export interface ProxyEntry {

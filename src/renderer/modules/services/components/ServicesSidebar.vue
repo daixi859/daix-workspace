@@ -3,6 +3,8 @@ import UiEmpty from '@renderer/ui/UiEmpty.vue'
 import { Server } from '@lucide/vue'
 import ServiceRow from './ServiceRow.vue'
 import {
+  compileService,
+  compiling,
   currentKey,
   grouped,
   running,
@@ -41,9 +43,11 @@ function onToggleRun(serviceKey: string, isRunning: boolean): void {
         :service="svc"
         :current="svc.serviceKey === currentKey"
         :running="running.has(svc.serviceKey)"
+        :compiling="compiling.has(svc.serviceKey)"
         @select="setCurrent(svc.serviceKey)"
         @toggle-select="toggleSelect(svc)"
         @toggle-run="onToggleRun(svc.serviceKey, running.has(svc.serviceKey))"
+        @compile="void compileService(svc)"
       />
     </template>
   </div>

@@ -1,35 +1,39 @@
 /** PLM 项目路径与模块界面状态的持久化：存 workbench.db 的 app_kv（ADR 0007）。 */
 import { parsePathList } from '@shared/plm-paths'
+import { PLM_VERSIONS } from '@shared/types'
 import type { PlmPaths, PlmVersion, PlmVersionState, ServicesState } from '@shared/types'
 import type { WorkbenchDb } from '../db'
 
 const PATHS_KEY = 'services.paths'
 const STATE_KEY = 'services.state'
 
-const VERSIONS: readonly PlmVersion[] = ['v20', 'v11']
-
 function emptyVersionState(): PlmVersionState {
   return { currentServiceKey: '', selectedServiceKeys: [] }
 }
 
 function defaultPaths(): PlmPaths {
-  return { v20: [], v11: [] }
+  return parsePaths({})
+}
+
+function parsePaths(raw: unknown): PlmPaths {
+  const input = (raw ?? {}) as Partial<Record<PlmVersion, unknown>>
+  const paths = {} as PlmPaths
+  for (const version of PLM_VERSIONS) paths[version] = parsePathList(input[version])
+  return paths
 }
 
 export function loadPaths(db: WorkbenchDb): PlmPaths {
   const raw = db.kvGet(PATHS_KEY)
   if (raw === null) return defaultPaths()
   try {
-    const parsed = JSON.parse(raw) as Partial<PlmPaths>
-    return { v20: parsePathList(parsed.v20), v11: parsePathList(parsed.v11) }
+    return parsePaths(JSON.parse(raw))
   } catch {
     return defaultPaths()
   }
 }
 
 export function savePaths(db: WorkbenchDb, input: unknown): PlmPaths {
-  const raw = (input ?? {}) as Partial<PlmPaths>
-  const paths: PlmPaths = { v20: parsePathList(raw.v20), v11: parsePathList(raw.v11) }
+  const paths = parsePaths(input)
   db.kvSet(PATHS_KEY, JSON.stringify(paths))
   return paths
 }
@@ -49,13 +53,11 @@ export function loadServicesState(db: WorkbenchDb): ServicesState {
       saved = {}
     }
   }
-  const version: PlmVersion = saved.version === 'v11' ? 'v11' : 'v20'
+  const version: PlmVersion = PLM_VERSIONS.find((v) => v === saved.version) ?? 'v20'
   const tab: ServicesState['tab'] = saved.tab === 'proxy' ? 'proxy' : 'logs'
-  const versions: Record<PlmVersion, PlmVersionState> = {
-    v20: emptyVersionState(),
-    v11: emptyVersionState(),
-  }
-  for (const v of VERSIONS) {
+  const versions = {} as Record<PlmVersion, PlmVersionState>
+  for (const v of PLM_VERSIONS) {
+    versions[v] = emptyVersionState()
     const slot = saved.versions?.[v]
     if (!slot) continue
     versions[v] = {

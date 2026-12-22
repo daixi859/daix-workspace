@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { Hammer } from '@lucide/vue'
 import UiCheckbox from '@renderer/ui/UiCheckbox.vue'
+import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSwitch from '@renderer/ui/UiSwitch.vue'
 import type { Service } from '@shared/types'
 
-defineProps<{ service: Service; current: boolean; running: boolean }>()
+defineProps<{ service: Service; current: boolean; running: boolean; compiling: boolean }>()
 
-const emit = defineEmits<{ select: []; toggleSelect: []; toggleRun: [] }>()
+const emit = defineEmits<{ select: []; toggleSelect: []; toggleRun: []; compile: [] }>()
 </script>
 
 <template>
@@ -22,9 +24,20 @@ const emit = defineEmits<{ select: []; toggleSelect: []; toggleRun: [] }>()
     }}</span>
     <span v-if="service.isDuplicate" class="svc-row__dup">重名</span>
     <span v-if="service.port" class="svc-row__port">{{ ':' + service.port }}</span>
+    <UiIconButton
+      v-if="service.compileCmd"
+      :icon="Hammer"
+      :label="'编译 ' + service.name"
+      :title="service.compileCmd"
+      :loading="compiling"
+      :disabled="running || compiling"
+      size="sm"
+      @click.stop="emit('compile')"
+    />
     <UiSwitch
       :model-value="running"
       :label="(running ? '停止 ' : '启动 ') + service.name"
+      :disabled="compiling"
       @update:model-value="emit('toggleRun')"
     />
   </div>

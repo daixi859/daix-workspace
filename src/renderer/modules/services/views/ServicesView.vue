@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Check, Import, Play, RefreshCw, Square } from '@lucide/vue'
 import { onMounted } from 'vue'
+import { PLM_VERSIONS, type PlmVersion } from '@shared/types'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiIconButton from '@renderer/ui/UiIconButton.vue'
 import UiSegmented from '@renderer/ui/UiSegmented.vue'
+import UiSwitch from '@renderer/ui/UiSwitch.vue'
 import Content from '@renderer/shell/components/Content.vue'
 import LogsPane from '../components/LogsPane.vue'
 import ModuleSidebar from '../components/ModuleSidebar.vue'
@@ -11,6 +13,8 @@ import ProxyPane from '../components/ProxyPane.vue'
 import { initProxy, importFromProjects, syncToProjects } from '../proxyState'
 import {
   initServices,
+  nginxBusy,
+  nginxRunning,
   refresh,
   runningCount,
   selectedCount,
@@ -20,6 +24,7 @@ import {
   status,
   switchVersion,
   tab,
+  toggleNginx,
   version,
 } from '../state'
 
@@ -30,6 +35,7 @@ const TAB_OPTIONS = [
 const VERSION_OPTIONS = [
   { value: 'v20', label: 'PLM v20' },
   { value: 'v11', label: 'PLM v11' },
+  { value: 'v20-backend', label: 'v20 后端' },
 ]
 
 onMounted(() => {
@@ -42,7 +48,15 @@ function onTab(value: string): void {
 }
 
 function onVersion(value: string): void {
-  if (value === 'v20' || value === 'v11') void switchVersion(value)
+  if (isPlmVersion(value)) void switchVersion(value)
+}
+
+function isPlmVersion(value: string): value is PlmVersion {
+  return (PLM_VERSIONS as readonly string[]).includes(value)
+}
+
+function onNginx(value: boolean): void {
+  void toggleNginx(value)
 }
 </script>
 
@@ -63,6 +77,19 @@ function onVersion(value: string): void {
           label="PLM 版本"
           @update:model-value="onVersion"
         />
+        <label
+          v-if="version === 'v20-backend'"
+          class="services__nginx"
+          title="启动 / 停止本地 nginx（9000 端口后端映射）"
+        >
+          Nginx
+          <UiSwitch
+            :model-value="nginxRunning"
+            label="Nginx"
+            :disabled="nginxBusy"
+            @update:model-value="onNginx"
+          />
+        </label>
         <span class="content__toolbar-spacer"></span>
         <UiIconButton :icon="RefreshCw" label="刷新服务列表" @click="refresh()" />
         <UiButton variant="danger" :icon="Square" :disabled="runningCount === 0" @click="stopAll()">
@@ -96,6 +123,15 @@ function onVersion(value: string): void {
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   white-space: nowrap;
+}
+.services__nginx {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
 }
 .services__body {
   flex: 1;

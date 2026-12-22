@@ -1,31 +1,42 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { service } from '@renderer/data/service'
 import SettingsSection from '@renderer/shell/components/SettingsSection.vue'
 import { toast } from '@renderer/shell/state'
 import UiButton from '@renderer/ui/UiButton.vue'
 import UiTextarea from '@renderer/ui/UiTextarea.vue'
 import { parsePathList } from '@shared/plm-paths'
-import type { PlmPaths } from '@shared/types'
+import { PLM_VERSIONS } from '@shared/types'
+import type { PlmPaths, PlmVersion } from '@shared/types'
 
-const v20 = ref('')
-const v11 = ref('')
+/** 三个版本的项目路径字段；标题与提示只在表里写一次，保存逻辑同构。 */
+const FIELDS: { version: PlmVersion; title: string; hint: string }[] = [
+  { version: 'v20', title: 'PLM v20 项目路径', hint: '每行一个目录，也可用逗号分隔' },
+  { version: 'v11', title: 'PLM v11 项目路径', hint: 'v11 服务固定用 nvm 里的 node 18 启动' },
+  {
+    version: 'v20-backend',
+    title: 'v20 后端项目路径',
+    hint: '每行一个目录，填各后端仓库的上一级目录（如 D:\\workspace\\plmv21java）',
+  },
+]
+
+const text = reactive<Record<PlmVersion, string>>({ v20: '', v11: '', 'v20-backend': '' })
 const saving = ref(false)
 
 onMounted(async () => {
   const paths = await service.services.paths()
-  v20.value = paths.v20.join('\n')
-  v11.value = paths.v11.join('\n')
+  for (const version of PLM_VERSIONS) text[version] = paths[version].join('\n')
 })
 
 async function save(): Promise<void> {
   saving.value = true
   // 清洗规则单处定义在 @shared/plm-paths，这里只负责把原文交上去
-  const input: PlmPaths = { v20: parsePathList(v20.value), v11: parsePathList(v11.value) }
+  const input = Object.fromEntries(
+    PLM_VERSIONS.map((version) => [version, parsePathList(text[version])]),
+  ) as PlmPaths
   const saved = await service.services.setPaths(input)
   saving.value = false
-  v20.value = saved.v20.join('\n')
-  v11.value = saved.v11.join('\n')
+  for (const version of PLM_VERSIONS) text[version] = saved[version].join('\n')
   toast('已保存，回到服务管理点刷新即可重新扫描', 'success')
 }
 </script>
@@ -33,24 +44,15 @@ async function save(): Promise<void> {
 <template>
   <SettingsSection
     title="服务管理"
-    hint="PLM 项目根目录按版本配置；服务扫描读各目录 package.json 的 serve 脚本，代理同步写到 v20 项目。"
+    hint="PLM 项目根目录按版本配置；前端服务扫 package.json 的 serve 脚本，v20 后端按内置清单识别各后端仓库，代理同步写到 v20 项目。"
   >
-    <div class="settings__row">
+    <div v-for="field in FIELDS" :key="field.version" class="settings__row">
       <div class="settings__row-label">
-        <span class="settings__row-title">PLM v20 项目路径</span>
-        <span class="settings__row-hint">每行一个目录，也可用逗号分隔</span>
+        <span class="settings__row-title">{{ field.title }}</span>
+        <span class="settings__row-hint">{{ field.hint }}</span>
       </div>
       <div class="settings__row-control">
-        <UiTextarea v-model="v20" monospace label="PLM v20 项目路径" />
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="settings__row-label">
-        <span class="settings__row-title">PLM v11 项目路径</span>
-        <span class="settings__row-hint">v11 服务固定用 nvm 里的 node 18 启动</span>
-      </div>
-      <div class="settings__row-control">
-        <UiTextarea v-model="v11" monospace label="PLM v11 项目路径" />
+        <UiTextarea v-model="text[field.version]" monospace :label="field.title" />
       </div>
     </div>
     <div class="settings__row">
