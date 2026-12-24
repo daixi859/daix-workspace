@@ -35,7 +35,8 @@ function previewDir(): string {
 function prepareDir(): Promise<void> {
   if (!prepared) {
     prepared = (async () => {
-      await rm(previewDir(), { recursive: true, force: true })
+      // 上次遗留的文件可能仍被系统阅读器占用：清不掉就留着，别挡本次预览
+      await rm(previewDir(), { recursive: true, force: true }).catch(() => {})
       await mkdir(previewDir(), { recursive: true })
     })()
   }
@@ -164,7 +165,8 @@ export async function openPdfPreview(
       await download(url, file, options.headers)
       if (!(await isPdfFile(file))) throw new IpcError('这个链接返回的不是 PDF 文件')
     } catch (error) {
-      await rm(dir, { recursive: true, force: true })
+      // 清理是善后动作：失败也不能顶替真正的下载错误
+      await rm(dir, { recursive: true, force: true }).catch(() => {})
       throw error
     }
 
@@ -172,7 +174,7 @@ export async function openPdfPreview(
     try {
       win = createPreviewWindow(name, file)
     } catch (error) {
-      await rm(dir, { recursive: true, force: true })
+      await rm(dir, { recursive: true, force: true }).catch(() => {})
       throw error
     }
     // 交给系统阅读器兜底时文件不能马上删：保持到下次启动由 prepareDir 清理
@@ -193,7 +195,7 @@ export async function openPdfPreview(
       const failure = await shell.openPath(file)
       if (failure) {
         keepFile = false
-        await rm(dir, { recursive: true, force: true })
+        await rm(dir, { recursive: true, force: true }).catch(() => {})
         throw new IpcError('无法预览这个 PDF：' + failure)
       }
     }
