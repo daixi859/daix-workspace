@@ -1,0 +1,79 @@
+{
+  "rules": {
+    "no-console": "off"
+  },
+  "overrides": [
+    {
+      "files": ["packages/contracts/**", "packages/host/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["electron", "electron/*"],
+                "message": "契约与宿主是平台底层，不依赖 electron；需要 electron 的能力经组合根注入（ADR 0012）。"
+              },
+              {
+                "group": ["@workbench/shell", "@workbench/shell/*"],
+                "message": "依赖方向是 contracts ← host ← 组合根，底层包不得反向依赖外壳。"
+              },
+              {
+                "group": ["@workbench/module-*", "@workbench/module-*/*"],
+                "message": "底层包不得依赖任何业务模块（ADR 0012）。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/shell/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["electron", "electron/*"],
+                "message": "外壳包不依赖 electron；窗口能力由组合根注入（ADR 0012）。"
+              },
+              {
+                "group": ["@workbench/module-*", "@workbench/module-*/*"],
+                "message": "外壳不认识任何具体模块：清单由 src/renderer/modules.ts 经 registerModules 交进来（ADR 0012）。"
+              },
+              {
+                "group": ["@renderer/*", "@main/*"],
+                "message": "外壳包不得引用组合根的应用代码；需要的东西下沉到本包（ADR 0012）。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/module-*/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["electron", "electron/*"],
+                "message": "模块包不依赖 electron；加密与窗口这类能力由组合根经 DataServiceDeps 注入（ADR 0012）。"
+              },
+              {
+                "group": ["@renderer/*", "@main/*"],
+                "message": "模块包不得引用组合根的应用代码（ADR 0012）。"
+              },
+              {
+                "group": ["@workbench/module-*", "@workbench/module-*/*"],
+                "message": "模块之间零 import：跨模块数据从实体缓存读、改数走数据服务（ADR 0003、0012）。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

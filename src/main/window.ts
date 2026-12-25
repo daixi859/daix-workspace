@@ -1,9 +1,9 @@
 import { BrowserWindow, nativeTheme, screen, shell } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { THEME_BACKGROUND, type Appearance } from '@shared/appearance'
-import { eventChannel } from '@shared/ipc'
-import type { WorkbenchDb } from './db'
+import { THEME_BACKGROUND, type Appearance } from '@workbench/contracts/appearance'
+import { eventChannel } from '@workbench/contracts/ipc'
+import type { WorkbenchDb } from '@workbench/host/db'
 import { resourcePath } from './paths'
 import type { Settings } from './settings'
 

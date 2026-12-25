@@ -1,0 +1,24 @@
+{
+  "name": "@workbench/module-crm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CRM 模块：迭代任务、工时登记与钉钉加班统计",
+  "type": "module",
+  "exports": {
+    ".": "./src/renderer/index.ts",
+    "./host": "./src/host/index.ts",
+    "./host/*": "./src/host/*.ts",
+    "./renderer/*": "./src/renderer/*.ts",
+    "./renderer/components/*": "./src/renderer/components/*"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@workbench/contracts": "workspace:*",
+    "@workbench/host": "workspace:*",
+    "@workbench/shell": "workspace:*",
+    "vue": "catalog:"
+  }
+}

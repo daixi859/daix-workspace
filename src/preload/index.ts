@@ -1,7 +1,7 @@
 /** 预加载脚本：按主进程给的能力清单现拼 window.workbench，不暴露 ipcRenderer。 */
 import { contextBridge, ipcRenderer } from 'electron'
-import type { InitialState } from '@shared/appearance'
-import { BOOTSTRAP, channel, eventChannel, isEvent } from '@shared/ipc'
+import type { InitialState } from '@workbench/contracts/appearance'
+import { BOOTSTRAP, channel, eventChannel, isEvent } from '@workbench/contracts/ipc'
 
 type Manifest = Record<string, string[]>
 

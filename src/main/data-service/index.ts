@@ -1,18 +1,23 @@
-/** 数据服务的唯一声明：命名空间即主进程里的服务类，渲染侧类型从这里推出来。 */
-import type { InitialState } from '@shared/appearance'
-import type { IsEventMethod } from '@shared/ipc'
-import type { WorkbenchDb } from '../db'
+/**
+ * 数据服务的组合根：命名空间即服务类，服务类分散在各包的 host 入口。
+ * 渲染侧的类型不再从这里推（ADR 0012 的声明合并），这里只负责装配。
+ */
+import type { WorkbenchDb } from '@workbench/host/db'
+import type { Emit } from '@workbench/host/emit'
 import type { Settings } from '../settings'
-import type { Store } from '../store'
+import { DocumentsService, TagsService, type Store } from '@workbench/module-docs/host'
+import { CrmService, type CrmCapabilities } from '@workbench/module-crm/host'
+import { PlmService, ProxyService } from '@workbench/module-services/host'
+import { CommunityService, type CommunityCapabilities } from '@workbench/module-community/host'
 import { AppService } from './app.service'
-import { CommunityService } from './community.service'
-import { CrmService } from './crm.service'
-import { DocumentsService, TagsService } from './documents.service'
-import type { Emit } from './emit'
-import { PlmService } from './plm.service'
-import { ProxyService } from './proxy.service'
 import { AppearanceService, ModulesService, OverviewService } from './shell.service'
 import { WindowService } from './window.service'
+
+/** 需要 electron 的能力：由 index.ts 实现，模块包只声明接口（ADR 0012）。 */
+export interface DataServiceCapabilities {
+  crm: CrmCapabilities
+  community: CommunityCapabilities
+}
 
 export interface DataServiceDeps {
   store: Store
@@ -20,11 +25,12 @@ export interface DataServiceDeps {
   db: WorkbenchDb
   /** 按命名空间绑定的事件发送器：services → services:event:*。 */
   emit: (ns: string) => Emit
+  capabilities: DataServiceCapabilities
 }
 
 /** 建一次数据服务：每个命名空间一个类，方法名即通道名。 */
 export function createDataService(deps: DataServiceDeps) {
-  const { settings, db } = deps
+  const { settings, db, capabilities } = deps
   return {
     app: new AppService(deps.store),
     appearance: new AppearanceService(settings),
@@ -32,31 +38,12 @@ export function createDataService(deps: DataServiceDeps) {
     overview: new OverviewService(settings),
     documents: new DocumentsService(deps.store),
     tags: new TagsService(deps.store),
-    crm: new CrmService(db),
+    crm: new CrmService(db, capabilities.crm),
     services: new PlmService(deps.emit('services'), db),
     proxy: new ProxyService(db),
-    community: new CommunityService(deps.emit('community'), db),
+    community: new CommunityService(deps.emit('community'), db, capabilities.community),
     window: new WindowService(),
   }
 }
 
 export type DataService = ReturnType<typeof createDataService>
-
-/**
- * 渲染侧看到的一个命名空间：公共方法经 invoke 走一趟，返回值一律变成 Promise；
- * on* 是订阅，原样保留（返回取消函数）。private / # 成员不进 keyof，自然被滤掉。
- */
-type Surface<T> = {
-  [K in keyof T]: K extends string
-    ? IsEventMethod<K> extends true
-      ? T[K]
-      : T[K] extends (...args: infer A) => infer R
-        ? (...args: A) => Promise<Awaited<R>>
-        : T[K]
-    : T[K]
-}
-
-/** 渲染进程看到的能力面：命名空间与方法都从上面的类推出来，没有第二份声明。 */
-export type WorkbenchSurface = { platform: string; initial: InitialState } & {
-  [N in keyof DataService]: Surface<DataService[N]>
-}

@@ -1,7 +1,7 @@
 /** 唯一的注册点：通道名由命名空间与方法名现算，方法签名由服务类承担。 */
 import { ipcMain } from 'electron'
-import type { InitialState } from '@shared/appearance'
-import { BOOTSTRAP, channel, isEvent } from '@shared/ipc'
+import type { InitialState } from '@workbench/contracts/appearance'
+import { BOOTSTRAP, channel, isEvent } from '@workbench/contracts/ipc'
 import type { DataService } from '../data-service'
 import { manifestOf, methodNames } from './manifest'
 

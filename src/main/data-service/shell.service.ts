@@ -1,5 +1,5 @@
 /** 外壳设置：外观、模块开关与概览定制的写入口。 */
-import type { Appearance, ModulesState, OverviewState } from '@shared/appearance'
+import type { Appearance, ModulesState, OverviewState } from '@workbench/contracts/appearance'
 import type { Settings } from '../settings'
 import { applyAppearance } from '../window'
 

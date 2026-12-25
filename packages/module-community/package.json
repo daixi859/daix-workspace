@@ -1,0 +1,25 @@
+{
+  "name": "@workbench/module-community",
+  "version": "0.1.0",
+  "private": true,
+  "description": "里海的朋友们模块：归档并浏览社群动态，对社群只读",
+  "type": "module",
+  "exports": {
+    ".": "./src/renderer/index.ts",
+    "./host": "./src/host/index.ts",
+    "./host/*": "./src/host/*.ts",
+    "./renderer/*": "./src/renderer/*.ts",
+    "./renderer/components/*": "./src/renderer/components/*",
+    "./styles": "./src/renderer/community.css"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@workbench/contracts": "workspace:*",
+    "@workbench/host": "workspace:*",
+    "@workbench/shell": "workspace:*",
+    "vue": "catalog:"
+  }
+}

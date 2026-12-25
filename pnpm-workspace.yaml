@@ -1,12 +1,26 @@
 # electron 45 起已取消包内 postinstall，改为懒加载下载（require('electron') 时触发）。
-# 但 electron-vite 只读 path.txt，读不到就报 "Electron uninstall"，不会触发该懒加载。
+# 但 electron-vite 只读 path.txt，读不到就报 "Electron Uninstall"，不会触发该懒加载。
 # 因此由根 package.json 的 postinstall（install-electron）负责下载运行时二进制。
-# 此处保留 electron 条目，以兼容降级到仍带安装脚本的旧版本。
+# pnpm 11 起构建白名单叫 allowBuilds（旧名 onlyBuiltDependencies 已被忽略），见 ADR 0012。
 packages:
   - '.'
+  - 'packages/*'
 
-onlyBuiltDependencies:
-  - electron
+# 第三方版本只有一份真相：各包写 "vue": "catalog:"，不各写版本号。
+# 多包下出现两份 vue 实例会让响应式跨实例失效（ADR 0012）。
+catalog:
+  vue: 3.5.47
+  vue-router: 5.6.1
+  '@lucide/vue': 1.89.0
+  '@fontsource-variable/inter': 5.3.1
+  markdown-it: 15.0.3
+  '@types/markdown-it': 14.2.0
+
+allowBuilds:
+  # electron@45 的 package.json 没有安装脚本；二进制仍由根 postinstall 下载。
+  electron: true
+  # electron-builder 的依赖链会在这里被忽略构建；显式声明，避免 strictDepBuilds 让安装硬失败。
+  electron-winstaller: false
 
 # vite 8.4.2 与 @lucide/vue 1.89.0 发布于 2026-12-08，落在 pnpm 11 的最小发布时长策略之内。
 # 这两条是 pnpm 首次安装时自动写入的；去掉它们需要改用前一个版本。

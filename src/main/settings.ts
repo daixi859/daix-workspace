@@ -1,7 +1,6 @@
 /** 外观、模块与概览的持久化：存 workbench.db 的 app_kv，建窗前同步读出。 */
 import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
-import { app } from 'electron'
 import {
   DEFAULT_APPEARANCE,
   DEFAULT_MODULES,
@@ -14,8 +13,8 @@ import {
   type LayoutState,
   type ModulesState,
   type OverviewState,
-} from '@shared/appearance'
-import type { WorkbenchDb } from './db'
+} from '@workbench/contracts/appearance'
+import type { WorkbenchDb } from '@workbench/host/db'
 
 interface Persisted {
   version: 1
@@ -30,7 +29,11 @@ const KEY = 'settings'
 export class Settings {
   private state: Persisted
 
-  constructor(private readonly db: WorkbenchDb) {
+  /** userData 路径由组合根注入：本类不 import electron（ADR 0011、ADR 0012）。 */
+  constructor(
+    private readonly db: WorkbenchDb,
+    private readonly userDataDir: string,
+  ) {
     this.state = this.load()
   }
 
@@ -62,7 +65,7 @@ export class Settings {
 
   /** 首次启动：旧版 settings.json 迁进 app_kv，成功后删除旧文件。 */
   private importLegacyJson(): Persisted | null {
-    const file = join(app.getPath('userData'), 'settings.json')
+    const file = join(this.userDataDir, 'settings.json')
     if (!existsSync(file)) return null
     try {
       const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<Persisted>

@@ -1,12 +1,14 @@
 import { app } from 'electron'
 import { join } from 'node:path'
 import { createDataService } from './data-service'
-import { openWorkbenchDb, type WorkbenchDb } from './db'
+import { openWorkbenchDb, type WorkbenchDb } from '@workbench/host/db'
 import { createEmit } from './ipc/emit'
 import { registerIpc } from './ipc/register'
+import { MIGRATIONS } from './migrations'
 import { Settings } from './settings'
-import { Store } from './store'
-import { cleanupPdfPreviews } from './pdf-preview'
+import { Store } from '@workbench/module-docs/host'
+import { decryptSecret, encryptSecret } from './lib/secrets'
+import { cleanupPdfPreviews, openPdfPreview } from './pdf-preview'
 import { createTray, destroyTray } from './tray'
 import { createMainWindow, getMainWindow, markQuitting } from './window'
 
@@ -41,11 +43,23 @@ if (!hasLock) {
   })
 
   void app.whenReady().then(() => {
-    const db = openWorkbenchDb(join(app.getPath('userData'), 'workbench.db'))
-    const settings = new Settings(db)
-    const store = new Store(db)
+    const userData = app.getPath('userData')
+    const db = openWorkbenchDb(join(userData, 'workbench.db'), MIGRATIONS)
+    const settings = new Settings(db, userData)
+    const store = new Store(db, userData)
     context = { db, settings }
-    const api = createDataService({ store, settings, db, emit: createEmit })
+    // 需要 electron 的能力在应用侧实现，按接口交给模块包（ADR 0012）
+    const secrets = { encryptSecret, decryptSecret }
+    const api = createDataService({
+      store,
+      settings,
+      db,
+      emit: createEmit,
+      capabilities: {
+        crm: secrets,
+        community: { ...secrets, openPdfPreview },
+      },
+    })
     registerIpc(api, () => settings.initial())
     createMainWindow(db, settings)
     createTray(showMainWindow)

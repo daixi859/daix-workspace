@@ -49,11 +49,12 @@ pnpm format      # prettier
 pnpm smoke       # 驱动真实窗口做一次功能冒烟（新建文档、切主题、禁用模块、窗口尺寸持久化、重启后仍在）
 ```
 
-### 环境相关的三件事
+### 环境相关的四件事
 
 1. **`ELECTRON_RUN_AS_NODE=1`**：这台机器的终端里带着这个变量，Electron 会以纯 Node 运行、窗口起不来。`pnpm dev` 走的是 `scripts/dev.mjs`，会在启动前清掉它。自己写启动脚本时注意同样处理。
 2. **`.npmrc` 指向 npmmirror**：从这台机器直连 registry.npmjs.org 下载大包只有 100 KB/s 上下，pnpm 会超时失败（rolldown 原生包、oxlint 二进制都卡在这里）。项目里的 `.npmrc` 换成了阿里云镜像；`pnpm-lock.yaml` 里只有 integrity 哈希、没有镜像地址，所以换回官方源也能装。不想要镜像时删掉这个文件即可。
-3. **`pnpm-workspace.yaml`**：pnpm 11 把设置从 package.json 挪到了这里。里面放了 `onlyBuiltDependencies: [electron]`（否则 Electron 的安装脚本不跑，拿不到运行时二进制）和两条 `minimumReleaseAgeExclude`（vite 8.4.2 与 @lucide/vue 1.89.0 发布不足一天，撞上 pnpm 的最小发布时长策略；pnpm 首次安装时自动写入）。
+3. **`pnpm-workspace.yaml`**：pnpm 11 把设置从 package.json 挪到了这里。里面放了 `allowBuilds`（构建白名单，pnpm 11 起 `onlyBuiltDependencies` 已被忽略；electron 的二进制仍由根 `postinstall` 下载）和两条 `minimumReleaseAgeExclude`（vite 8.4.2 与 @lucide/vue 1.89.0 发布不足一天，撞上 pnpm 的最小发布时长策略；pnpm 首次安装时自动写入）。
+4. **`@workbench/*` 在 `devDependencies` 里**：它们是工作区源码包，`exports` 直指 `src/*.ts`，没有构建步骤（ADR 0012）。放在 `dependencies` 里会被 electron-vite 的 `externalizeDepsPlugin` 外部化，打出来的 `out/main/index.js` 变成 `require('@workbench/host')`，而安装包里没有 `node_modules`，运行即报 `MODULE_NOT_FOUND`。
 
 ### 为什么不是 TS 7
 
@@ -80,27 +81,41 @@ pnpm dist:dir   # 只解出免安装目录 dist/win-unpacked，用来快速验�
 ## 目录结构
 
 ```
+packages/
+├─ contracts/      契约：领域类型、通道规则、外观、树与日期等纯函数、能力面声明位（无实现依赖）
+├─ host/           宿主：主进程平台底层（WorkbenchDb 接口、openWorkbenchDb、Emit、结果信封、JSON 取值）
+├─ shell/          外壳：设计变量与基础样式、界面组件、模块页骨架、外壳状态、数据入口，
+│                  以及概览与设置两个 locked 模块
+│  └─ src/
+│     ├─ styles/       设计变量（primitive → semantic → component）与基础样式
+│     ├─ ui/           手写的界面组件（菜单与弹层用平台原生能力）
+│     ├─ shell/        标题栏、导航栏、模块页内容区、有序视图、注册表、路由工厂、外壳状态
+│     ├─ data/         数据服务客户端、实体缓存（全仓唯一直接碰 window.workbench 的目录）
+│     ├─ composables/  界面通用组合式函数
+│     └─ modules/      概览与设置（locked，随外壳走）
+├─ module-docs/     文档：renderer（文档树、四张概览卡）+ host（Store、Documents/Tags 服务、演示数据、建表 DDL）
+├─ module-crm/      CRM：renderer（任务、工时、加班）+ host（CrmService）
+├─ module-services/ 服务管理：renderer（服务、日志、代理）+ host（PlmService、ProxyService、nginx 与 PLM 配置）
+└─ module-community/ 里海的朋友们：renderer（动态流、评论、拉取，含专属设计变量）+ host（CommunityService、归档 DDL）
 src/
-├─ main/            主进程：窗口、设置、SQLite 存储、数据服务
-│  ├─ index.ts      应用生命周期
+├─ main/            组合根：窗口、托盘、PDF 预览、IPC 注册、迁移清单、装配数据服务
+│  ├─ index.ts      应用生命周期：开库、注入依赖与能力、注册服务
 │  ├─ window.ts     无边框窗口、系统主题同步、窗口状态持久化
-│  ├─ db.ts         workbench.db 的开库、迁移与 app_kv
-│  ├─ store.ts      数据存储：文档与标签的读写（SQLite 实现）
+│  ├─ migrations.ts 迁移清单（序号是唯一真相，DDL 由各包给出）
 │  ├─ settings.ts   外观与模块开关（存 app_kv）
-│  ├─ seed.ts       演示数据（文档树 + 标签）
-│  ├─ data-service/ 数据服务：一个命名空间一个类，公共方法即 IPC 面（app、appearance、modules、overview、documents、tags、crm、services、proxy、community、window）
+│  ├─ data-service/ 装配点：把各包 host 入口的服务类组成命名空间（app、appearance、modules、overview、window 在这里；其余来自模块包）
 │  ├─ ipc/          从服务类现算通道名并注册 handler；事件发送器
-│  └─ lib/          服务共用的工具：日期、加密、JSON 取值、结果信封、PLM 与社群配置
+│  └─ lib/          需要 electron 的应用侧能力：加密、PDF 预览窗口
 ├─ preload/         按主进程给的方法清单现拼 window.workbench
-├─ shared/          主进程、预加载、渲染进程共用的类型与通道规则
 └─ renderer/
-   ├─ styles/       设计变量（primitive → semantic → component）与基础样式
-   ├─ shell/        外壳：标题栏、导航栏、模块页内容区（侧边栏/检查器/状态栏）、有序视图、注册表
-   ├─ ui/           手写的界面组件（菜单与弹层用平台原生能力）
-   ├─ data/         数据服务、实体缓存、派生选择器
-   ├─ modules/      概览、CRM、文档、服务管理、里海的朋友们、设置六个模块，每个模块有自己的 manifest
-   └─ lib/          日期、文本等小工具
+   ├─ main.ts       组合根：登记模块清单、建路由、挂载应用
+   ├─ modules.ts    模块清单的收集处（新增模块在这里加一行）
+   ├─ surface.ts    本应用的三个命名空间挂到能力面上（模块的由各包 host 入口声明）
+   ├─ App.vue       外壳组件
+   └─ lib/          文本等小工具（日期工具已移入 contracts）
 ```
+
+多包结构见 [ADR 0012](docs/adr/0012-pnpm-workspace-packages.md)：包边界即概念边界，渲染侧依赖方向是 `contracts ← shell ← module-*`，模块之间仍然零 import。**外壳不再 import 任何模块**——清单由 `src/renderer/modules.ts` 经 `registerModules` 交进去，路由是 `createAppRouter()` 现建的。四个业务模块各自成包，各带 `renderer` 与 `host` 两个入口；需要 electron 的能力（加密、PDF 预览窗口）由组合根实现并注入，包本身不碰 electron。第三方依赖版本统一在 `pnpm-workspace.yaml` 的 `catalog:` 里，各包写 `"vue": "catalog:"`。
 
 ## 持久化
 
@@ -201,3 +216,4 @@ CRM 的远端只读数据（迭代任务、加班、未提交登记）在会话�
   - [0009 IPC 边界只传纯数据](docs/adr/0009-ipc-plain-data.md)
   - [0010 一个命名空间一个服务类](docs/adr/0010-data-service-classes.md)
   - [0011 库句柄显式注入](docs/adr/0011-db-explicit-handle.md)
+  - [0012 拆成 pnpm 工作区多包](docs/adr/0012-pnpm-workspace-packages.md)

@@ -1,0 +1,17 @@
+{
+  "name": "@workbench/host",
+  "version": "0.1.0",
+  "private": true,
+  "description": "宿主：主进程平台底层（库句柄、迁移、事件发射、结果信封）",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@workbench/contracts": "workspace:*"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\""
+  }
+}

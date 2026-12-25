@@ -1,8 +1,8 @@
 /** 应用级能力：快照、版本信息、外部链接。 */
 import { app, shell } from 'electron'
 import { join } from 'node:path'
-import type { AppInfo, Snapshot } from '@shared/types'
-import type { Store } from '../store'
+import type { AppInfo, Snapshot } from '@workbench/contracts/types'
+import type { Store } from '@workbench/module-docs/host'
 
 export class AppService {
   constructor(private readonly store: Store) {}

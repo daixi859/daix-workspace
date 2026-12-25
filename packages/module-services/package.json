@@ -1,0 +1,24 @@
+{
+  "name": "@workbench/module-services",
+  "version": "0.1.0",
+  "private": true,
+  "description": "服务管理模块：扫描 PLM 服务实例、编译与启停进程、看日志、维护代理配置",
+  "type": "module",
+  "exports": {
+    ".": "./src/renderer/index.ts",
+    "./host": "./src/host/index.ts",
+    "./host/*": "./src/host/*.ts",
+    "./renderer/*": "./src/renderer/*.ts",
+    "./renderer/components/*": "./src/renderer/components/*"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@workbench/contracts": "workspace:*",
+    "@workbench/host": "workspace:*",
+    "@workbench/shell": "workspace:*",
+    "vue": "catalog:"
+  }
+}

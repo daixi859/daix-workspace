@@ -1,0 +1,10 @@
+/** 契约包入口：包之间唯一的公共依赖。深路径仍可直接取（exports 的 "./*"）。 */
+export * from './types.ts'
+export * from './ipc.ts'
+export * from './surface.ts'
+export * from './appearance.ts'
+export * from './tree.ts'
+export * from './log.ts'
+export * from './date.ts'
+export * from './plm-paths.ts'
+export * from './proxy.ts'

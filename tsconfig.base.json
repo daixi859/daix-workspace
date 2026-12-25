@@ -13,6 +13,9 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "resolveJsonModule": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    // 包内相对 import 写完整 .ts 扩展名：Node 原生跑 TS 时 ESM 解析要求带扩展名，
+    // 而 Vite 与 vue-tsc 都能接受（ADR 0012 的可测性目标）。
+    "allowImportingTsExtensions": true
   }
 }

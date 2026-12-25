@@ -6,9 +6,13 @@
     "jsx": "preserve",
     "paths": {
       "@renderer/*": ["./src/renderer/*"],
-      "@shared/*": ["./src/shared/*"],
       "@main/*": ["./src/main/*"]
     }
   },
-  "include": ["src/renderer/**/*.ts", "src/renderer/**/*.vue", "src/shared/**/*.ts"]
+  "include": [
+    "src/renderer/**/*.ts",
+    "src/renderer/**/*.vue",
+    "packages/**/*.ts",
+    "packages/**/*.vue"
+  ]
 }

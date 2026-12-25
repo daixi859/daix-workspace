@@ -1,0 +1,29 @@
+{
+  "name": "@workbench/module-docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "文档模块：Markdown 文档树与全工作台共享的标签",
+  "type": "module",
+  "exports": {
+    ".": "./src/renderer/index.ts",
+    "./host": "./src/host/index.ts",
+    "./host/*": "./src/host/*.ts",
+    "./renderer/*": "./src/renderer/*.ts",
+    "./renderer/components/*": "./src/renderer/components/*"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@workbench/contracts": "workspace:*",
+    "@workbench/host": "workspace:*",
+    "@workbench/shell": "workspace:*",
+    "markdown-it": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "catalog:"
+  }
+}

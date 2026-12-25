@@ -1,0 +1,34 @@
+{
+  "name": "@workbench/shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "外壳：设计变量、界面组件、模块页骨架、外壳状态、数据入口、概览与设置两个 locked 模块",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./data/*": "./src/data/*.ts",
+    "./shell/*": "./src/shell/*.ts",
+    "./shell/components/*": "./src/shell/components/*",
+    "./ui/*.vue": "./src/ui/*.vue",
+    "./ui/*": "./src/ui/*.ts",
+    "./styles/*": "./src/styles/*",
+    "./composables/*": "./src/composables/*.ts",
+    "./modules": "./src/modules/index.ts",
+    "./modules/*": "./src/modules/*",
+    "./lib/*": "./src/lib/*.ts"
+  },
+  "dependencies": {
+    "@workbench/contracts": "workspace:*",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "@lucide/vue": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "markdown-it": "catalog:"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "catalog:"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\""
+  }
+}
