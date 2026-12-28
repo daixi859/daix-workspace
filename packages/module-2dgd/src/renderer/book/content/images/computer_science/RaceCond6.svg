@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44cm" height="17cm" viewBox="332 93 862 338"><path d="M333.83 94.72h250v336h-250z" style="fill:#d8e5e5"/><path d="M333.83 94.72h250v336h-250z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="430.384" y="119.717" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="430.384" y="119.717">Thread 1</tspan>
+    </text><path d="M412.33 318.72h93v75h-93z" style="fill:#d8e5e5"/><path d="M412.33 318.72h93v75h-93z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="439.108" y="338.216" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="439.108" y="338.216">Result</tspan>
+    </text><path d="M412.33 167.32h93v102.4h-93z" style="fill:#d8e5e5"/><path d="M412.33 167.32h93v102.4h-93z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="458.834" y="186.517" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="458.834" y="186.517">Copy of</tspan>
+      <tspan x="458.834" y="202.517">Variable</tspan>
+    </text><path d="M706 221.72h91v82h-91z" style="fill:#fff"/><path d="M706 221.72h91v82h-91z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="728.5" y="241.716" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="728.5" y="241.716">Variable</tspan>
+  </text><path d="M943.73 94.72h250v336h-250z" style="fill:#d8e5e5"/><path d="M943.73 94.72h250v336h-250z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M1022.23 318.72h93v75h-93z" style="fill:#d8e5e5"/><path d="M1022.23 318.72h93v75h-93z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1049.01" y="338.216" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1049.01" y="338.216">Result</tspan>
+    </text><path d="M1022.23 167.32h93v102.4h-93z" style="fill:#d8e5e5"/><path d="M1022.23 167.32h93v102.4h-93z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1068.73" y="186.517" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1068.73" y="186.517">Copy of</tspan>
+      <tspan x="1068.73" y="202.517">Variable</tspan>
+    </text><text x="1040.28" y="117.717" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1040.28" y="117.717">Thread 2</tspan>
+    </text><text x="449.734" y="246.952" font-size="33.867" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="449.734" y="246.952">1</tspan>
+  </text><text x="449.734" y="374.952" font-size="33.867" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="449.734" y="374.952">2</tspan>
+  </text><text x="1057.73" y="246.952" font-size="33.867" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1057.73" y="246.952">1</tspan>
+  </text><text x="1059.73" y="377.952" font-size="33.867" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1059.73" y="377.952">2</tspan>
+  </text><text x="742.634" y="280.552" font-size="33.867" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="742.634" y="280.552">2</tspan>
+  </text><text x="458.834" y="417.716" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="458.834" y="417.716">Terminated</tspan>
+  </text><text x="1070.3" y="417.282" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1070.3" y="417.282">Terminated</tspan>
+  </text></svg>

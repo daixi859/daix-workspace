@@ -2,6 +2,7 @@ import '@fontsource-variable/inter'
 import '@workbench/shell/styles/index.css'
 // 模块专属的组件变量：@layer 顺序由 shell 唯一给出，这里只是把模块那一层拼进来（ADR 0012）
 import '@workbench/module-community/styles'
+import '@workbench/module-2dgd/styles'
 
 import { createApp } from 'vue'
 import App from '@renderer/App.vue'

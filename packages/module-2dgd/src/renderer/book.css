@@ -1,0 +1,16 @@
+/* KaTeX 的排版规则与字体；少了它 MathML 与 HTML 两份输出会同时显示。 */
+@import 'katex/dist/katex.min.css';
+
+/* 2D 游戏开发模块的组件变量：排版宽度、插图纸面与代码块高度。
+   只放变量，样式在组件的全局 <style> 里；层序由外壳唯一给出（ADR 0012）。 */
+@layer tokens.component {
+  :root {
+    /* 阅读栏：一行别超过 ~40 个汉字 */
+    --book-reading-w: 72ch;
+    --book-figure-bg: var(--neutral-0);
+    --book-figure-pad: var(--space-5);
+    --book-figure-max-h: 420px;
+    --book-code-max-h: 420px;
+    --book-toc-indent: var(--space-7);
+  }
+}

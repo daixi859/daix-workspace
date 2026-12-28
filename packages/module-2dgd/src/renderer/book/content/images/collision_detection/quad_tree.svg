@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18cm" height="10cm" viewBox="212 102 344 195"><path d="M360 135h40v38h-40z" style="fill:#fff"/><path d="M360 135h40v38h-40z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="380" y="159.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="380" y="159.683">5</tspan>
+      </text><path d="M213.83 237h42.35v38h-42.35z" style="fill:#fff"/><path d="M213.83 237h42.35v38h-42.35z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="235.001" y="261.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="235.001" y="261.683">1,2</tspan>
+      </text><path d="M315.06 237h40v38h-40z" style="fill:#fff"/><path d="M315.06 237h40v38h-40z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="335.058" y="261.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="335.058" y="261.683">3</tspan>
+      </text><path d="M413.94 237h40v38h-40z" style="fill:#fff"/><path d="M413.94 237h40v38h-40z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="433.942" y="261.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="433.942" y="261.683">4</tspan>
+      </text><path d="M512.83 237h42.35v38h-42.35z" style="fill:#fff"/><path d="M512.83 237h42.35v38h-42.35z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="534.001" y="261.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="534.001" y="261.683">6,7</tspan>
+      </text><path d="M380 174.01v31.5H235V226" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m230 226 5 10 5-10z" style="fill:#000"/><path d="m230 226 5 10 5-10zm150-53v32h-44.94v21" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m330.06 226 5 10 5-10z" style="fill:#000"/><path d="m330.06 226 5 10 5-10zM380 173v32h53.94v21" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m428.94 226 5 10 5-10z" style="fill:#000"/><path d="m428.94 226 5 10 5-10zM380 173v32h154v21" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m529 226 5 10 5-10z" style="fill:#000"/><path d="m529 226 5 10 5-10z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="366" y="116" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="366" y="116">Root</tspan>
+    </text><text x="228" y="293" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="228" y="293">A</tspan>
+    </text><text x="328.336" y="293" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="328.336" y="293">B</tspan>
+    </text><text x="429.092" y="293" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="429.092" y="293">C</tspan>
+    </text><text x="530" y="293" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="530" y="293">D</tspan>
+    </text></svg>

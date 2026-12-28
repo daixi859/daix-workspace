@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="27cm" height="22cm" viewBox="503 102 535 436"><path d="M670 202h367v61H670z" style="fill:#fff"/><path d="M743.4 202v61m73.4-61v61m73.4-61v61m73.4-61v61" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M670 202h367v61H670z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="702" y="238" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="702" y="238">1</tspan>
+  </text><text x="776.1" y="238.5" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="776.1" y="238.5">5</tspan>
+  </text><text x="510" y="240" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="510" y="240">Array</tspan>
+  </text><text x="802.9" y="119.27" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="802.9" y="119.27">Stack Pointer</tspan>
+  </text><path d="M853 127v46" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m848 173 5 10 5-10z" style="fill:#000"/><path d="m848 173 5 10 5-10z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M673 365.8h107v66H673z" style="fill:#fff"/><path d="M726.5 365.8v66" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M673 365.8h107v66H673z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M846.9 365.8h107v66h-107z" style="fill:#fff"/><path d="M900.4 365.8v66" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M846.9 365.8h107v66h-107z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="503.9" y="403.27" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="503.9" y="403.27">Linked List</tspan>
+  </text><text x="667.9" y="533.27" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="667.9" y="533.27">Stack Pointer</tspan>
+  </text><path d="m717 499 7.96-56.3" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m729.91 443.4-3.55-10.61-6.35 9.2z" style="fill:#000"/><path d="m729.91 443.4-3.55-10.61-6.35 9.2zm23.34-44.6h82.65" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m835.9 403.8 10-5-10-5z" style="fill:#000"/><path d="m835.9 403.8 10-5-10-5z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="869.9" y="404.27" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="869.9" y="404.27">1</tspan>
+  </text><text x="695.75" y="404.8" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="695.75" y="404.8">5</tspan>
+  </text></svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="35cm" height="22cm" viewBox="721 36 689 424"><path d="M732.15 331h81.7v38h-81.7z" style="fill:#fff"/><path d="M732.15 331h81.7v38h-81.7z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="773" y="355.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="773" y="355.683">Patrolling</tspan>
+    </text><path d="M1027.8 166h52.4v38h-52.4z" style="fill:#fff"/><path d="M1027.8 166h52.4v38h-52.4z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1054" y="190.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1054" y="190.683">Alert</tspan>
+    </text><path d="M1345.57 319h62.85v38h-62.85z" style="fill:#fff"/><path d="M1345.57 319h62.85v38h-62.85z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1377" y="343.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1377" y="343.683">Attack</tspan>
+    </text><path d="M783.14 373.26A732.5 732.5 0 0 0 1377 357" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m785.08 368.74-11.16.65 7.22 8.54z" style="fill:#000"/><path d="m785.08 368.74-11.16.65 7.22 8.54z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1010" y="456" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1010" y="456">Enemy Dead</tspan>
+  </text><text x="1291" y="225" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1291" y="225">Lost Sight of Enemy</tspan>
+  </text><path d="M1377 319a369.7 369.7 0 0 0-285.81-134.19" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1091.03 179.65-9.83 5.32 10.15 4.68z" style="fill:#000"/><path d="m1091.03 179.65-9.83 5.32 10.15 4.68zm-74.16 6.53A353.2 353.2 0 0 0 773 331" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1017.3 190.99 9.5-5.9-10.41-4.06z" style="fill:#000"/><path d="m1017.3 190.99 9.5-5.9-10.41-4.06z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="856" y="203" font-size="12.8" style="fill:#000;text-anchor:end;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="856" y="203">Noise Heard</tspan>
+    <tspan x="856" y="219">Partial enemy sighting</tspan>
+  </text><path d="M824.77 339.21A342.2 342.2 0 0 0 1054 204" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m824.29 334.41-9.44 5.99 10.45 3.96z" style="fill:#000"/><path d="m824.29 334.41-9.44 5.99 10.45 3.96z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="917" y="330" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="917" y="330">No sighting</tspan>
+    <tspan x="917" y="346">within 10 seconds</tspan>
+  </text><path d="M1078.76 204.97a670 670 0 0 0 256.08 121.12" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1333.77 331.07 10.83-2.78-8.72-7z" style="fill:#000"/><path d="m1333.77 331.07 10.83-2.78-8.72-7z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1199" y="331" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1199" y="331">Enemy Found</tspan>
+  </text><path d="M978.98 37h150.05v38H978.98z" style="fill:#fff"/><path d="M978.98 37h150.05v38H978.98z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1054" y="61.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1054" y="61.683">Call Reinforcements</tspan>
+    </text><path d="M1067.1 166a65.5 65.5 0 0 0 29.22-81.23" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1101.46 81.86-9.43-6 .86 11.14z" style="fill:#000"/><path d="m1101.46 81.86-9.43-6 .86 11.14z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1112" y="110" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1112" y="110">Only person patrolling?</tspan>
+  </text><path d="M1016.49 75a65.5 65.5 0 0 0 15.36 84.95" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1028.85 165.05 11.18.47-6.33-9.22z" style="fill:#000"/><path d="m1028.85 165.05 11.18.47-6.33-9.22z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="995" y="100" font-size="12.8" style="fill:#000;text-anchor:end;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="995" y="100">Reinforcements</tspan>
+    <tspan x="995" y="116">Called</tspan>
+  </text></svg>

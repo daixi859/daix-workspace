@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124cm" height="17cm" viewBox="149 18 2479 339"><text x="191.198" y="72.802" font-size="18.062" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="191.198" y="72.802">Linked_List</tspan>
+  </text><path d="M370.5 19.15h857.4v318.2H370.5z" style="fill:#fff"/><path d="M370.5 19.15h857.4v318.2H370.5z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M431.03 153.03a100.06 100.06 0 0 0 115.4 83.83" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m547.88 242.27 8.27-7.53-10.98-2.1z" style="fill:#000"/><path d="m547.88 242.27 8.27-7.53-10.98-2.1z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M557.12 194.47h161v80h-161z" style="fill:#fff"/><path d="M637.62 194.47v80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M557.12 194.47h161v80h-161z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="582.116" y="296.47" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="582.116" y="296.47">Data</tspan>
+    </text><text x="664.116" y="296.554" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="664.116" y="296.554">Next</tspan>
+    </text><path d="M791.63 194.47h161v80h-161z" style="fill:#fff"/><path d="M872.13 194.47v80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M791.63 194.47h161v80h-161z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="816.634" y="296.47" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="816.634" y="296.47">Data</tspan>
+    </text><text x="898.634" y="296.554" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="898.634" y="296.554">Next</tspan>
+    </text><path d="M1026.15 194.47h161v80h-161z" style="fill:#fff"/><path d="M1106.65 194.47v80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M1026.15 194.47h161v80h-161z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1051.15" y="296.47" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1051.15" y="296.47">Data</tspan>
+    </text><text x="1133.15" y="296.554" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1133.15" y="296.554">Next</tspan>
+    </text><path d="M677.87 234.47h102.76" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m780.63 239.47 10-5-10-5z" style="fill:#000"/><path d="m780.63 239.47 10-5-10-5zm131.75-5h102.77" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1015.15 239.47 10-5-10-5z" style="fill:#000"/><path d="m1015.15 239.47 10-5-10-5z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="401.682" y="138.358" font-size="18.062" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="401.682" y="138.358">Head</tspan>
+  </text><path d="M239.37 90.67a137.4 137.4 0 0 0 120.16 87.39" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m359.62 183.5 9.88-5.23-10.1-4.77z" style="fill:#000"/><path d="m359.62 183.5 9.88-5.23-10.1-4.77z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="994.984" y="120.935" font-size="18.062" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="994.984" y="120.935">Tail</tspan>
+  </text><path d="M1010.57 123.69v35.39h96.08v24.39" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1101.65 183.47 5 10 5-10z" style="fill:#000"/><path d="m1101.65 183.47 5 10 5-10z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M157.9 250.6h161v80h-161z" style="fill:#fff"/><path d="M238.4 250.6v80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M157.9 250.6h161v80h-161z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="182.902" y="352.6" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="182.902" y="352.6">Data</tspan>
+    </text><text x="264.902" y="352.684" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="264.902" y="352.684">Next</tspan>
+    </text><text x="193.002" y="297" font-size="18.062" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="193.002" y="297">0</tspan>
+  </text><text x="149.002" y="234" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="149.002" y="234">Value to insert (node)</tspan>
+  </text><text x="1338.1" y="76.254" font-size="18.062" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1338.1" y="76.254">Linked_List</tspan>
+    </text><path d="M1517.4 22.6h1109.15v318.2H1517.4z" style="fill:#fff"/><path d="M1517.4 22.6h1109.15v318.2H1517.4z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M1577.93 156.48a100.06 100.06 0 0 0 115.4 83.83" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1694.78 245.72 8.27-7.53-10.98-2.1z" style="fill:#000"/><path d="m1694.78 245.72 8.27-7.53-10.98-2.1z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M1704.02 197.92h161v80h-161z" style="fill:#fff"/><path d="M1784.52 197.92v80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M1704.02 197.92h161v80h-161z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1729.02" y="299.922" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="1729.02" y="299.922">Data</tspan>
+      </text><text x="1811.02" y="300.006" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="1811.02" y="300.006">Next</tspan>
+      </text><path d="M1938.53 197.92h161v80h-161z" style="fill:#fff"/><path d="M2019.03 197.92v80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M1938.53 197.92h161v80h-161z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1963.53" y="299.922" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="1963.53" y="299.922">Data</tspan>
+      </text><text x="2045.54" y="300.006" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="2045.54" y="300.006">Next</tspan>
+      </text><path d="M2173.06 197.92h161v80h-161z" style="fill:#fff"/><path d="M2253.56 197.92v80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M2173.06 197.92h161v80h-161z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="2198.06" y="299.922" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="2198.06" y="299.922">Data</tspan>
+      </text><text x="2280.06" y="300.006" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="2280.06" y="300.006">Next</tspan>
+      </text><path d="M1824.77 237.92h102.76" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1927.53 242.92 10-5-10-5z" style="fill:#000"/><path d="m1927.53 242.92 10-5-10-5zm131.75-5h102.78" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m2162.06 242.92 10-5-10-5z" style="fill:#000"/><path d="m2162.06 242.92 10-5-10-5z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1548.58" y="141.811" font-size="18.062" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1548.58" y="141.811">Head</tspan>
+    </text><path d="M1386.27 94.13a137.4 137.4 0 0 0 120.16 87.38" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1506.52 186.95 9.88-5.23-10.11-4.77z" style="fill:#000"/><path d="m1506.52 186.95 9.88-5.23-10.11-4.77z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="2141.88" y="124.387" font-size="18.062" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="2141.88" y="124.387">Tail</tspan>
+    </text><path d="M2157.48 127.14v35.39h96.08v24.4" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m2248.56 186.92 5 10 5-10z" style="fill:#000"/><path d="m2248.56 186.92 5 10 5-10z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M2411.8 196.05h161v80h-161z" style="fill:#fff"/><path d="M2492.3 196.05v80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M2411.8 196.05h161v80h-161z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="2436.8" y="298.052" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+          <tspan x="2436.8" y="298.052">Data</tspan>
+        </text><text x="2518.8" y="298.136" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+          <tspan x="2518.8" y="298.136">Next</tspan>
+        </text><text x="2444.9" y="243.452" font-size="18.062" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+        <tspan x="2444.9" y="243.452">0</tspan>
+      </text><path d="M2157.56 92.5v-39h334.74v131.55" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m2487.3 185.05 5 10 5-10z" style="fill:#000"/><path d="m2487.3 185.05 5 10 5-10zm-264.74-36.55-31 25" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/></svg>

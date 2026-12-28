@@ -27,6 +27,7 @@
     "@vitejs/plugin-vue": "6.1.1",
     "@workbench/contracts": "workspace:*",
     "@workbench/host": "workspace:*",
+    "@workbench/module-2dgd": "workspace:*",
     "@workbench/module-community": "workspace:*",
     "@workbench/module-crm": "workspace:*",
     "@workbench/module-docs": "workspace:*",

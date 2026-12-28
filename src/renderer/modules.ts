@@ -4,6 +4,7 @@
  */
 import type { ModuleManifest } from '@workbench/shell/shell/types'
 import { overviewManifest, settingsManifest } from '@workbench/shell/modules'
+import { gameDevManifest } from '@workbench/module-2dgd'
 import { communityManifest } from '@workbench/module-community'
 import { crmManifest } from '@workbench/module-crm'
 import { docsManifest } from '@workbench/module-docs'
@@ -16,5 +17,6 @@ export const manifests: ModuleManifest[] = [
   docsManifest,
   servicesManifest,
   communityManifest,
+  gameDevManifest,
   settingsManifest,
 ]

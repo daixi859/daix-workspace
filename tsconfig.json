@@ -3,7 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "paths": {
       "@renderer/*": ["./src/renderer/*"],
       "@main/*": ["./src/main/*"]
@@ -11,8 +11,10 @@
   },
   "include": [
     "src/renderer/**/*.ts",
+    "src/renderer/**/*.tsx",
     "src/renderer/**/*.vue",
     "packages/**/*.ts",
+    "packages/**/*.tsx",
     "packages/**/*.vue"
   ]
 }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28cm" height="16cm" viewBox="458 325 548 311"><circle cx="614" cy="481" r="154" style="fill:#fff"/><circle cx="614" cy="481" r="154" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><circle cx="920.9" cy="480.6" r="84.9" style="fill:#fff"/><circle cx="920.9" cy="480.6" r="84.9" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><circle cx="613.9" cy="480.008" r="8.5" style="fill:red"/><circle cx="613.9" cy="480.008" r="8.5" style="fill:none;fill-opacity:0;stroke-width:2;stroke:red"/><circle cx="920.97" cy="479.946" r="8.5" style="fill:red"/><circle cx="920.97" cy="479.946" r="8.5" style="fill:none;fill-opacity:0;stroke-width:2;stroke:red"/><path d="m623.4 480 288.08-.05" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#b56600"/><path d="m623.4 480 144.03-.02m144.06.04-75.49.58" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#00f"/><text x="670.962" y="463.044" font-size="22.578" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="670.962" y="463.044">r1</tspan>
+  </text><text x="887.642" y="459.96" font-size="22.578" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="887.642" y="459.96">r2</tspan>
+  </text><text x="796.652" y="459.188" font-size="22.578" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="796.652" y="459.188">x</tspan>
+  </text></svg>

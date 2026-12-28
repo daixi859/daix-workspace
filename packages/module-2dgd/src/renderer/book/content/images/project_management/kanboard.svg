@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="82cm" height="35cm" viewBox="142 48 1635 697"><path d="M144 50h1632v694H144z" style="fill:#d8e5e5"/><path d="M144 50h1632v694H144z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M171 68.6h281v648H171z" style="fill:#7f7f7f"/><path d="M171 68.6h281v648H171z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M495.23 68.6h281v648h-281z" style="fill:#7f7f7f"/><path d="M495.23 68.6h281v648h-281z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M819.45 68.6h281v648h-281z" style="fill:#7f7f7f"/><path d="M819.45 68.6h281v648h-281z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M1143.68 68.6h281v648h-281z" style="fill:#7f7f7f"/><path d="M1143.68 68.6h281v648h-281z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="M1467.9 68.6h281v648h-281z" style="fill:#7f7f7f"/><path d="M1467.9 68.6h281v648h-281z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="270" y="97.483" font-size="18.062" style="fill:#fff;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:700">
+    <tspan x="270" y="97.483">Backlog</tspan>
+  </text><text x="577.9" y="97.483" font-size="18.062" style="fill:#fff;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:700">
+    <tspan x="577.9" y="97.483">In Progress</tspan>
+  </text><text x="919.9" y="97.483" font-size="18.062" style="fill:#fff;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:700">
+    <tspan x="919.9" y="97.483">Testing</tspan>
+  </text><text x="1256.8" y="97.483" font-size="18.062" style="fill:#fff;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:700">
+    <tspan x="1256.8" y="97.483">Done</tspan>
+  </text><text x="1573.7" y="97.483" font-size="18.062" style="fill:#fff;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:700">
+    <tspan x="1573.7" y="97.483">Blocked</tspan>
+  </text><text x="-237.998" y="178" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    
+  </text><path d="M191.03 123.6H436v50H191.03z" style="fill:#fff"/><path d="M191.03 123.6H436v50H191.03z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="313.514" y="154.283" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="313.514" y="154.283">Fix Bug #1234</tspan>
+    </text><path d="M190.9 185.6h244.98v50H190.9z" style="fill:#fff"/><path d="M190.9 185.6h244.98v50H190.9z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="313.389" y="216.283" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="313.389" y="216.283">Implement New Bugs</tspan>
+    </text><path d="M514.8 123.6h244.98v50H514.8z" style="fill:#fff"/><path d="M514.8 123.6h244.98v50H514.8z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="637.291" y="154.283" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="637.291" y="154.283">Fix Bug #159</tspan>
+    </text><path d="M837.7 123.6h244.98v50H837.7z" style="fill:#fff"/><path d="M837.7 123.6h244.98v50H837.7z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="960.191" y="154.283" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="960.191" y="154.283">Antigravity Engines</tspan>
+    </text><path d="M1490.6 123.6h244.97v50H1490.6z" style="fill:#fff"/><path d="M1490.6 123.6h244.97v50H1490.6z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1613.09" y="154.283" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="1613.09" y="154.283">World Domination</tspan>
+    </text></svg>

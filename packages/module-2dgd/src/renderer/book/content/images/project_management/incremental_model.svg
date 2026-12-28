@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="33cm" height="19cm" viewBox="308 210 641 377"><ellipse cx="674.301" cy="443.937" rx="154.475" ry="142.001" style="fill:#fff"/><ellipse cx="674.301" cy="443.937" rx="154.475" ry="142.001" style="fill:none;fill-opacity:0;stroke-width:2;stroke-dasharray:4;stroke:#000"/><text x="674.301" y="449.62" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      
+    </text><path d="M309.67 211h74.65v38h-74.65z" style="fill:#fff"/><path d="M309.67 211h74.65v38h-74.65z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="346.999" y="235.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="346.999" y="235.683">Analysis</tspan>
+    </text><path d="M401.3 287h145.4v38H401.3z" style="fill:#fff"/><path d="M401.3 287h145.4v38H401.3z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="474" y="311.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="474" y="311.683">High-level Planning</tspan>
+    </text><path d="M561.63 382h118.75v38H561.63z" style="fill:#fff"/><path d="M561.63 382h118.75v38H561.63z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="621.001" y="406.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="621.001" y="406.683">Detail Planning</tspan>
+    </text><path d="M715.95 452h90.1v38h-90.1z" style="fill:#fff"/><path d="M715.95 452h90.1v38h-90.1z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="761" y="476.683" font-size="12.8" style="fill:#000;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:400">
+      <tspan x="761" y="476.683">Production</tspan>
+    </text><path d="M384.32 230H474v46" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m469 276 5 10 5-10z" style="fill:#000"/><path d="m469 276 5 10 5-10zm77.7 30H621v65" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m616 371 5 10 5-10z" style="fill:#000"/><path d="m616 371 5 10 5-10zm64.38 30H761v40" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m756 441 5 10 5-10z" style="fill:#000"/><path d="m756 441 5 10 5-10zm-40.05 30H621v-40" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m626 431-5-10-5 10z" style="fill:#000"/><path d="m626 431-5-10-5 10z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="884.842" y="450.988" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="884.842" y="450.988">Release 1</tspan>
+    <tspan x="884.842" y="466.988">Release 2</tspan>
+    <tspan x="884.842" y="482.988">..........</tspan>
+    <tspan x="884.842" y="498.988">Release n</tspan>
+  </text><path d="m808.47 468.67 58.47.16" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m866.92 473.83 10.02-4.97-9.99-5.03z" style="fill:#000"/><path d="m866.92 473.83 10.02-4.97-9.99-5.03z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="799.89" y="323.218" font-size="12.8" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="799.89" y="323.218">The number of iterations</tspan>
+    <tspan x="799.89" y="339.218">is fixed</tspan>
+  </text></svg>

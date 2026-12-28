@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32cm" height="5cm" viewBox="602 261 636 96"><path d="M748 292h352v64H748z" style="fill:#fff"/><path d="M818.4 292v64m70.4-64v64m70.4-64v64m70.4-64v64" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M748 292h352v64H748z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="779" y="330" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="779" y="330">1</tspan>
+  </text><text x="849.9" y="329.27" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="849.9" y="329.27">5</tspan>
+  </text><text x="1172.8" y="278.87" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1172.8" y="278.87">Enqueue</tspan>
+  </text><text x="602.7" y="287.47" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="602.7" y="287.47">Dequeue</tspan>
+  </text><path d="M1131.76 319.21A48.3 48.3 0 0 0 1169 286" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1132.19 315.43-10.19 4.6 9.8 5.4z" style="fill:#000"/><path d="m1132.19 315.43-10.19 4.6 9.8 5.4zm-452.18-14.78A61.6 61.6 0 0 0 728 329" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m683.81 299.27-8.43-7.34-.81 11.14z" style="fill:#000"/><path d="m683.81 299.27-8.43-7.34-.81 11.14z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/></svg>

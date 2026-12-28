@@ -4,3 +4,4 @@
  * 这里显式声明（ADR 0012）。新增模块若也导出 "./styles"，在这里补一行。
  */
 declare module '@workbench/module-community/styles'
+declare module '@workbench/module-2dgd/styles'

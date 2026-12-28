@@ -1,0 +1,2929 @@
+{
+ "title": "2D 游戏开发：从零到一",
+ "parts": [
+  {
+   "id": "intro",
+   "title": "前言",
+   "slugs": [
+    "p1-foreword",
+    "p1-introduction"
+   ]
+  },
+  {
+   "id": "1",
+   "title": "第一部分：基础",
+   "slugs": [
+    "p2-maths-introduction",
+    "p2-maths-vectors",
+    "p2-maths-geometry",
+    "p2-maths-matrices",
+    "p2-maths-trigonometry",
+    "p2-maths-transformation-matrices",
+    "p2-maths-probability",
+    "p2-computersciencefundamentals-introduction",
+    "p2-computersciencefundamentals-number-representations",
+    "p2-computersciencefundamentals-logic",
+    "p2-computersciencefundamentals-algorithms",
+    "p2-computersciencefundamentals-programming-languages",
+    "p2-computersciencefundamentals-intrinsic-issues",
+    "p2-computersciencefundamentals-estimating-complexity",
+    "p2-computersciencefundamentals-karnaugh-maps",
+    "p2-computersciencefundamentals-oop",
+    "p2-computersciencefundamentals-uml",
+    "p2-computersciencefundamentals-data-structures-introduction",
+    "p2-computersciencefundamentals-data-structures-basic-structures",
+    "p2-computersciencefundamentals-data-structures-advanced-structures",
+    "p2-computersciencefundamentals-extras",
+    "p2-computersciencefundamentals-devex",
+    "p2-game-design-dictionary"
+   ]
+  },
+  {
+   "id": "2",
+   "title": "第二部分：项目管理",
+   "slugs": [
+    "p3-basics-introduction",
+    "p3-basics-figures-of-gamedev",
+    "p3-basics-general-tips",
+    "p3-basics-common-errors",
+    "p3-basics-lifecycle-models",
+    "p3-basics-version-control",
+    "p3-basics-metrics-dashboards",
+    "p3-gdd"
+   ]
+  },
+  {
+   "id": "3",
+   "title": "第三部分：游戏开发基础",
+   "slugs": [
+    "p4-gameloop",
+    "p4-collisiondetection-introduction",
+    "p4-collisiondetection-narrow-phase-introduction",
+    "p4-collisiondetection-narrow-phase-point-point",
+    "p4-collisiondetection-narrow-phase-point-circle",
+    "p4-collisiondetection-narrow-phase-circle-circle",
+    "p4-collisiondetection-narrow-phase-aabb",
+    "p4-collisiondetection-narrow-phase-line-point",
+    "p4-collisiondetection-narrow-phase-line-circle",
+    "p4-collisiondetection-narrow-phase-point-rectangle",
+    "p4-collisiondetection-narrow-phase-point-triangle",
+    "p4-collisiondetection-narrow-phase-circle-rectangle",
+    "p4-collisiondetection-narrow-phase-line-line",
+    "p4-collisiondetection-narrow-phase-line-rectangle",
+    "p4-collisiondetection-narrow-phase-point-polygon",
+    "p4-collisiondetection-narrow-phase-circle-polygon",
+    "p4-collisiondetection-narrow-phase-line-polygon",
+    "p4-collisiondetection-narrow-phase-polygon-polygon",
+    "p4-collisiondetection-narrow-phase-non-convex",
+    "p4-collisiondetection-narrow-phase-pixel-perfect",
+    "p4-collisiondetection-broad-phase",
+    "p4-collisiondetection-other-detection",
+    "p4-collisiondetection-reaction",
+    "p4-collisiondetection-issues",
+    "p4-collisiondetection-sat-raycasting",
+    "p4-scene-trees",
+    "p4-camera",
+    "p4-game-design-tips-introduction",
+    "p4-game-design-tips-tutorials",
+    "p4-game-design-tips-consolidating-mechanics",
+    "p4-game-design-tips-rewarding-players",
+    "p4-game-design-tips-loading-screens",
+    "p4-game-design-tips-gameplay-flow",
+    "p4-game-design-tips-genre-specific-characteristics",
+    "p4-game-design-tips-tips",
+    "p4-game-design-tips-perceived-fairness",
+    "p4-game-design-tips-misc",
+    "p4-worldbuilding-introduction",
+    "p4-worldbuilding-character-design",
+    "p4-worldbuilding-level-design",
+    "p4-worldbuilding-quest-design",
+    "p4-worldbuilding-story-design"
+   ]
+  },
+  {
+   "id": "4",
+   "title": "第四部分：制作你的素材",
+   "slugs": [
+    "p5-making-assets-introduction",
+    "p5-making-assets-graphics-introduction",
+    "p5-making-assets-graphics-basics",
+    "p5-making-assets-graphics-general-tips",
+    "p5-making-assets-graphics-spritesheets",
+    "p5-making-assets-graphics-virtual-resolution",
+    "p5-making-assets-graphics-palettes",
+    "p5-making-assets-graphics-layering",
+    "p5-making-assets-graphics-pixel-art",
+    "p5-making-assets-graphics-normal-mapping",
+    "p5-making-assets-graphics-blending",
+    "p5-making-assets-graphics-tips",
+    "p5-making-assets-sounds-music-introduction",
+    "p5-making-assets-sounds-music-basics",
+    "p5-making-assets-sounds-music-sound-synthesis",
+    "p5-making-assets-sounds-music-wave-forms",
+    "p5-making-assets-sounds-music-adsr",
+    "p5-making-assets-sounds-music-dsp",
+    "p5-making-assets-sounds-music-simulating-old-audio",
+    "p5-making-assets-sounds-music-swappable-sfx",
+    "p5-making-assets-sounds-music-tips",
+    "p5-making-assets-sounds-music-daw",
+    "p5-making-assets-sounds-music-trackers",
+    "p5-making-assets-sounds-music-rhythms",
+    "p5-making-assets-sounds-music-adaptive-music",
+    "p5-making-assets-fonts",
+    "p5-making-assets-shaders"
+   ]
+  },
+  {
+   "id": "5",
+   "title": "第五部分：进阶主题",
+   "slugs": [
+    "p6-design-patterns-introduction",
+    "p6-design-patterns-creational",
+    "p6-design-patterns-structural",
+    "p6-design-patterns-behavioural",
+    "p6-design-patterns-architectural",
+    "p6-containers",
+    "p6-ai",
+    "p6-other-algorithms",
+    "p6-procedural",
+    "p6-developing-game-mechanics-introduction",
+    "p6-developing-game-mechanics-general-purpose",
+    "p6-developing-game-mechanics-2d-platformers",
+    "p6-developing-game-mechanics-top-view-rpg",
+    "p6-developing-game-mechanics-rhythm-games",
+    "p6-developing-game-mechanics-bullet-hell",
+    "p6-developing-game-mechanics-match-x",
+    "p6-developing-game-mechanics-cutscenes",
+    "p6-developing-game-mechanics-savefiles",
+    "p6-piracy"
+   ]
+  },
+  {
+   "id": "6",
+   "title": "第六部分：打磨你的游戏",
+   "slugs": [
+    "p7-balancing-introduction",
+    "p7-balancing-difficulty-curves",
+    "p7-balancing-economy",
+    "p7-balancing-cheating",
+    "p7-accessibility",
+    "p7-testing",
+    "p7-optimization-profiling-introduction",
+    "p7-optimization-profiling-profiling",
+    "p7-optimization-profiling-optimizing",
+    "p7-optimization-profiling-tips",
+    "p7-optimization-profiling-non-optimizations"
+   ]
+  },
+  {
+   "id": "7",
+   "title": "第七部分：营销与社区",
+   "slugs": [
+    "p8-marketing-introduction",
+    "p8-marketing-price",
+    "p8-marketing-hype",
+    "p8-marketing-dlc",
+    "p8-marketing-drm",
+    "p8-marketing-f2p",
+    "p8-marketing-assets",
+    "p8-marketing-crowdfunding",
+    "p8-marketing-engagement-vs-fun",
+    "p8-marketing-streaming",
+    "p8-keep-players-engaged",
+    "p8-retirement"
+   ]
+  },
+  {
+   "id": "8",
+   "title": "第八部分：向他人学习，把自己展示出去",
+   "slugs": [
+    "p9-dissecting-games",
+    "p9-project-ideas",
+    "p9-gamejams",
+    "p9-where-to-go"
+   ]
+  },
+  {
+   "id": "A",
+   "title": "附录",
+   "slugs": [
+    "p99-glossary",
+    "p99-engines-frameworks",
+    "p99-tools",
+    "p99-premade-assets",
+    "p99-contributors"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "slug": "p1-foreword",
+   "title": "前言",
+   "number": "序1",
+   "partId": "intro",
+   "partTitle": "前言",
+   "minutes": 2,
+   "sourcePath": "chapters/001_Introduction/000_Foreword.md",
+   "bytes": 2435,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p1-introduction",
+   "title": "引言",
+   "number": "序2",
+   "partId": "intro",
+   "partTitle": "前言",
+   "minutes": 7,
+   "sourcePath": "chapters/001_Introduction/001_Introduction.md",
+   "bytes": 11368,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p2-maths-introduction",
+   "title": "游戏开发背后的数学",
+   "number": "1.1",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 4,
+   "sourcePath": "chapters/002_Basics/001_Maths/001_Introduction.md",
+   "bytes": 8799,
+   "images": [
+    "book/images/maths/coord.svg"
+   ],
+   "links": [
+    "p6-developing-game-mechanics-general-purpose"
+   ]
+  },
+  {
+   "slug": "p2-maths-vectors",
+   "title": "向量",
+   "number": "1.2",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 3,
+   "sourcePath": "chapters/002_Basics/001_Maths/002_Vectors.md",
+   "bytes": 5748,
+   "images": [
+    "book/images/maths/vector.svg",
+    "book/images/maths/vector_sum.svg",
+    "book/images/maths/vector_mul_3.svg",
+    "book/images/maths/vector_mul_half.svg",
+    "book/images/maths/vector_mul_minus2.svg"
+   ],
+   "links": [
+    "p4-collisiondetection-issues"
+   ]
+  },
+  {
+   "slug": "p2-maths-geometry",
+   "title": "几何",
+   "number": "1.3",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 4,
+   "sourcePath": "chapters/002_Basics/001_Maths/003_Geometry.md",
+   "bytes": 8674,
+   "images": [
+    "book/images/maths/convex_shape.svg",
+    "book/images/maths/concave_shape.svg",
+    "book/images/maths/self_intersecting_poly.svg",
+    "book/images/maths/projection.svg",
+    "book/images/maths/projection_on_axes.svg"
+   ],
+   "links": [
+    "p4-collisiondetection-sat-raycasting"
+   ]
+  },
+  {
+   "slug": "p2-maths-matrices",
+   "title": "矩阵",
+   "number": "1.4",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 1,
+   "sourcePath": "chapters/002_Basics/001_Maths/004_Matrices.md",
+   "bytes": 5742,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p2-maths-trigonometry",
+   "title": "三角学",
+   "number": "1.5",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 3,
+   "sourcePath": "chapters/002_Basics/001_Maths/005_Trigonometry.md",
+   "bytes": 7797,
+   "images": [
+    "book/images/maths/sincos.svg",
+    "book/images/maths/arctan2.svg",
+    "book/images/maths/coord.svg",
+    "book/images/maths/screen_coord.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p2-maths-transformation-matrices",
+   "title": "变换矩阵",
+   "number": "1.6",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 2,
+   "sourcePath": "chapters/002_Basics/001_Maths/006_Transformation_Matrices.md",
+   "bytes": 5921,
+   "images": [
+    "book/images/maths/transform_reference.svg",
+    "book/images/maths/transform_stretch.svg",
+    "book/images/maths/transform_rotate.svg",
+    "book/images/maths/transform_shear.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p2-maths-probability",
+   "title": "概率基础",
+   "number": "1.7",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 5,
+   "sourcePath": "chapters/002_Basics/001_Maths/007_Probability.md",
+   "bytes": 11095,
+   "images": [
+    "book/images/maths/coin_h_t.svg",
+    "book/images/maths/coin_h_h.svg",
+    "book/images/maths/dice.svg",
+    "book/images/maths/cards.svg",
+    "book/images/maths/probability_20.png",
+    "book/images/maths/probability_le_13.png",
+    "book/images/maths/probability_prize_pool.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p2-computersciencefundamentals-introduction",
+   "title": "计算机科学基础",
+   "number": "1.8",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 1,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/001_Introduction.md",
+   "bytes": 353,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p2-computersciencefundamentals-number-representations",
+   "title": "数字表示法",
+   "number": "1.9",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 4,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/002_Number_Representations.md",
+   "bytes": 8586,
+   "images": [],
+   "links": [
+    "p2-computersciencefundamentals-karnaugh-maps"
+   ]
+  },
+  {
+   "slug": "p2-computersciencefundamentals-logic",
+   "title": "逻辑基础",
+   "number": "1.10",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 2,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/003_Logic.md",
+   "bytes": 4901,
+   "images": [
+    "book/images/computer_science/info_packing.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p2-computersciencefundamentals-algorithms",
+   "title": "算法",
+   "number": "1.11",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 2,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/004_Algorithms.md",
+   "bytes": 3888,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p2-computersciencefundamentals-programming-languages",
+   "title": "编程语言",
+   "number": "1.12",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 6,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/005_Programming_Languages.md",
+   "bytes": 9628,
+   "images": [
+    "book/images/computer_science/gpp_example.png",
+    "book/images/computer_science/python_repl.png"
+   ],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p2-computersciencefundamentals-intrinsic-issues",
+   "title": "计算机并不精确",
+   "number": "1.13",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 4,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/006_Intrinsic_Issues.md",
+   "bytes": 9254,
+   "images": [
+    "book/images/computer_science/precision_1.png",
+    "book/images/computer_science/precision_2.png",
+    "book/images/computer_science/precision_3.png",
+    "book/images/computer_science/rng_seed.png",
+    "book/images/computer_science/rng_time.png"
+   ],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p2-computersciencefundamentals-estimating-complexity",
+   "title": "估算算法的复杂度",
+   "number": "1.14",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 5,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/007_Estimating_Complexity.md",
+   "bytes": 12342,
+   "images": [
+    "book/images/computer_science/o_n_vs_o_n2.svg",
+    "book/images/computer_science/bigo_constants.svg",
+    "book/images/computer_science/big_o_plot.svg",
+    "book/images/computer_science/big_o_plot2.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p2-computersciencefundamentals-karnaugh-maps",
+   "title": "用卡诺图简化条件式",
+   "number": "1.15",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 2,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/008_Karnaugh_Maps.md",
+   "bytes": 5853,
+   "images": [
+    "book/images/computer_science/karnaugh/karnaugh_1.svg",
+    "book/images/computer_science/karnaugh/karnaugh_2.svg",
+    "book/images/computer_science/karnaugh/karnaugh_3.svg",
+    "book/images/computer_science/karnaugh/karnaugh_4.svg",
+    "book/images/computer_science/karnaugh/karnaugh_5.svg",
+    "book/images/computer_science/karnaugh/karnaugh_6.svg",
+    "book/images/computer_science/karnaugh/karnaugh_7.svg",
+    "book/images/computer_science/karnaugh/karnaugh_8.svg",
+    "book/images/computer_science/karnaugh/karnaugh_9.svg",
+    "book/images/computer_science/karnaugh/karnaugh_10.svg",
+    "book/images/computer_science/karnaugh/karnaugh_11.svg",
+    "book/images/computer_science/karnaugh/karnaugh_12.svg",
+    "book/images/computer_science/karnaugh/karnaugh_13.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p2-computersciencefundamentals-oop",
+   "title": "面向对象编程",
+   "number": "1.16",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 8,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/009_OOP.md",
+   "bytes": 16664,
+   "images": [
+    "book/images/computer_science/diamond.svg",
+    "book/images/computer_science/compo_inheritance_1.svg",
+    "book/images/computer_science/compo_inheritance_2.svg",
+    "book/images/computer_science/compo_inheritance_3.svg"
+   ],
+   "links": [
+    "p2-computersciencefundamentals-uml",
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p2-computersciencefundamentals-uml",
+   "title": "阅读 UML 图",
+   "number": "1.17",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 10,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/010_UML.md",
+   "bytes": 18839,
+   "images": [
+    "book/images/computer_science/use_case.svg",
+    "book/images/computer_science/actors.svg",
+    "book/images/computer_science/use_case_single.svg",
+    "book/images/computer_science/use_case_hierarchy.svg",
+    "book/images/computer_science/use_case_extension.svg",
+    "book/images/computer_science/use_case_inclusion.svg",
+    "book/images/computer_science/subuse_case.svg",
+    "book/images/computer_science/class_example.svg",
+    "book/images/computer_science/interface.svg",
+    "book/images/computer_science/interface_realization.svg",
+    "book/images/computer_science/class_relationships.svg",
+    "book/images/computer_science/class_inheritance.svg",
+    "book/images/computer_science/class_interface_realization.svg",
+    "book/images/computer_science/class_association.svg",
+    "book/images/computer_science/class_aggregation_composition.svg",
+    "book/images/computer_science/class_dependency.svg",
+    "book/images/computer_science/activity.svg",
+    "book/images/computer_science/activity_start_end.svg",
+    "book/images/computer_science/activity_action.svg",
+    "book/images/computer_science/activity_decision_hex.svg",
+    "book/images/computer_science/activity_loop_guards.svg",
+    "book/images/computer_science/nested_activity.svg",
+    "book/images/computer_science/activity_concurrent.svg",
+    "book/images/computer_science/activity_swimlanes.svg",
+    "book/images/computer_science/activity_signals.svg",
+    "book/images/computer_science/activity_notes.svg",
+    "book/images/computer_science/sequence_lifeline.svg",
+    "book/images/computer_science/sequence_participants.svg",
+    "book/images/computer_science/sequence_messages.svg",
+    "book/images/computer_science/sequence_instantiation_destruction.svg",
+    "book/images/computer_science/sequence_grouping.svg",
+    "book/images/computer_science/sequence_notes.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p2-computersciencefundamentals-data-structures-introduction",
+   "title": "泛型编程",
+   "number": "1.18",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 1,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/011_Data_Structures/001_Introduction.md",
+   "bytes": 442,
+   "images": [],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p2-computersciencefundamentals-data-structures-basic-structures",
+   "title": "基本数据结构",
+   "number": "1.19",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 2,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/011_Data_Structures/002_Basic_Structures.md",
+   "bytes": 3671,
+   "images": [
+    "book/images/computer_science/static_array.svg"
+   ],
+   "links": [
+    "p2-computersciencefundamentals-data-structures-advanced-structures"
+   ]
+  },
+  {
+   "slug": "p2-computersciencefundamentals-data-structures-advanced-structures",
+   "title": "高级数据结构",
+   "number": "1.20",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 11,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/011_Data_Structures/003_Advanced_Structures.md",
+   "bytes": 24473,
+   "images": [
+    "book/images/computer_science/graph_reference.svg",
+    "book/images/computer_science/dfs_example.svg",
+    "book/images/computer_science/tree_traversal_dfs.svg",
+    "book/images/computer_science/tree_traversal_bfs.svg",
+    "book/images/computer_science/dynamic_arrays.svg",
+    "book/images/computer_science/dynamic_arrays_insert_head.svg",
+    "book/images/computer_science/dynamic_arrays_insert_tail.svg",
+    "book/images/computer_science/dynamic_arrays_insert_arbitrary.svg",
+    "book/images/computer_science/linked_list_reference.svg",
+    "book/images/computer_science/de_linked_list_reference.svg",
+    "book/images/computer_science/linked_list_insert_head.svg",
+    "book/images/computer_science/de_linked_list_insert_tail.svg",
+    "book/images/computer_science/de_linked_list_insert_arbitrary.svg",
+    "book/images/computer_science/doubly_linked_list_reference.svg",
+    "book/images/computer_science/hashtable_reference.svg",
+    "book/images/computer_science/BST.svg",
+    "book/images/computer_science/heap_reference.svg",
+    "book/images/computer_science/stack.svg",
+    "book/images/computer_science/stack_implementation.svg",
+    "book/images/computer_science/queue.svg",
+    "book/images/computer_science/queue_implementation.svg",
+    "book/images/computer_science/circular_queue.svg",
+    "book/images/computer_science/circular_queue_implementation.svg"
+   ],
+   "links": [
+    "p6-other-algorithms",
+    "p6-ai",
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p2-computersciencefundamentals-extras",
+   "title": "等价与同一性",
+   "number": "1.21",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 9,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/012_Extras.md",
+   "bytes": 19144,
+   "images": [
+    "book/images/computer_science/identity_equality.png",
+    "book/images/computer_science/one_dimensional_array.svg",
+    "book/images/computer_science/two_dimensional_array.svg",
+    "book/images/computer_science/linked_list_no_redundancy.svg",
+    "book/images/computer_science/doubly_linked_list_redundancy.svg",
+    "book/images/computer_science/multiprocessing.svg",
+    "book/images/computer_science/multithreading.svg",
+    "book/images/computer_science/RaceCond1.svg",
+    "book/images/computer_science/RaceCond2.svg",
+    "book/images/computer_science/RaceCond3.svg",
+    "book/images/computer_science/RaceCond4.svg",
+    "book/images/computer_science/RaceCond5.svg",
+    "book/images/computer_science/RaceCond6.svg",
+    "book/images/computer_science/Mutex1.svg",
+    "book/images/computer_science/Mutex2.svg",
+    "book/images/computer_science/Mutex3.svg",
+    "book/images/computer_science/Mutex4.svg",
+    "book/images/computer_science/Mutex5.svg",
+    "book/images/computer_science/Mutex6.svg",
+    "book/images/computer_science/Mutex7.svg",
+    "book/images/computer_science/Mutex8.svg"
+   ],
+   "links": [
+    "p5-making-assets-graphics-spritesheets",
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p2-computersciencefundamentals-devex",
+   "title": "开发者体验（DX/DevEx）",
+   "number": "1.22",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 4,
+   "sourcePath": "chapters/002_Basics/002_ComputerScienceFundamentals/013_DevEx.md",
+   "bytes": 6585,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p2-game-design-dictionary",
+   "title": "游戏设计词典",
+   "number": "1.23",
+   "partId": "1",
+   "partTitle": "第一部分：基础",
+   "minutes": 7,
+   "sourcePath": "chapters/002_Basics/003_Game_Design_Dictionary.md",
+   "bytes": 12487,
+   "images": [
+    "book/images/game_design/arcade.svg",
+    "book/images/game_design/console.svg",
+    "book/images/game_design/pc.svg",
+    "book/images/game_design/sound_abstraction.svg",
+    "book/images/game_design/phone.svg",
+    "book/images/game_design/browser.webp",
+    "book/images/game_design/virtual_console.svg",
+    "book/images/game_design/keyboard.svg",
+    "book/images/game_design/gamepad.svg",
+    "book/images/game_design/dedicated_hw.svg",
+    "book/images/game_design/Platformer.webp",
+    "book/images/game_design/RPG.webp",
+    "book/images/game_design/Puzzle.svg"
+   ],
+   "links": [
+    "p3-gdd"
+   ]
+  },
+  {
+   "slug": "p3-basics-introduction",
+   "title": "项目管理入门与一些建议",
+   "number": "2.1",
+   "partId": "2",
+   "partTitle": "第二部分：项目管理",
+   "minutes": 1,
+   "sourcePath": "chapters/003_Project_Management/001_Basics/001_Introduction.md",
+   "bytes": 371,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p3-basics-figures-of-gamedev",
+   "title": "游戏设计与开发中的角色",
+   "number": "2.2",
+   "partId": "2",
+   "partTitle": "第二部分：项目管理",
+   "minutes": 3,
+   "sourcePath": "chapters/003_Project_Management/001_Basics/002_Figures_of_gamedev.md",
+   "bytes": 4640,
+   "images": [
+    "book/images/project_management/project_manager.svg",
+    "book/images/project_management/designer.svg",
+    "book/images/project_management/writer.svg",
+    "book/images/project_management/developer.svg",
+    "book/images/project_management/graphic_designer.svg",
+    "book/images/project_management/sound_engineer.svg",
+    "book/images/project_management/marketing.svg",
+    "book/images/project_management/tester.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p3-basics-general-tips",
+   "title": "一些通用建议",
+   "number": "2.3",
+   "partId": "2",
+   "partTitle": "第二部分：项目管理",
+   "minutes": 2,
+   "sourcePath": "chapters/003_Project_Management/001_Basics/003_General_Tips.md",
+   "bytes": 3023,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p3-basics-common-errors",
+   "title": "常见错误与陷阱",
+   "number": "2.4",
+   "partId": "2",
+   "partTitle": "第二部分：项目管理",
+   "minutes": 6,
+   "sourcePath": "chapters/003_Project_Management/001_Basics/004_Common_Errors.md",
+   "bytes": 9328,
+   "images": [
+    "book/images/project_management/effort_vs_quality.svg"
+   ],
+   "links": [
+    "p7-balancing-difficulty-curves"
+   ]
+  },
+  {
+   "slug": "p3-basics-lifecycle-models",
+   "title": "软件生命周期模型",
+   "number": "2.5",
+   "partId": "2",
+   "partTitle": "第二部分：项目管理",
+   "minutes": 5,
+   "sourcePath": "chapters/003_Project_Management/001_Basics/005_Lifecycle_Models.md",
+   "bytes": 8455,
+   "images": [
+    "book/images/project_management/waterfall_model.svg",
+    "book/images/project_management/incremental_model.svg",
+    "book/images/project_management/evolutionary_model_2.svg",
+    "book/images/project_management/evolutionary_model.svg",
+    "book/images/project_management/kanboard.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p3-basics-version-control",
+   "title": "版本控制",
+   "number": "2.6",
+   "partId": "2",
+   "partTitle": "第二部分：项目管理",
+   "minutes": 1,
+   "sourcePath": "chapters/003_Project_Management/001_Basics/006_Version_Control.md",
+   "bytes": 1167,
+   "images": [
+    "book/images/project_management/git_example.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p3-basics-metrics-dashboards",
+   "title": "度量指标与仪表盘",
+   "number": "2.7",
+   "partId": "2",
+   "partTitle": "第二部分：项目管理",
+   "minutes": 5,
+   "sourcePath": "chapters/003_Project_Management/001_Basics/007_Metrics_Dashboards.md",
+   "bytes": 7710,
+   "images": [
+    "book/images/project_management/cyclomatic_1.svg",
+    "book/images/project_management/cyclomatic_2.svg"
+   ],
+   "links": [
+    "p7-testing"
+   ]
+  },
+  {
+   "slug": "p3-gdd",
+   "title": "怎么写游戏设计文档",
+   "number": "2.8",
+   "partId": "2",
+   "partTitle": "第二部分：项目管理",
+   "minutes": 11,
+   "sourcePath": "chapters/003_Project_Management/002_GDD.md",
+   "bytes": 17781,
+   "images": [],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p4-gameloop",
+   "title": "游戏主循环",
+   "number": "3.1",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 6,
+   "sourcePath": "chapters/004_GameDev_Basics/001_GameLoop.md",
+   "bytes": 12226,
+   "images": [
+    "book/images/gameloop/gameloop.svg",
+    "book/images/gameloop/frame_skipping.webp",
+    "book/images/gameloop/screentearing.png",
+    "book/images/gameloop/painter_algorithm.webp",
+    "book/images/gameloop/glitchy_noclear.png",
+    "book/images/gameloop/glitchy_noclear_2.png"
+   ],
+   "links": [
+    "p99-glossary",
+    "p2-computersciencefundamentals-oop"
+   ]
+  },
+  {
+   "slug": "p4-collisiondetection-introduction",
+   "title": "碰撞检测与碰撞响应",
+   "number": "3.2",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/001_Introduction.md",
+   "bytes": 1597,
+   "images": [],
+   "links": [
+    "p4-collisiondetection-broad-phase"
+   ]
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-introduction",
+   "title": "精筛阶段碰撞检测：真的撞上了吗？",
+   "number": "3.3",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/001_Introduction.md",
+   "bytes": 577,
+   "images": [],
+   "links": [
+    "p2-computersciencefundamentals-intrinsic-issues"
+   ]
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-point-point",
+   "title": "两个点之间的碰撞",
+   "number": "3.4",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/002_Point_Point.md",
+   "bytes": 1480,
+   "images": [],
+   "links": [
+    "p4-collisiondetection-narrow-phase-point-circle",
+    "p4-collisiondetection-narrow-phase-circle-circle"
+   ]
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-point-circle",
+   "title": "点与圆之间的碰撞",
+   "number": "3.5",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/003_Point_Circle.md",
+   "bytes": 1281,
+   "images": [
+    "book/images/collision_detection/point_circle.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-circle-circle",
+   "title": "两个圆之间的碰撞",
+   "number": "3.6",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/004_Circle_Circle.md",
+   "bytes": 1281,
+   "images": [
+    "book/images/collision_detection/circle_circle.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-aabb",
+   "title": "两个轴对齐矩形之间的碰撞（AABB）",
+   "number": "3.7",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/005_AABB.md",
+   "bytes": 2500,
+   "images": [
+    "book/images/collision_detection/AABB1.svg",
+    "book/images/collision_detection/AABB2.svg",
+    "book/images/collision_detection/AABB3.svg",
+    "book/images/collision_detection/AABB4.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-line-point",
+   "title": "直线／点碰撞",
+   "number": "3.8",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/006_Line_Point.md",
+   "bytes": 2443,
+   "images": [
+    "book/images/collision_detection/triangle_ineq1.svg",
+    "book/images/collision_detection/triangle_ineq2.svg"
+   ],
+   "links": [
+    "p4-collisiondetection-narrow-phase-line-circle"
+   ]
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-line-circle",
+   "title": "直线／圆碰撞",
+   "number": "3.9",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/007_Line_Circle.md",
+   "bytes": 3675,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-point-rectangle",
+   "title": "点／矩形碰撞",
+   "number": "3.10",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/008_Point_Rectangle.md",
+   "bytes": 428,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-point-triangle",
+   "title": "点／三角形碰撞",
+   "number": "3.11",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/009_Point_Triangle.md",
+   "bytes": 2596,
+   "images": [
+    "book/images/collision_detection/point_triangle.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-circle-rectangle",
+   "title": "圆／矩形碰撞",
+   "number": "3.12",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/010_Circle_Rectangle.md",
+   "bytes": 2388,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-line-line",
+   "title": "直线／直线碰撞",
+   "number": "3.13",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/011_Line_Line.md",
+   "bytes": 2890,
+   "images": [
+    "book/images/collision_detection/line_line.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-line-rectangle",
+   "title": "直线／矩形碰撞",
+   "number": "3.14",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/012_Line_Rectangle.md",
+   "bytes": 1829,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-point-polygon",
+   "title": "点／多边形碰撞",
+   "number": "3.15",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 4,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/013_Point_Polygon.md",
+   "bytes": 11047,
+   "images": [
+    "book/images/collision_detection/jordan_curve_1.svg",
+    "book/images/collision_detection/jordan_curve_2.svg",
+    "book/images/collision_detection/jordan_curve_3.svg",
+    "book/images/collision_detection/jordan_curve_4.svg",
+    "book/images/collision_detection/polygon_triangulation.svg",
+    "book/images/collision_detection/bounding_box.svg"
+   ],
+   "links": [
+    "p4-collisiondetection-narrow-phase-non-convex",
+    "p4-collisiondetection-narrow-phase-point-rectangle"
+   ]
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-circle-polygon",
+   "title": "圆／多边形碰撞",
+   "number": "3.16",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/014_Circle_Polygon.md",
+   "bytes": 2886,
+   "images": [
+    "book/images/collision_detection/circle_polygon.svg",
+    "book/images/collision_detection/circle_polygon_2.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-line-polygon",
+   "title": "直线／多边形碰撞",
+   "number": "3.17",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/015_Line_Polygon.md",
+   "bytes": 2141,
+   "images": [
+    "book/images/collision_detection/line_poly.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-polygon-polygon",
+   "title": "多边形／多边形碰撞",
+   "number": "3.18",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/016_Polygon_Polygon.md",
+   "bytes": 2234,
+   "images": [
+    "book/images/collision_detection/polygon_polygon.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-non-convex",
+   "title": "非凸多边形碰撞",
+   "number": "3.19",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/017_Non_Convex.md",
+   "bytes": 2110,
+   "images": [
+    "book/images/collision_detection/jordan_curve_4.svg",
+    "book/images/collision_detection/jordan_curve_5.svg",
+    "book/images/collision_detection/jordan_curve_6.svg",
+    "book/images/collision_detection/polygon_triangulation_2.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-narrow-phase-pixel-perfect",
+   "title": "像素级精确碰撞",
+   "number": "3.20",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/002_Narrow_Phase/018_Pixel_Perfect.md",
+   "bytes": 2190,
+   "images": [
+    "book/images/collision_detection/bitmasks.png",
+    "book/images/collision_detection/bitmasks2.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-broad-phase",
+   "title": "粗筛阶段的碰撞检测：到底有没有可能相撞？",
+   "number": "3.21",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 4,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/003_Broad_Phase.md",
+   "bytes": 7950,
+   "images": [
+    "book/images/collision_detection/collision_example.svg",
+    "book/images/collision_detection/collision_quad_example.svg",
+    "book/images/collision_detection/quad_tree.svg",
+    "book/images/collision_detection/quad_tree_accelerator_1.svg",
+    "book/images/collision_detection/quad_tree_accelerator_2.svg",
+    "book/images/collision_detection/collision_aabb_example.svg",
+    "book/images/collision_detection/aabb_tree.svg",
+    "book/images/collision_detection/aabb_tree_query.svg",
+    "book/images/collision_detection/aabb_tree_query_explained_1.svg",
+    "book/images/collision_detection/aabb_tree_query_explained_2.svg",
+    "book/images/collision_detection/aabb_tree_query_explained_3.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-other-detection",
+   "title": "其他碰撞检测方法",
+   "number": "3.22",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 2,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/004_Other_Detection.md",
+   "bytes": 5485,
+   "images": [
+    "book/images/collision_detection/Tile_Calc_Example_Level_1.png",
+    "book/images/collision_detection/Tile_Calc_Falling.png",
+    "book/images/collision_detection/Tile_Calc_Example_Level_2.png",
+    "book/images/collision_detection/Tile_Calc_Falling_2.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-reaction",
+   "title": "碰撞反应与修正",
+   "number": "3.23",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 4,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/005_Reaction.md",
+   "bytes": 12953,
+   "images": [
+    "book/images/collision_detection/hithurt.png",
+    "book/images/collision_detection/reaction_reference.svg",
+    "book/images/collision_detection/naive_reaction_1.svg",
+    "book/images/collision_detection/naive_reaction_2.svg",
+    "book/images/collision_detection/shallow_axis_1.svg",
+    "book/images/collision_detection/shallow_axis_2.svg",
+    "book/images/collision_detection/interleaving_reference.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-issues",
+   "title": "按时间步推进的碰撞检测的常见问题",
+   "number": "3.24",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/006_Issues.md",
+   "bytes": 2194,
+   "images": [
+    "book/images/collision_detection/Bullet_Through_Paper.svg",
+    "book/images/collision_detection/velocity_teleport.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-collisiondetection-sat-raycasting",
+   "title": "分离轴定理（SAT）",
+   "number": "3.25",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 4,
+   "sourcePath": "chapters/004_GameDev_Basics/002_CollisionDetection/007_SAT_RayCasting.md",
+   "bytes": 7445,
+   "images": [
+    "book/images/collision_detection/SAT1.svg",
+    "book/images/collision_detection/SAT2.svg",
+    "book/images/collision_detection/SAT3.svg",
+    "book/images/collision_detection/SAT_Axes_1.svg",
+    "book/images/collision_detection/SAT_Axes_2.svg",
+    "book/images/collision_detection/SAT_Projection.svg",
+    "book/images/collision_detection/SAT_Projection_2.svg",
+    "book/images/collision_detection/ray_casting_1.svg",
+    "book/images/collision_detection/ray_casting_2.svg"
+   ],
+   "links": [
+    "p2-maths-geometry",
+    "p2-maths-vectors",
+    "p4-collisiondetection-issues"
+   ]
+  },
+  {
+   "slug": "p4-scene-trees",
+   "title": "场景树",
+   "number": "3.26",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/003_Scene_Trees.md",
+   "bytes": 2068,
+   "images": [
+    "book/images/scene_trees/scene_tree_example.png",
+    "book/images/scene_trees/ship_attack_example.svg",
+    "book/images/scene_trees/ship_attack_rotation_example.svg"
+   ],
+   "links": [
+    "p2-computersciencefundamentals-oop"
+   ]
+  },
+  {
+   "slug": "p4-camera",
+   "title": "摄像机",
+   "number": "3.27",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 5,
+   "sourcePath": "chapters/004_GameDev_Basics/004_Camera.md",
+   "bytes": 7993,
+   "images": [
+    "book/images/camera/screenspace.png",
+    "book/images/camera/real_vision.svg",
+    "book/images/camera/camera_vision.svg",
+    "book/images/camera/horitrack.webp",
+    "book/images/camera/fulltrack.webp",
+    "book/images/camera/cameratrap.webp",
+    "book/images/camera/lookahead.webp",
+    "book/images/camera/offmap.png"
+   ],
+   "links": [
+    "p99-glossary",
+    "p5-making-assets-graphics-virtual-resolution"
+   ]
+  },
+  {
+   "slug": "p4-game-design-tips-introduction",
+   "title": "游戏设计技巧",
+   "number": "3.28",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/001_Introduction.md",
+   "bytes": 503,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-game-design-tips-tutorials",
+   "title": "教程",
+   "number": "3.29",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/002_Tutorials.md",
+   "bytes": 1735,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-game-design-tips-consolidating-mechanics",
+   "title": "巩固与重温游戏机制",
+   "number": "3.30",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/003_Consolidating_Mechanics.md",
+   "bytes": 807,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-game-design-tips-rewarding-players",
+   "title": "奖励玩家",
+   "number": "3.31",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 5,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/004_Rewarding_Players.md",
+   "bytes": 8002,
+   "images": [
+    "book/images/game_design/lateral_1.png",
+    "book/images/game_design/lateral_2.png",
+    "book/images/game_design/secret_in_secret.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-game-design-tips-loading-screens",
+   "title": "加载画面",
+   "number": "3.32",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 3,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/005_Loading_Screens.md",
+   "bytes": 4509,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-game-design-tips-gameplay-flow",
+   "title": "设计故事与玩法流程",
+   "number": "3.33",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 4,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/006_Gameplay_Flow.md",
+   "bytes": 6171,
+   "images": [
+    "book/images/game_design/linear_gameplay.svg",
+    "book/images/game_design/branching_gameplay.svg",
+    "book/images/game_design/parallel_gameplay.svg",
+    "book/images/game_design/threaded_gameplay.svg",
+    "book/images/game_design/episodic_gameplay.svg",
+    "book/images/game_design/looping_gameplay.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-game-design-tips-genre-specific-characteristics",
+   "title": "一些游戏类型及其特点",
+   "number": "3.34",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 3,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/007_Genre_Specific_Characteristics.md",
+   "bytes": 4956,
+   "images": [
+    "book/images/game_design/diceset.webp",
+    "book/images/game_design/tomb.svg",
+    "book/images/game_design/turns.svg",
+    "book/images/game_design/signs.svg",
+    "book/images/game_design/choices.svg",
+    "book/images/game_design/suitcase.svg",
+    "book/images/game_design/weapons.svg",
+    "book/images/game_design/unknown.svg",
+    "book/images/game_design/cards.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-game-design-tips-tips",
+   "title": "提示与技巧",
+   "number": "3.35",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 7,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/008_Tips.md",
+   "bytes": 12729,
+   "images": [
+    "book/images/game_design/telegraphing.webp"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p4-game-design-tips-perceived-fairness",
+   "title": "感知上的公平性",
+   "number": "3.36",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 2,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/009_Perceived_Fairness.md",
+   "bytes": 3241,
+   "images": [
+    "book/images/game_design/collision_1.png",
+    "book/images/game_design/collision_2.png",
+    "book/images/game_design/dangers_1.webp",
+    "book/images/game_design/dangers_2.webp",
+    "book/images/game_design/dangers_3.webp",
+    "book/images/game_design/dangers_4.webp"
+   ],
+   "links": [
+    "p6-developing-game-mechanics-bullet-hell"
+   ]
+  },
+  {
+   "slug": "p4-game-design-tips-misc",
+   "title": "杂项",
+   "number": "3.37",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 2,
+   "sourcePath": "chapters/004_GameDev_Basics/005_Game_Design_Tips/010_Misc.md",
+   "bytes": 2746,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-worldbuilding-introduction",
+   "title": "世界构建",
+   "number": "3.38",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/006_Worldbuilding/001_Introduction.md",
+   "bytes": 708,
+   "images": [],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p4-worldbuilding-character-design",
+   "title": "角色设计",
+   "number": "3.39",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/006_Worldbuilding/002_Character_Design.md",
+   "bytes": 996,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-worldbuilding-level-design",
+   "title": "关卡设计",
+   "number": "3.40",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 2,
+   "sourcePath": "chapters/004_GameDev_Basics/006_Worldbuilding/003_Level_Design.md",
+   "bytes": 2443,
+   "images": [],
+   "links": [
+    "p6-containers"
+   ]
+  },
+  {
+   "slug": "p4-worldbuilding-quest-design",
+   "title": "任务设计",
+   "number": "3.41",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/006_Worldbuilding/004_Quest_Design.md",
+   "bytes": 954,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p4-worldbuilding-story-design",
+   "title": "故事设计",
+   "number": "3.42",
+   "partId": "3",
+   "partTitle": "第三部分：游戏开发基础",
+   "minutes": 1,
+   "sourcePath": "chapters/004_GameDev_Basics/006_Worldbuilding/005_Story_Design.md",
+   "bytes": 1255,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-introduction",
+   "title": "制作你的素材",
+   "number": "4.1",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/001_Introduction.md",
+   "bytes": 406,
+   "images": [],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p5-making-assets-graphics-introduction",
+   "title": "图形",
+   "number": "4.2",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/001_Introduction.md",
+   "bytes": 9,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-graphics-basics",
+   "title": "一些计算机图形学基础",
+   "number": "4.3",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 7,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/002_Basics.md",
+   "bytes": 12740,
+   "images": [
+    "book/images/resources/color_wheel.svg",
+    "book/images/resources/RGB.svg",
+    "book/images/resources/HSV.svg",
+    "book/images/resources/HSV_Cylinder.png",
+    "book/images/resources/color_star.svg",
+    "book/images/resources/bit_depth_reference.webp",
+    "book/images/resources/bit_depth_1bit.png",
+    "book/images/resources/bit_depth_2bit.png",
+    "book/images/resources/bit_depth_4bit.png",
+    "book/images/resources/bit_depth_8bit.webp",
+    "book/images/resources/indexed_transparency.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-graphics-general-tips",
+   "title": "通用技巧",
+   "number": "4.4",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/003_General_Tips.md",
+   "bytes": 3069,
+   "images": [
+    "book/images/resources/smear.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-graphics-spritesheets",
+   "title": "精灵表",
+   "number": "4.5",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/004_Spritesheets.md",
+   "bytes": 2921,
+   "images": [
+    "book/images/resources/spritesheet_hardware_padding_sprite.png",
+    "book/images/resources/spritesheet_hardware_padding_sheet.png",
+    "book/images/resources/spritesheet_no_compression.png",
+    "book/images/resources/spritesheet_compression.png"
+   ],
+   "links": [
+    "p2-computersciencefundamentals-extras"
+   ]
+  },
+  {
+   "slug": "p5-making-assets-graphics-virtual-resolution",
+   "title": "虚拟分辨率",
+   "number": "4.6",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/005_Virtual_Resolution.md",
+   "bytes": 2170,
+   "images": [
+    "book/images/resources/virtual_res_fail_1.svg",
+    "book/images/resources/virtual_res_fail_2.svg",
+    "book/images/resources/virtual_res.svg"
+   ],
+   "links": [
+    "p99-glossary",
+    "p5-making-assets-graphics-basics"
+   ]
+  },
+  {
+   "slug": "p5-making-assets-graphics-palettes",
+   "title": "使用有限的色板",
+   "number": "4.7",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/006_Palettes.md",
+   "bytes": 2420,
+   "images": [
+    "book/images/resources/dithering.png",
+    "book/images/resources/dithering_table.png",
+    "book/images/resources/dithering_patterns.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-graphics-layering",
+   "title": "分层与图形",
+   "number": "4.8",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/007_Layering.md",
+   "bytes": 4045,
+   "images": [
+    "book/images/resources/contrast.webp",
+    "book/images/resources/layering/Full.jpg",
+    "book/images/resources/layering/breakdown.png",
+    "book/images/resources/layering_diagram.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-graphics-pixel-art",
+   "title": "像素画",
+   "number": "4.9",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/008_Pixel_Art.md",
+   "bytes": 2244,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-graphics-normal-mapping",
+   "title": "法线贴图",
+   "number": "4.10",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/009_Normal_Mapping.md",
+   "bytes": 2789,
+   "images": [
+    "book/images/resources/normal_mapping_1.jpg",
+    "book/images/resources/normal_mapping_2.webp",
+    "book/images/resources/Box_No_Light.png",
+    "book/images/resources/No_Normal_Map.webp",
+    "book/images/resources/Normal_Map_Rough.webp",
+    "book/images/resources/Normal_Map_Detailed.webp"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-graphics-blending",
+   "title": "混合表面",
+   "number": "4.11",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/010_Blending.md",
+   "bytes": 3181,
+   "images": [
+    "book/images/resources/blending/addition_1.svg",
+    "book/images/resources/blending/addition_2.svg",
+    "book/images/resources/blending/addition_light.svg",
+    "book/images/resources/blending/subtraction_1.svg",
+    "book/images/resources/blending/subtraction_2.svg",
+    "book/images/resources/blending/subtraction_shadows.svg"
+   ],
+   "links": [
+    "p4-collisiondetection-sat-raycasting"
+   ]
+  },
+  {
+   "slug": "p5-making-assets-graphics-tips",
+   "title": "技巧与窍门",
+   "number": "4.12",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/002_Graphics/011_Tips.md",
+   "bytes": 3175,
+   "images": [
+    "book/images/resources/tile_alternatives.png",
+    "book/images/resources/tile_rotation_diagram_1.svg",
+    "book/images/resources/tile_rotation_diagram_2.webp",
+    "book/images/resources/tile_rotation_diagram_3.webp",
+    "book/images/resources/inside_tileset.webp",
+    "book/images/resources/inside_example_1.png",
+    "book/images/resources/inside_example_2.png",
+    "book/images/resources/color_change_object.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-introduction",
+   "title": "声音与音乐",
+   "number": "4.13",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/001_Introduction.md",
+   "bytes": 346,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-basics",
+   "title": "一些音频基础",
+   "number": "4.14",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/002_Basics.md",
+   "bytes": 3645,
+   "images": [
+    "book/images/resources/Sample_Rate_44100.png",
+    "book/images/resources/Sample_Rate_8000.png",
+    "book/images/resources/audio_peaking.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-sound-synthesis",
+   "title": "声音合成",
+   "number": "4.15",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/003_Sound_Synthesis.md",
+   "bytes": 3265,
+   "images": [
+    "book/images/resources/AM_Synthesis.png",
+    "book/images/resources/FM_Synthesis.png"
+   ],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-wave-forms",
+   "title": "基本波形",
+   "number": "4.16",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/004_Wave_Forms.md",
+   "bytes": 1842,
+   "images": [
+    "book/images/resources/waveforms/sine.png",
+    "book/images/resources/waveforms/square.png",
+    "book/images/resources/waveforms/triangle.png",
+    "book/images/resources/waveforms/sawtooth.png",
+    "book/images/resources/waveforms/noise.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-adsr",
+   "title": "ADSR 包络",
+   "number": "4.17",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/005_ADSR.md",
+   "bytes": 1420,
+   "images": [
+    "book/images/resources/adsr_1.svg",
+    "book/images/resources/adsr_2.svg",
+    "book/images/resources/adsr_3.svg",
+    "book/images/resources/adsr_4.svg",
+    "book/images/resources/adsr_5.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-dsp",
+   "title": "数字声音处理（DSP）",
+   "number": "4.18",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/006_DSP.md",
+   "bytes": 2974,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-simulating-old-audio",
+   "title": "模拟老主机的音频",
+   "number": "4.19",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 4,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/007_Simulating_old_audio.md",
+   "bytes": 6913,
+   "images": [
+    "book/images/resources/c64_instrument_change.webp"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-swappable-sfx",
+   "title": "「可替换」的音效",
+   "number": "4.20",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/008_Swappable_sfx.md",
+   "bytes": 1015,
+   "images": [],
+   "links": [
+    "p2-computersciencefundamentals-oop"
+   ]
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-tips",
+   "title": "一些音频处理技巧",
+   "number": "4.21",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/009_Tips.md",
+   "bytes": 2403,
+   "images": [
+    "book/images/resources/front_headphones.svg",
+    "book/images/resources/side_headphones.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-daw",
+   "title": "数字音频工作站基础",
+   "number": "4.22",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/010_DAW.md",
+   "bytes": 1542,
+   "images": [
+    "book/images/resources/piano_roll_1.png",
+    "book/images/resources/piano_roll_2.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-trackers",
+   "title": "音轨器基础",
+   "number": "4.23",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/011_Trackers.md",
+   "bytes": 2966,
+   "images": [
+    "book/images/resources/tracker_overview.png",
+    "book/images/resources/tracker_guide_1.png",
+    "book/images/resources/tracker_guide_2.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-rhythms",
+   "title": "基本节奏",
+   "number": "4.24",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/012_Rhythms.md",
+   "bytes": 1564,
+   "images": [
+    "book/images/resources/sixteen_beats.png",
+    "book/images/resources/four_on_the_floor.png",
+    "book/images/resources/fotf_offbeat.png",
+    "book/images/resources/simple_rock_beat.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-sounds-music-adaptive-music",
+   "title": "自适应音乐",
+   "number": "4.25",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 1,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/003_Sounds_Music/013_Adaptive_Music.md",
+   "bytes": 446,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-fonts",
+   "title": "字体",
+   "number": "4.26",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 3,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/004_Fonts.md",
+   "bytes": 6641,
+   "images": [
+    "book/images/resources/serif_font.png",
+    "book/images/resources/sans_serif_font.png",
+    "book/images/resources/proportional_font.png",
+    "book/images/resources/monospace_font.png",
+    "book/images/resources/texture_text.webp",
+    "book/images/resources/texture_text_index.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p5-making-assets-shaders",
+   "title": "着色器",
+   "number": "4.27",
+   "partId": "4",
+   "partTitle": "第四部分：制作你的素材",
+   "minutes": 2,
+   "sourcePath": "chapters/005_Assets/001_Making_Assets/005_Shaders.md",
+   "bytes": 3776,
+   "images": [
+    "book/images/resources/godot_visual_shader.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p6-design-patterns-introduction",
+   "title": "设计模式",
+   "number": "5.1",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 1,
+   "sourcePath": "chapters/006_Advanced_Topics/001_Design_Patterns/001_Introduction.md",
+   "bytes": 1107,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p6-design-patterns-creational",
+   "title": "创建型设计模式",
+   "number": "5.2",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 3,
+   "sourcePath": "chapters/006_Advanced_Topics/001_Design_Patterns/002_Creational.md",
+   "bytes": 5824,
+   "images": [
+    "book/images/design_patterns/singleton.svg",
+    "book/images/design_patterns/file_upload_naive.svg",
+    "book/images/design_patterns/file_upload_naive_s3.svg",
+    "book/images/design_patterns/file_upload_di.svg",
+    "book/images/design_patterns/dependency_injection.svg",
+    "book/images/design_patterns/class_prototype.svg"
+   ],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p6-design-patterns-structural",
+   "title": "结构型设计模式",
+   "number": "5.3",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 5,
+   "sourcePath": "chapters/006_Advanced_Topics/001_Design_Patterns/003_Structural.md",
+   "bytes": 12186,
+   "images": [
+    "book/images/design_patterns/flyweight.svg",
+    "book/images/design_patterns/class_component.svg",
+    "book/images/design_patterns/class_decorator.svg",
+    "book/images/design_patterns/class_object_adapter.svg",
+    "book/images/design_patterns/class_class_adapter.svg",
+    "book/images/design_patterns/class_facade.svg",
+    "book/images/design_patterns/class_proxy.svg"
+   ],
+   "links": [
+    "p7-optimization-profiling-optimizing",
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p6-design-patterns-behavioural",
+   "title": "行为型设计模式",
+   "number": "5.4",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 3,
+   "sourcePath": "chapters/006_Advanced_Topics/001_Design_Patterns/004_Behavioural.md",
+   "bytes": 8530,
+   "images": [
+    "book/images/design_patterns/command.svg",
+    "book/images/design_patterns/observer.svg",
+    "book/images/design_patterns/strategy.svg",
+    "book/images/design_patterns/chain_of_responsibility.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p6-design-patterns-architectural",
+   "title": "架构型设计模式",
+   "number": "5.5",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 1,
+   "sourcePath": "chapters/006_Advanced_Topics/001_Design_Patterns/005_Architectural.md",
+   "bytes": 699,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p6-containers",
+   "title": "常用容器与类",
+   "number": "5.6",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 8,
+   "sourcePath": "chapters/006_Advanced_Topics/002_Containers.md",
+   "bytes": 27241,
+   "images": [
+    "book/images/containers/Character_SM.svg",
+    "book/images/containers/Menu_SM.svg",
+    "book/images/containers/menu_stack.svg",
+    "book/images/containers/particle_example.svg"
+   ],
+   "links": [
+    "p2-computersciencefundamentals-extras",
+    "p6-developing-game-mechanics-general-purpose",
+    "p6-design-patterns-structural",
+    "p6-developing-game-mechanics-2d-platformers"
+   ]
+  },
+  {
+   "slug": "p6-ai",
+   "title": "电子游戏中的人工智能",
+   "number": "5.7",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 8,
+   "sourcePath": "chapters/006_Advanced_Topics/003_AI.md",
+   "bytes": 29443,
+   "images": [
+    "book/images/AI/nav_mesh1.png",
+    "book/images/AI/nav_mesh2.png",
+    "book/images/AI/nav_mesh3.png",
+    "book/images/AI/nav_mesh4.svg",
+    "book/images/AI/manhattan_distance.svg",
+    "book/images/AI/euclidean_distance.svg",
+    "book/images/AI/pathfinding_reference.svg",
+    "book/images/AI/pathfinding_heuristics.svg",
+    "book/images/AI/wandering_1.svg",
+    "book/images/AI/wandering_2.svg",
+    "book/images/AI/wandering_broken.svg",
+    "book/images/AI/greedy_best_first_path.svg",
+    "book/images/AI/dijkstra_path.svg",
+    "book/images/AI/finite_state_machine.svg",
+    "book/images/AI/Decision_Tree.svg",
+    "book/images/AI/Behaviour_Tree.svg"
+   ],
+   "links": [
+    "p2-computersciencefundamentals-data-structures-advanced-structures",
+    "p99-glossary",
+    "p6-containers",
+    "p6-design-patterns-behavioural"
+   ]
+  },
+  {
+   "slug": "p6-other-algorithms",
+   "title": "其他有用的算法",
+   "number": "5.8",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 8,
+   "sourcePath": "chapters/006_Advanced_Topics/004_Other_Algorithms.md",
+   "bytes": 23557,
+   "images": [
+    "book/images/algorithms/MDA_1.svg",
+    "book/images/algorithms/MDA_2.svg",
+    "book/images/algorithms/MDA_3.svg",
+    "book/images/algorithms/MDA_4.svg",
+    "book/images/algorithms/diamond_square_1.svg",
+    "book/images/algorithms/diamond_square_2.svg",
+    "book/images/algorithms/diamond_square_3.svg",
+    "book/images/algorithms/diamond_square_4.svg",
+    "book/images/algorithms/diamond_square_5.svg",
+    "book/images/algorithms/RDFS_1.svg",
+    "book/images/algorithms/RDFS_2.svg",
+    "book/images/algorithms/RDFS_3.svg",
+    "book/images/algorithms/RDFS_4.svg",
+    "book/images/algorithms/Kruskal1.svg",
+    "book/images/algorithms/Kruskal2.svg",
+    "book/images/algorithms/Kruskal3.svg",
+    "book/images/algorithms/Kruskal4.svg",
+    "book/images/algorithms/Kruskal5.svg",
+    "book/images/algorithms/Kruskal6.svg",
+    "book/images/algorithms/recursive_division_1.svg",
+    "book/images/algorithms/recursive_division_2.svg",
+    "book/images/algorithms/recursive_division_3.svg",
+    "book/images/algorithms/recursive_division_4.svg",
+    "book/images/algorithms/recursive_division_5.svg",
+    "book/images/algorithms/recursive_division_6.png",
+    "book/images/algorithms/recursive_division_maze.png",
+    "book/images/algorithms/bintree_1.svg",
+    "book/images/algorithms/bintree_2.svg",
+    "book/images/algorithms/bintree_3.svg",
+    "book/images/algorithms/bintree_4.svg",
+    "book/images/algorithms/bintree_5.svg",
+    "book/images/algorithms/bintree_6.svg",
+    "book/images/algorithms/eller_1.svg",
+    "book/images/algorithms/eller_2.svg",
+    "book/images/algorithms/eller_3.svg",
+    "book/images/algorithms/eller_4.svg",
+    "book/images/algorithms/eller_5.svg",
+    "book/images/algorithms/eller_6.svg",
+    "book/images/algorithms/eller_7.svg",
+    "book/images/algorithms/random_noise.png"
+   ],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p6-procedural",
+   "title": "程序化内容生成",
+   "number": "5.9",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 7,
+   "sourcePath": "chapters/006_Advanced_Topics/005_Procedural.md",
+   "bytes": 12740,
+   "images": [],
+   "links": [
+    "p7-balancing-difficulty-curves"
+   ]
+  },
+  {
+   "slug": "p6-developing-game-mechanics-introduction",
+   "title": "开发游戏机制",
+   "number": "5.10",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 1,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/001_Introduction.md",
+   "bytes": 226,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p6-developing-game-mechanics-general-purpose",
+   "title": "通用机制",
+   "number": "5.11",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 8,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/002_General_Purpose.md",
+   "bytes": 21685,
+   "images": [
+    "book/images/developing_mechanics/tilemap.png",
+    "book/images/developing_mechanics/hexmap.svg",
+    "book/images/developing_mechanics/hex_circle.svg",
+    "book/images/developing_mechanics/hex_sizes.svg",
+    "book/images/developing_mechanics/hexmap_done.svg",
+    "book/images/developing_mechanics/isometric_tiles.webp",
+    "book/images/developing_mechanics/Loop_Points.png",
+    "book/images/gameloop/painter_algorithm.webp",
+    "book/images/developing_mechanics/loading_multithread.svg",
+    "book/images/developing_mechanics/inertia_0.svg",
+    "book/images/developing_mechanics/inertia_1.svg",
+    "book/images/developing_mechanics/inertia_2.svg",
+    "book/images/developing_mechanics/inertia_3.svg",
+    "book/images/developing_mechanics/inertia_4.svg",
+    "book/images/developing_mechanics/inertia_5.svg",
+    "book/images/developing_mechanics/corner_correction_1.svg",
+    "book/images/developing_mechanics/corner_correction_2.svg"
+   ],
+   "links": [
+    "p5-making-assets-graphics-introduction",
+    "p2-computersciencefundamentals-extras",
+    "p4-camera"
+   ]
+  },
+  {
+   "slug": "p6-developing-game-mechanics-2d-platformers",
+   "title": "2D 平台游戏",
+   "number": "5.12",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 3,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/003_2D_Platformers.md",
+   "bytes": 8418,
+   "images": [
+    "book/images/developing_mechanics/physics_accurate_jump_plot.svg",
+    "book/images/developing_mechanics/enhanced_gravity_jump_plot.svg",
+    "book/images/developing_mechanics/multiple_gravity_jump_plot.svg",
+    "book/images/developing_mechanics/jump_buffering.svg",
+    "book/images/developing_mechanics/coyote_time.svg",
+    "book/images/developing_mechanics/timed_jumps.svg"
+   ],
+   "links": [
+    "p4-collisiondetection-issues"
+   ]
+  },
+  {
+   "slug": "p6-developing-game-mechanics-top-view-rpg",
+   "title": "俯视 RPG 类游戏",
+   "number": "5.13",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 1,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/004_Top_View_RPG.md",
+   "bytes": 1552,
+   "images": [
+    "book/images/developing_mechanics/fake_height_1.png",
+    "book/images/developing_mechanics/fake_height_2.png",
+    "book/images/developing_mechanics/fake_height_3.webp",
+    "book/images/developing_mechanics/fake_height_4.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p6-developing-game-mechanics-rhythm-games",
+   "title": "音游",
+   "number": "5.14",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 2,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/005_Rhythm_Games.md",
+   "bytes": 3895,
+   "images": [
+    "book/images/developing_mechanics/video_lag.webp",
+    "book/images/developing_mechanics/audio_lag.webp",
+    "book/images/developing_mechanics/time_domain.png",
+    "book/images/developing_mechanics/frequency_domain.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p6-developing-game-mechanics-bullet-hell",
+   "title": "「弹幕」类游戏",
+   "number": "5.15",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 5,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/006_Bullet_Hell.md",
+   "bytes": 7549,
+   "images": [
+    "book/images/developing_mechanics/bh_highlight_bullets.webp",
+    "book/images/developing_mechanics/bh_ship_hitbox.png"
+   ],
+   "links": [
+    "p4-game-design-tips-tips",
+    "p5-making-assets-graphics-layering"
+   ]
+  },
+  {
+   "slug": "p6-developing-game-mechanics-match-x",
+   "title": "三消类游戏",
+   "number": "5.16",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 3,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/007_Match_x.md",
+   "bytes": 9618,
+   "images": [
+    "book/images/developing_mechanics/array_arrays.svg",
+    "book/images/developing_mechanics/immediate_deletion.svg"
+   ],
+   "links": [
+    "p6-design-patterns-behavioural"
+   ]
+  },
+  {
+   "slug": "p6-developing-game-mechanics-cutscenes",
+   "title": "过场动画",
+   "number": "5.17",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 1,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/008_Cutscenes.md",
+   "bytes": 930,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p6-developing-game-mechanics-savefiles",
+   "title": "存档文件",
+   "number": "5.18",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 1,
+   "sourcePath": "chapters/006_Advanced_Topics/006_Developing_Game_Mechanics/009_Savefiles.md",
+   "bytes": 296,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p6-piracy",
+   "title": "应对盗版",
+   "number": "5.19",
+   "partId": "5",
+   "partTitle": "第五部分：进阶主题",
+   "minutes": 7,
+   "sourcePath": "chapters/006_Advanced_Topics/007_Piracy.md",
+   "bytes": 11645,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p7-balancing-introduction",
+   "title": "平衡你的游戏",
+   "number": "6.1",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 2,
+   "sourcePath": "chapters/007_Refining/001_Balancing/001_Introduction.md",
+   "bytes": 2441,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p7-balancing-difficulty-curves",
+   "title": "难度曲线",
+   "number": "6.2",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 6,
+   "sourcePath": "chapters/007_Refining/001_Balancing/002_Difficulty_Curves.md",
+   "bytes": 9132,
+   "images": [
+    "book/images/balancing/flat_line.svg",
+    "book/images/balancing/increasing_line.svg",
+    "book/images/balancing/increasing_line_squashed.svg",
+    "book/images/balancing/logarithmic_line.svg",
+    "book/images/balancing/exponential_line.svg",
+    "book/images/balancing/increasing_wave.svg",
+    "book/images/balancing/logarithmic_wave.svg",
+    "book/images/balancing/simple_interval.svg",
+    "book/images/balancing/widening_interval.svg",
+    "book/images/balancing/widening_interval_log.svg",
+    "book/images/balancing/sawtooth_line.svg",
+    "book/images/balancing/difficulty_spike.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p7-balancing-economy",
+   "title": "经济",
+   "number": "6.3",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 2,
+   "sourcePath": "chapters/007_Refining/001_Balancing/003_Economy.md",
+   "bytes": 3252,
+   "images": [
+    "book/images/balancing/supply_demand.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p7-balancing-cheating",
+   "title": "作弊入门",
+   "number": "6.4",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 8,
+   "sourcePath": "chapters/007_Refining/001_Balancing/004_Cheating.md",
+   "bytes": 12775,
+   "images": [
+    "book/images/balancing/P2P.webp",
+    "book/images/balancing/cheat_P2P.webp",
+    "book/images/balancing/auth_P2P.webp",
+    "book/images/balancing/dedicated.webp",
+    "book/images/balancing/cheat_dedicated.webp"
+   ],
+   "links": [
+    "p4-gameloop",
+    "p2-computersciencefundamentals-intrinsic-issues",
+    "p2-computersciencefundamentals-number-representations"
+   ]
+  },
+  {
+   "slug": "p7-accessibility",
+   "title": "电子游戏中的可访问性",
+   "number": "6.5",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 4,
+   "sourcePath": "chapters/007_Refining/002_Accessibility.md",
+   "bytes": 6068,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p7-testing",
+   "title": "测试你的游戏",
+   "number": "6.6",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 5,
+   "sourcePath": "chapters/007_Refining/003_Testing.md",
+   "bytes": 9072,
+   "images": [
+    "book/images/project_management/test_effort.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p7-optimization-profiling-introduction",
+   "title": "性能剖析与优化",
+   "number": "6.7",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 1,
+   "sourcePath": "chapters/007_Refining/004_Optimization_Profiling/001_Introduction.md",
+   "bytes": 265,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p7-optimization-profiling-profiling",
+   "title": "为你的游戏做性能剖析",
+   "number": "6.8",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 2,
+   "sourcePath": "chapters/007_Refining/004_Optimization_Profiling/002_Profiling.md",
+   "bytes": 4113,
+   "images": [
+    "book/images/profiling_optimization/callgrind.png"
+   ],
+   "links": [
+    "p4-gameloop",
+    "p99-glossary",
+    "p7-optimization-profiling-optimizing"
+   ]
+  },
+  {
+   "slug": "p7-optimization-profiling-optimizing",
+   "title": "优化你的游戏",
+   "number": "6.9",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 8,
+   "sourcePath": "chapters/007_Refining/004_Optimization_Profiling/003_Optimizing.md",
+   "bytes": 15685,
+   "images": [
+    "book/images/profiling_optimization/off_screen_optimization.svg",
+    "book/images/profiling_optimization/scan_build.png",
+    "book/images/profiling_optimization/valgrind.png",
+    "book/images/profiling_optimization/godot_profiler.png",
+    "book/images/profiling_optimization/resource_pool_init.svg",
+    "book/images/profiling_optimization/resource_pool_pull.svg",
+    "book/images/profiling_optimization/resource_pool_return.svg",
+    "book/images/profiling_optimization/lookup_tables.svg",
+    "book/images/profiling_optimization/memoization_simple.svg",
+    "book/images/profiling_optimization/memoization_limited.svg"
+   ],
+   "links": [
+    "p5-making-assets-graphics-spritesheets",
+    "p2-maths-trigonometry"
+   ]
+  },
+  {
+   "slug": "p7-optimization-profiling-tips",
+   "title": "提示与技巧",
+   "number": "6.10",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 4,
+   "sourcePath": "chapters/007_Refining/004_Optimization_Profiling/004_Tips.md",
+   "bytes": 6946,
+   "images": [],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p7-optimization-profiling-non-optimizations",
+   "title": "伪优化",
+   "number": "6.11",
+   "partId": "6",
+   "partTitle": "第六部分：打磨你的游戏",
+   "minutes": 1,
+   "sourcePath": "chapters/007_Refining/004_Optimization_Profiling/005_Non_Optimizations.md",
+   "bytes": 3083,
+   "images": [
+    "book/images/profiling_optimization/if_time.png",
+    "book/images/profiling_optimization/switch_time.png"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-introduction",
+   "title": "营销你的游戏",
+   "number": "7.1",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 2,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/001_Introduction.md",
+   "bytes": 3917,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-price",
+   "title": "定价",
+   "number": "7.2",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 2,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/002_Price.md",
+   "bytes": 3751,
+   "images": [
+    "book/images/marketing/price_9.svg"
+   ],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-hype",
+   "title": "管理造势",
+   "number": "7.3",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 1,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/003_Hype.md",
+   "bytes": 1420,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-dlc",
+   "title": "可下载内容",
+   "number": "7.4",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 1,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/004_DLC.md",
+   "bytes": 2494,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-drm",
+   "title": "数字版权管理（DRM）",
+   "number": "7.5",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 2,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/005_DRM.md",
+   "bytes": 3481,
+   "images": [],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p8-marketing-f2p",
+   "title": "免费游玩（F2P）的经济与战利品箱",
+   "number": "7.6",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 3,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/006_F2P.md",
+   "bytes": 4872,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-assets",
+   "title": "素材与素材倒卖",
+   "number": "7.7",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 1,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/007_Assets.md",
+   "bytes": 1415,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-crowdfunding",
+   "title": "众筹",
+   "number": "7.8",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 4,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/008_Crowdfunding.md",
+   "bytes": 5704,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-engagement-vs-fun",
+   "title": "参与度与乐趣",
+   "number": "7.9",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 1,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/009_Engagement_vs_fun.md",
+   "bytes": 1647,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p8-marketing-streaming",
+   "title": "主播与内容创作者",
+   "number": "7.10",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 3,
+   "sourcePath": "chapters/008_Marketing_Community/001_Marketing/010_Streaming.md",
+   "bytes": 4285,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p8-keep-players-engaged",
+   "title": "让玩家保持投入",
+   "number": "7.11",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 7,
+   "sourcePath": "chapters/008_Marketing_Community/002_Keep_Players_Engaged.md",
+   "bytes": 11646,
+   "images": [
+    "book/images/community/speedrun_simple.webp",
+    "book/images/community/speedrun_advanced.webp"
+   ],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p8-retirement",
+   "title": "当退役的时候到了",
+   "number": "7.12",
+   "partId": "7",
+   "partTitle": "第七部分：营销与社区",
+   "minutes": 5,
+   "sourcePath": "chapters/008_Marketing_Community/003_Retirement.md",
+   "bytes": 8553,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p9-dissecting-games",
+   "title": "解剖游戏：三个研究案例",
+   "number": "8.1",
+   "partId": "8",
+   "partTitle": "第八部分：向他人学习，把自己展示出去",
+   "minutes": 15,
+   "sourcePath": "chapters/009_Putting_Yourself_Out_There/001_Dissecting_Games.md",
+   "bytes": 25109,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p9-project-ideas",
+   "title": "项目想法",
+   "number": "8.2",
+   "partId": "8",
+   "partTitle": "第八部分：向他人学习，把自己展示出去",
+   "minutes": 10,
+   "sourcePath": "chapters/009_Putting_Yourself_Out_There/002_Project_Ideas.md",
+   "bytes": 17158,
+   "images": [
+    "book/images/project_ideas/tic_tac_toe.svg",
+    "book/images/project_ideas/space_invaders.webp",
+    "book/images/project_ideas/breakout.webp",
+    "book/images/project_ideas/breakout_bias.svg",
+    "book/images/project_ideas/shooter_arena.png"
+   ],
+   "links": [
+    "p3-gdd"
+   ]
+  },
+  {
+   "slug": "p9-gamejams",
+   "title": "游戏创作活动",
+   "number": "8.3",
+   "partId": "8",
+   "partTitle": "第八部分：向他人学习，把自己展示出去",
+   "minutes": 4,
+   "sourcePath": "chapters/009_Putting_Yourself_Out_There/003_GameJams.md",
+   "bytes": 6844,
+   "images": [],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p9-where-to-go",
+   "title": "接下来往哪走",
+   "number": "8.4",
+   "partId": "8",
+   "partTitle": "第八部分：向他人学习，把自己展示出去",
+   "minutes": 1,
+   "sourcePath": "chapters/009_Putting_Yourself_Out_There/004_Where_To_Go.md",
+   "bytes": 3214,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p99-glossary",
+   "title": "术语表",
+   "number": "A.1",
+   "partId": "A",
+   "partTitle": "附录",
+   "minutes": 5,
+   "sourcePath": "chapters/099_Appendices/095_Glossary.md",
+   "bytes": 8334,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p99-engines-frameworks",
+   "title": "引擎、库与框架",
+   "number": "A.2",
+   "partId": "A",
+   "partTitle": "附录",
+   "minutes": 7,
+   "sourcePath": "chapters/099_Appendices/096_Engines_Frameworks.md",
+   "bytes": 17580,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p99-tools",
+   "title": "其他一些好用的工具",
+   "number": "A.3",
+   "partId": "A",
+   "partTitle": "附录",
+   "minutes": 4,
+   "sourcePath": "chapters/099_Appendices/097_Tools.md",
+   "bytes": 8668,
+   "images": [],
+   "links": [
+    "p99-glossary"
+   ]
+  },
+  {
+   "slug": "p99-premade-assets",
+   "title": "免费素材与资源",
+   "number": "A.4",
+   "partId": "A",
+   "partTitle": "附录",
+   "minutes": 2,
+   "sourcePath": "chapters/099_Appendices/098_Premade_Assets.md",
+   "bytes": 3894,
+   "images": [],
+   "links": []
+  },
+  {
+   "slug": "p99-contributors",
+   "title": "贡献者",
+   "number": "A.5",
+   "partId": "A",
+   "partTitle": "附录",
+   "minutes": 1,
+   "sourcePath": "chapters/099_Appendices/099_contributors.md",
+   "bytes": 708,
+   "images": [],
+   "links": []
+  }
+ ],
+ "index": {
+  "title": "2D 游戏开发：从零到一",
+  "bytes": 11908,
+  "links": [
+   "p1-foreword",
+   "p1-introduction",
+   "p2-maths-introduction",
+   "p2-maths-vectors",
+   "p2-maths-geometry",
+   "p2-maths-matrices",
+   "p2-maths-trigonometry",
+   "p2-maths-transformation-matrices",
+   "p2-maths-probability",
+   "p2-computersciencefundamentals-introduction",
+   "p2-computersciencefundamentals-number-representations",
+   "p2-computersciencefundamentals-logic",
+   "p2-computersciencefundamentals-algorithms",
+   "p2-computersciencefundamentals-programming-languages",
+   "p2-computersciencefundamentals-intrinsic-issues",
+   "p2-computersciencefundamentals-estimating-complexity",
+   "p2-computersciencefundamentals-karnaugh-maps",
+   "p2-computersciencefundamentals-oop",
+   "p2-computersciencefundamentals-uml",
+   "p2-computersciencefundamentals-data-structures-introduction",
+   "p2-computersciencefundamentals-data-structures-basic-structures",
+   "p2-computersciencefundamentals-data-structures-advanced-structures",
+   "p2-computersciencefundamentals-extras",
+   "p2-computersciencefundamentals-devex",
+   "p2-game-design-dictionary",
+   "p3-basics-introduction",
+   "p3-basics-figures-of-gamedev",
+   "p3-basics-general-tips",
+   "p3-basics-common-errors",
+   "p3-basics-lifecycle-models",
+   "p3-basics-version-control",
+   "p3-basics-metrics-dashboards",
+   "p3-gdd",
+   "p4-gameloop",
+   "p4-collisiondetection-introduction",
+   "p4-collisiondetection-narrow-phase-introduction",
+   "p4-collisiondetection-narrow-phase-point-point",
+   "p4-collisiondetection-narrow-phase-point-circle",
+   "p4-collisiondetection-narrow-phase-circle-circle",
+   "p4-collisiondetection-narrow-phase-aabb",
+   "p4-collisiondetection-narrow-phase-line-point",
+   "p4-collisiondetection-narrow-phase-line-circle",
+   "p4-collisiondetection-narrow-phase-point-rectangle",
+   "p4-collisiondetection-narrow-phase-point-triangle",
+   "p4-collisiondetection-narrow-phase-circle-rectangle",
+   "p4-collisiondetection-narrow-phase-line-line",
+   "p4-collisiondetection-narrow-phase-line-rectangle",
+   "p4-collisiondetection-narrow-phase-point-polygon",
+   "p4-collisiondetection-narrow-phase-circle-polygon",
+   "p4-collisiondetection-narrow-phase-line-polygon",
+   "p4-collisiondetection-narrow-phase-polygon-polygon",
+   "p4-collisiondetection-narrow-phase-non-convex",
+   "p4-collisiondetection-narrow-phase-pixel-perfect",
+   "p4-collisiondetection-broad-phase",
+   "p4-collisiondetection-other-detection",
+   "p4-collisiondetection-reaction",
+   "p4-collisiondetection-issues",
+   "p4-collisiondetection-sat-raycasting",
+   "p4-scene-trees",
+   "p4-camera",
+   "p4-game-design-tips-introduction",
+   "p4-game-design-tips-tutorials",
+   "p4-game-design-tips-consolidating-mechanics",
+   "p4-game-design-tips-rewarding-players",
+   "p4-game-design-tips-loading-screens",
+   "p4-game-design-tips-gameplay-flow",
+   "p4-game-design-tips-genre-specific-characteristics",
+   "p4-game-design-tips-tips",
+   "p4-game-design-tips-perceived-fairness",
+   "p4-game-design-tips-misc",
+   "p4-worldbuilding-introduction",
+   "p4-worldbuilding-character-design",
+   "p4-worldbuilding-level-design",
+   "p4-worldbuilding-quest-design",
+   "p4-worldbuilding-story-design",
+   "p5-making-assets-introduction",
+   "p5-making-assets-graphics-introduction",
+   "p5-making-assets-graphics-basics",
+   "p5-making-assets-graphics-general-tips",
+   "p5-making-assets-graphics-spritesheets",
+   "p5-making-assets-graphics-virtual-resolution",
+   "p5-making-assets-graphics-palettes",
+   "p5-making-assets-graphics-layering",
+   "p5-making-assets-graphics-pixel-art",
+   "p5-making-assets-graphics-normal-mapping",
+   "p5-making-assets-graphics-blending",
+   "p5-making-assets-graphics-tips",
+   "p5-making-assets-sounds-music-introduction",
+   "p5-making-assets-sounds-music-basics",
+   "p5-making-assets-sounds-music-sound-synthesis",
+   "p5-making-assets-sounds-music-wave-forms",
+   "p5-making-assets-sounds-music-adsr",
+   "p5-making-assets-sounds-music-dsp",
+   "p5-making-assets-sounds-music-simulating-old-audio",
+   "p5-making-assets-sounds-music-swappable-sfx",
+   "p5-making-assets-sounds-music-tips",
+   "p5-making-assets-sounds-music-daw",
+   "p5-making-assets-sounds-music-trackers",
+   "p5-making-assets-sounds-music-rhythms",
+   "p5-making-assets-sounds-music-adaptive-music",
+   "p5-making-assets-fonts",
+   "p5-making-assets-shaders",
+   "p6-design-patterns-introduction",
+   "p6-design-patterns-creational",
+   "p6-design-patterns-structural",
+   "p6-design-patterns-behavioural",
+   "p6-design-patterns-architectural",
+   "p6-containers",
+   "p6-ai",
+   "p6-other-algorithms",
+   "p6-procedural",
+   "p6-developing-game-mechanics-introduction",
+   "p6-developing-game-mechanics-general-purpose",
+   "p6-developing-game-mechanics-2d-platformers",
+   "p6-developing-game-mechanics-top-view-rpg",
+   "p6-developing-game-mechanics-rhythm-games",
+   "p6-developing-game-mechanics-bullet-hell",
+   "p6-developing-game-mechanics-match-x",
+   "p6-developing-game-mechanics-cutscenes",
+   "p6-developing-game-mechanics-savefiles",
+   "p6-piracy",
+   "p7-balancing-introduction",
+   "p7-balancing-difficulty-curves",
+   "p7-balancing-economy",
+   "p7-balancing-cheating",
+   "p7-accessibility",
+   "p7-testing",
+   "p7-optimization-profiling-introduction",
+   "p7-optimization-profiling-profiling",
+   "p7-optimization-profiling-optimizing",
+   "p7-optimization-profiling-tips",
+   "p7-optimization-profiling-non-optimizations",
+   "p8-marketing-introduction",
+   "p8-marketing-price",
+   "p8-marketing-hype",
+   "p8-marketing-dlc",
+   "p8-marketing-drm",
+   "p8-marketing-f2p",
+   "p8-marketing-assets",
+   "p8-marketing-crowdfunding",
+   "p8-marketing-engagement-vs-fun",
+   "p8-marketing-streaming",
+   "p8-keep-players-engaged",
+   "p8-retirement",
+   "p9-dissecting-games",
+   "p9-project-ideas",
+   "p9-gamejams",
+   "p9-where-to-go",
+   "p99-glossary",
+   "p99-engines-frameworks",
+   "p99-tools",
+   "p99-premade-assets",
+   "p99-contributors"
+  ]
+ }
+}

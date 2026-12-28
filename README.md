@@ -1,6 +1,6 @@
 # Workspace
 
-只支持桌面的模块化工作台：一个外壳加六个模块（概览、CRM、文档、服务管理、里海的朋友们、设置），外观完全由 CSS 自定义属性驱动，数据统一存本机 SQLite。
+只支持桌面的模块化工作台：一个外壳加七个模块（概览、CRM、文档、服务管理、里海的朋友们、2D 游戏开发、设置），外观完全由 CSS 自定义属性驱动，数据统一存本机 SQLite。
 
 ![概览](docs/screenshots/01-overview-dark.png)
 
@@ -23,7 +23,9 @@
 | Vite                       | 8.4.2           | Rolldown + Oxc                     |
 | electron-vite              | 6.0.0           | 主进程 / 预加载 / 渲染进程一套配置 |
 | vue-router                 | 5.6.1           | 哈希路由                           |
-| markdown-it                | 15.0.3          | 文档预览                           |
+| markdown-it                | 15.0.3          | 文档预览、译文渲染                 |
+| katex                      | 0.19.4          | 译文公式                           |
+| react / react-dom          | 19.3.1          | 交互实验（来自 2dgd-study）        |
 | @lucide/vue                | 1.89.0          | 图标（lucide 的 Vue 包）           |
 | @fontsource-variable/inter | 5.3.1           | 拉丁字符与数字                     |
 | oxlint / prettier          | 1.97.0 / 3.10.2 | 规范                               |
@@ -96,7 +98,8 @@ packages/
 ├─ module-docs/     文档：renderer（文档树、四张概览卡）+ host（Store、Documents/Tags 服务、演示数据、建表 DDL）
 ├─ module-crm/      CRM：renderer（任务、工时、加班）+ host（CrmService）
 ├─ module-services/ 服务管理：renderer（服务、日志、代理）+ host（PlmService、ProxyService、nginx 与 PLM 配置）
-└─ module-community/ 里海的朋友们：renderer（动态流、评论、拉取，含专属设计变量）+ host（CommunityService、归档 DDL）
+├─ module-community/ 里海的朋友们：renderer（动态流、评论、拉取，含专属设计变量）+ host（CommunityService、归档 DDL）
+└─ module-2dgd/     2D 游戏开发：renderer（译文、28 个 React/Canvas 交互实验，静态内容无 host）
 src/
 ├─ main/            组合根：窗口、托盘、PDF 预览、IPC 注册、迁移清单、装配数据服务
 │  ├─ index.ts      应用生命周期：开库、注入依赖与能力、注册服务
@@ -115,7 +118,7 @@ src/
    └─ lib/          文本等小工具（日期工具已移入 contracts）
 ```
 
-多包结构见 [ADR 0012](docs/adr/0012-pnpm-workspace-packages.md)：包边界即概念边界，渲染侧依赖方向是 `contracts ← shell ← module-*`，模块之间仍然零 import。**外壳不再 import 任何模块**——清单由 `src/renderer/modules.ts` 经 `registerModules` 交进去，路由是 `createAppRouter()` 现建的。四个业务模块各自成包，各带 `renderer` 与 `host` 两个入口；需要 electron 的能力（加密、PDF 预览窗口）由组合根实现并注入，包本身不碰 electron。第三方依赖版本统一在 `pnpm-workspace.yaml` 的 `catalog:` 里，各包写 `"vue": "catalog:"`。
+多包结构见 [ADR 0012](docs/adr/0012-pnpm-workspace-packages.md)：包边界即概念边界，渲染侧依赖方向是 `contracts ← shell ← module-*`，模块之间仍然零 import。**外壳不再 import 任何模块**——清单由 `src/renderer/modules.ts` 经 `registerModules` 交进去，路由是 `createAppRouter()` 现建的。各业务模块各自成包；有本机数据的模块各带 `renderer` 与 `host` 两个入口（2D 游戏开发只有 `renderer`）；需要 electron 的能力（加密、PDF 预览窗口）由组合根实现并注入，包本身不碰 electron。第三方依赖版本统一在 `pnpm-workspace.yaml` 的 `catalog:` 里，各包写 `"vue": "catalog:"`。
 
 ## 持久化
 
@@ -165,6 +168,15 @@ src/
 模块需要的配置页由模块自己用清单里的 `settingsSections` 注册（CRM 的账号与钉钉考勤地址就是这样注册的），不由设置模块硬编码；模块被禁用后该分区一并消失，配置本身仍留在本机。
 
 概览页同理：各模块用清单里的 `overviewCards` 注册卡片（`{ id, label, component, span }`，span 是概览页 3 列栅格里的列跨度，label 供概览设置指代这张卡），概览模块只负责栅格排版，不认识任何模块；模块被禁用后卡片随之消失。概览页头部右侧的「概览设置」可以隐藏卡片、调整卡片顺序。状态栏不再汇总到概览页：每个模块页在内容区底部显示自己的条目，概览页没有状态栏。合并、过滤、移动的规则在 `shell/ordered-view.ts`（目前只有卡片一个 adapter），外壳侧的派生与动作在 `shell/overview.ts`，定制存进 `app_kv` 的 `settings` 键。
+
+`packages/module-2dgd` 的正文与插图来自单独的译本仓库 `2dgd-study`，同步时整份拷进包内，运行时不读外部目录：
+
+```bash
+pnpm --filter @workbench/module-2dgd sync D:/workspace/mycode/2dgd-study/book
+pnpm --filter @workbench/module-2dgd sync:demos D:/workspace/mycode/2dgd-study
+```
+
+前者生成 `src/renderer/book/{registry,images}.ts` 与 `content/manifest.json`；后者把 28 个 React/Canvas 实验连 core/UI 一起同步进来，生成 `demos/registry.ts` 与作用域化的 `demos/study.css`（实验在影子 DOM 里渲染，不污染工作台样式）。译文、实验与原书均按 CC BY-NC-SA 4.0 收录，出处写在模块 README。
 
 ## 数据流
 

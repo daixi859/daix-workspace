@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="19cm" height="20cm" viewBox="821 206 370 385"><path d="M936 309h80v281h-80z" style="fill:#fff"/><path d="M936 365.2h80m-80 56.2h80m-80 56.2h80m-80 56.2h80" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#7f7f7f"/><path d="M936 309h80v281h-80z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="972" y="567.9" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="972" y="567.9">1</tspan>
+  </text><text x="970.9" y="513.27" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="970.9" y="513.27">5</tspan>
+  </text><path d="M948.38 282.12A70.87 70.87 0 0 0 872 221" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m944.22 281.9 4.8 10.1 5.2-9.9z" style="fill:#000"/><path d="m944.22 281.9 4.8 10.1 5.2-9.9z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="821" y="223" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="821" y="223">Push</tspan>
+  </text><text x="1094.9" y="225.27" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1094.9" y="225.27">Pop</tspan>
+  </text><path d="M1067.11 222.87A83.15 83.15 0 0 0 998 287" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1067.07 227.15 9.93-5.14-10.07-4.86z" style="fill:#000"/><path d="m1067.07 227.15 9.93-5.14-10.07-4.86zm12.62 217.65-43.46 2.26" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><path d="m1035.97 442.06-9.73 5.52 10.25 4.47z" style="fill:#000"/><path d="m1035.97 442.06-9.73 5.52 10.25 4.47z" style="fill:none;fill-opacity:0;stroke-width:2;stroke:#000"/><text x="1093.13" y="446.92" font-size="15.804" style="fill:#000;text-anchor:start;font-family:sans-serif;font-style:normal;font-weight:400">
+    <tspan x="1093.13" y="446.92">Stack Pointer</tspan>
+  </text></svg>

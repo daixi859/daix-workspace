@@ -1,0 +1,35 @@
+{
+  "name": "@workbench/module-2dgd",
+  "version": "0.1.0",
+  "private": true,
+  "description": "2D 游戏开发模块：把《2D Game Development: From Zero to Hero》中文全译读成一本可以顺着读的书",
+  "type": "module",
+  "exports": {
+    ".": "./src/renderer/index.ts",
+    "./renderer/*": "./src/renderer/*.ts",
+    "./styles": "./src/renderer/book.css"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-content.mjs",
+    "sync:demos": "node scripts/sync-demos.mjs",
+    "compress-images": "node scripts/compress-images.mjs",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@workbench/shell": "workspace:*",
+    "katex": "catalog:",
+    "markdown-it": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "sharp": "catalog:",
+    "svgo": "catalog:"
+  }
+}
