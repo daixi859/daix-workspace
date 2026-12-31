@@ -163,6 +163,8 @@ export interface WorkHourTask {
   registerHour: number
   completionrate: number
   taskState: string
+  /** 工时记录自身的状态：review 审批中、complete 已审定，站内对这两种禁编；没有登记行时为空。 */
+  state: string
 }
 
 export interface WeekHoursInfo {

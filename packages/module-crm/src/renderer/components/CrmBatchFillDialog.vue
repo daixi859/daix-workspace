@@ -10,7 +10,7 @@ import UiSelect from '@workbench/shell/ui/UiSelect.vue'
 import UiSkeleton from '@workbench/shell/ui/UiSkeleton.vue'
 import UiTable from '@workbench/shell/ui/UiTable.vue'
 import type { UiTableColumn } from '@workbench/shell/ui/types'
-import { hoursProgress, type HoursProgress } from '../hours'
+import { hoursLocked, hoursProgress, type HoursProgress } from '../hours'
 import { weekOptions } from '@workbench/module-crm/renderer/period'
 import {
   completeTask,
@@ -79,10 +79,12 @@ function hasPlanTime(r: BatchRow): boolean {
 }
 
 // 只有改动过的行才提交：值仍等于本周行值的行不重复写
+// 已送审/已审定的行不提交（站内对这两种禁编）
 const pending = computed(() =>
   rows.value.filter((r) => {
     const raw = hours.value[r.row.oid]
     if (raw === undefined || raw === '') return false
+    if (hoursLocked(r.row)) return false
     const value = Number(raw)
     return Number.isFinite(value) && value > 0 && value !== r.rowValue
   }),
@@ -131,9 +133,10 @@ function fillRow(r: BatchRow): void {
 }
 
 // 填的是该任务本周应登记的总额（预估扣掉历史已提交），不是「还差多少」
+// 已送审/已审定的行保持原值，不参与提交
 function fillAll(): void {
   const next: Record<string, string> = {}
-  for (const r of rows.value) next[r.row.oid] = String(r.target)
+  for (const r of rows.value) next[r.row.oid] = String(hoursLocked(r.row) ? r.rowValue : r.target)
   hours.value = next
 }
 
@@ -291,9 +294,19 @@ async function completeRow(r: BatchRow): Promise<void> {
         <template #cell-remaining="{ row }">{{ row.remaining }} h</template>
         <template #cell-input="{ row }">
           <div class="crm-batch__cell">
-            <UiInput v-model="hours[row.row.oid]" label="本次登记小时数" placeholder="0" />
+            <UiInput
+              v-model="hours[row.row.oid]"
+              label="本次登记小时数"
+              placeholder="0"
+              :disabled="hoursLocked(row.row)"
+            />
             <span class="crm-batch__unit">h</span>
-            <UiButton size="sm" :disabled="row.target <= 0" @click="fillRow(row)">填预估</UiButton>
+            <UiButton
+              size="sm"
+              :disabled="row.target <= 0 || hoursLocked(row.row)"
+              @click="fillRow(row)"
+              >填预估</UiButton
+            >
           </div>
         </template>
         <template #cell-done="{ row }">

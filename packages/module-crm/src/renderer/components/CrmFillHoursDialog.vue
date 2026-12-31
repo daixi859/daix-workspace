@@ -7,7 +7,7 @@ import UiDialog from '@workbench/shell/ui/UiDialog.vue'
 import UiInput from '@workbench/shell/ui/UiInput.vue'
 import UiSkeleton from '@workbench/shell/ui/UiSkeleton.vue'
 import UiSwitch from '@workbench/shell/ui/UiSwitch.vue'
-import { hoursProgress } from '../hours'
+import { hoursLocked, hoursProgress } from '../hours'
 import { loadWeekHours, submitFillHours } from '../state'
 import type { CrmTask, WeekHoursInfo } from '@workbench/contracts/types'
 
@@ -28,6 +28,8 @@ const endDay = endOfWeek(today())
 
 const line = computed(() => info.value?.tasks.find((row) => row.oid === props.task.oid) ?? null)
 const progress = computed(() => hoursProgress(line.value, props.task))
+/** 工时已送审或已审定：只能看，不能改。 */
+const locked = computed(() => hoursLocked(line.value))
 
 async function load(): Promise<void> {
   loading.value = true
@@ -63,6 +65,10 @@ function onOpenChange(next: boolean): void {
 }
 
 async function save(): Promise<void> {
+  if (locked.value) {
+    error.value = '该工时已提交审批，不能修改'
+    return
+  }
   const amount = Number(hoursInput.value)
   if (!Number.isFinite(amount) || amount <= 0) {
     error.value = '请填写大于 0 的小时数'
@@ -138,9 +144,9 @@ async function save(): Promise<void> {
       <template v-else>
         <div class="crm-fill__row">
           <span class="crm-fill__label">本次登记</span>
-          <UiInput v-model="hoursInput" label="本次登记小时数" placeholder="小时数" />
+          <UiInput v-model="hoursInput" label="本次登记小时数" placeholder="小时数" :disabled="locked" />
           <span class="crm-fill__unit">h</span>
-          <UiButton size="sm" :disabled="progress.target <= 0" @click="fillToEstimate">
+          <UiButton size="sm" :disabled="locked || progress.target <= 0" @click="fillToEstimate">
             填至预估
           </UiButton>
         </div>
@@ -148,7 +154,8 @@ async function save(): Promise<void> {
           <UiSwitch v-model="markComplete" label="填完后标记任务完成" />
           <span class="crm-fill__switch-label">填完后标记任务完成</span>
         </div>
-        <p v-if="!line" class="crm-fill__hint">
+        <p v-if="locked" class="crm-fill__hint">该工时已提交审批，不能修改。</p>
+        <p v-else-if="!line" class="crm-fill__hint">
           本周登记单里还没有该任务的工时行，保存后会新增一行。
         </p>
       </template>
@@ -159,7 +166,7 @@ async function save(): Promise<void> {
       <UiButton
         variant="primary"
         :loading="saving"
-        :disabled="loading"
+        :disabled="loading || locked"
         @click="save"
       >
         保存

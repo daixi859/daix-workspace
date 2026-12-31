@@ -231,7 +231,8 @@ function copyTasks(): void {
           </span>
         </template>
         <template #cell-actions="{ row }">
-          <UiButton size="sm" :disabled="row.done" @click="fillTask = row">填工时</UiButton>
+          <!-- 已完成但工时未送审的任务仍可登记；能否修改由弹窗按工时记录状态判断 -->
+          <UiButton size="sm" @click="fillTask = row">填工时</UiButton>
         </template>
       </UiTable>
       <div v-else class="crm-notice">{{ tasksError }}</div>

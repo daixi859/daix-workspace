@@ -19,8 +19,9 @@ import type {
   OvertimeSummary,
 } from '@workbench/contracts/types'
 import { PLAN_TASK_OTYPE } from '@workbench/contracts/types'
-import { numValue, textValue } from '@workbench/host/json'
+import { flag, numValue, textValue } from '@workbench/host/json'
 import { parseDay, toIsoDay, todayIso } from '@workbench/contracts/date'
+import { buildWorkItemTree, type WorkHourLineInput } from './work-hour-payload.ts'
 
 /** CRM 集成凭证：safeStorage 加密后存 workbench.db 的 app_kv，密码不出主进程。 */
 
@@ -466,6 +467,7 @@ const REQUIREMENT_OTYPE = 'ty.inteplm.requirement.CTyRequirementMaster'
 
 interface RawWeekGroup {
   oid?: unknown
+  otype?: unknown
   name?: unknown
   identifierDisplayName?: unknown
   workHourTaskDetails?: RawTaskLine[] | null
@@ -485,27 +487,13 @@ interface RawTaskLine {
   batchOid?: unknown
   completionrate?: unknown
   taskState?: unknown
+  state?: unknown
   parentOid?: unknown
   parentName?: unknown
+  workDescription?: unknown
 }
 
 type RegisterLine = RawTaskLine & { oid: string }
-
-interface TaskPayload {
-  oid: string
-  otype: string
-  name: string
-  parentOid: string
-  parentName: string
-  scheduleStartDate: string
-  scheduleFinishDate: string
-  estimateHour: number
-  registerHourSum: number
-  taskHourOid: string | null
-  taskHourOtype: string | null
-  batchOid: string | null
-  completionrate: number
-}
 
 interface RegisterRow {
   oid: string
@@ -527,6 +515,7 @@ function mapTaskLine(line: RawTaskLine, group: RawWeekGroup | null): WorkHourTas
     registerHour: numValue(line.registerHour),
     completionrate: numValue(line.completionrate),
     taskState: textValue(line.taskState),
+    state: textValue(line.state),
   }
 }
 
@@ -640,45 +629,27 @@ async function fetchWeekHours(
       if (!line) continue
       task.registerHour = numValue(line.registerHour)
       task.registerHourSum = numValue(line.registerHourSum)
+      task.state = textValue(line.state)
     }
   }
   return { startDay, endDay, registerOid, tasks }
 }
 
-/** 组装站内工时登记的树形载荷（需求 → workHourTaskDetails）。 */
-function buildWorkItemTree(rows: Array<{ payload: TaskPayload; registerHour: number }>): unknown[] {
-  const byParent = new Map<string, { parentName: string; tasks: unknown[] }>()
-  for (const { payload, registerHour } of rows) {
-    let bucket = byParent.get(payload.parentOid)
-    if (!bucket) {
-      bucket = { parentName: payload.parentName, tasks: [] }
-      byParent.set(payload.parentOid, bucket)
-    }
-    bucket.tasks.push({
-      oid: payload.oid,
-      otype: TASK_OTYPE,
-      name: payload.name,
-      scheduleStartDate: payload.scheduleStartDate,
-      scheduleFinishDate: payload.scheduleFinishDate,
-      estimateHour: payload.estimateHour,
-      registerHourSum: payload.registerHourSum,
-      taskHourOid: payload.taskHourOid,
-      taskHourOtype: payload.taskHourOtype,
-      parentOid: payload.parentOid,
-      batchOid: payload.batchOid,
-      completionrate: payload.completionrate,
-      registerHour,
-      residueHour: payload.estimateHour - payload.registerHourSum,
-      workHourTaskDetails: [],
-    })
+/**
+ * 工时配置的「加班分摊」开关：开启时登记工时要拆成 normalHour/overtimeHour 发送。
+ * 配置读不到就按关闭处理，不能让一个配置接口挡住整次填写。
+ */
+async function fetchAllocated(db: WorkbenchDb): Promise<boolean> {
+  try {
+    const json = await crmRequest<{ generalConfig?: { allocated?: unknown } | null } | null>(
+      db,
+      'GET',
+      '/ipd/rest/v1/workHourConfig/queryWorkHourConfig?configType=1',
+    )
+    return flag(json?.generalConfig?.allocated)
+  } catch {
+    return false
   }
-  return Array.from(byParent.entries()).map(([oid, value]) => ({
-    oid,
-    otype: REQUIREMENT_OTYPE,
-    name: value.parentName,
-    parentOid: '',
-    workHourTaskDetails: value.tasks,
-  }))
 }
 
 /**
@@ -699,13 +670,14 @@ async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<Fi
   }
   // 重拉周任务，载荷字段用最新值（弹窗停留期间数据可能变化）
   const groups = await fetchWeekTaskGroups(db, input.startDay, input.endDay)
+  const allocated = await fetchAllocated(db)
   const taskMap = new Map<string, { line: RawTaskLine; group: RawWeekGroup | null }>()
   for (const row of flattenWeekTasks(groups)) taskMap.set(textValue(row.line.oid), row)
 
   const fallbackMap = new Map<string, CrmTask>()
   for (const task of input.fallbackTasks ?? []) fallbackMap.set(task.oid, task)
 
-  const prepared: Array<{ payload: TaskPayload; registerHour: number }> = []
+  const prepared: WorkHourLineInput[] = []
   for (const item of items) {
     const found = taskMap.get(item.taskId)
     const line = lineMap.get(item.taskId) ?? null
@@ -721,7 +693,7 @@ async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<Fi
       continue
     }
     const group = found ? found.group : null
-    let payload: TaskPayload
+    let payload: WorkHourLineInput
     if (raw) {
       const task = mapTaskLine(raw, group)
       payload = {
@@ -729,6 +701,8 @@ async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<Fi
         otype: textValue(raw.otype) || TASK_OTYPE,
         name: task.name,
         parentOid: line ? textValue(line.parentOid) || task.parentOid : task.parentOid,
+        // 父节点类型与站内一致，取需求行自带的 otype
+        parentOtype: textValue(group?.otype) || REQUIREMENT_OTYPE,
         parentName: line ? textValue(line.parentName) || task.parentName : task.parentName,
         scheduleStartDate: task.scheduleStartDate,
         scheduleFinishDate: task.scheduleFinishDate,
@@ -740,6 +714,9 @@ async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<Fi
         taskHourOtype: line && typeof line.taskHourOtype === 'string' ? line.taskHourOtype : null,
         batchOid: registerOid,
         completionrate: task.completionrate,
+        // update 少传工作描述会被后端清空，站内已填的原样带回
+        workDescription: textValue(raw.workDescription),
+        hours: item.hours,
       }
     } else if (fallback) {
       // 任务不在本周调度：用迭代任务行 + 需求引用构造登记树节点（与周登记单的树形载荷同构）
@@ -748,6 +725,7 @@ async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<Fi
         otype: fallback.otype || TASK_OTYPE,
         name: fallback.name,
         parentOid: fallback.refOid,
+        parentOtype: fallback.refOtype || REQUIREMENT_OTYPE,
         parentName: fallback.refName || fallback.name,
         scheduleStartDate: fallback.planStart,
         scheduleFinishDate: fallback.planEnd,
@@ -757,11 +735,13 @@ async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<Fi
         taskHourOtype: null,
         batchOid: registerOid,
         completionrate: 0,
+        workDescription: '',
+        hours: item.hours,
       }
     } else {
       continue
     }
-    prepared.push({ payload, registerHour: item.hours })
+    prepared.push(payload)
     results.push({
       taskId: item.taskId,
       name: payload.name,
@@ -777,23 +757,23 @@ async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<Fi
         workItemType: 'requirement',
         startTime: input.startDay + ' 00:00:00',
         finishTime: input.endDay + ' 23:59:59',
-        workItemDetails: buildWorkItemTree(prepared),
+        workItemDetails: buildWorkItemTree(prepared, allocated),
       })
       mode = 'create'
     } else {
-      const withLine = prepared.filter((row) => row.payload.taskHourOid !== null)
-      const withoutLine = prepared.filter((row) => row.payload.taskHourOid === null)
+      const withLine = prepared.filter((row) => row.taskHourOid !== null)
+      const withoutLine = prepared.filter((row) => row.taskHourOid === null)
       const workHourUpdates: Array<{ operationType: string; workItemDetails: unknown[] }> = []
       if (withLine.length > 0) {
         workHourUpdates.push({
           operationType: 'update',
-          workItemDetails: buildWorkItemTree(withLine),
+          workItemDetails: buildWorkItemTree(withLine, allocated),
         })
       }
       if (withoutLine.length > 0) {
         workHourUpdates.push({
           operationType: 'add',
-          workItemDetails: buildWorkItemTree(withoutLine),
+          workItemDetails: buildWorkItemTree(withoutLine, allocated),
         })
       }
       // 工作内容：登记单已有内容、任务名与备注合并，避免覆盖站内手写内容
@@ -802,7 +782,7 @@ async function fillWorkHours(db: WorkbenchDb, input: FillHoursInput): Promise<Fi
         .map((part) => part.trim())
         .filter(Boolean)
       for (const row of prepared) {
-        if (!names.includes(row.payload.name)) names.push(row.payload.name)
+        if (!names.includes(row.name)) names.push(row.name)
       }
       await crmRequest(db, 'POST', '/ipd/rest/v1/workHour/updateWorkHourRegister', {
         oid: registerOid,

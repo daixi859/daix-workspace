@@ -14,6 +14,11 @@ export interface HoursProgress {
   target: number
 }
 
+/** 工时能否修改只看工时记录自身的状态（站内对 review/complete 禁编），不看任务是否已完成。 */
+export function hoursLocked(line: WorkHourTask | null): boolean {
+  return line?.state === 'review' || line?.state === 'complete'
+}
+
 /**
  * 已填 = max(历史已提交 + 本周行值, 任务实际工时)。
  * 任务的实际工时（actualhour）本身已包含本周已登记的部分，所以不能再单独加一次行值，
