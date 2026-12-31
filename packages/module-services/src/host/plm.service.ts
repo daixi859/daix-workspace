@@ -28,6 +28,7 @@ import type { WorkbenchDb } from '@workbench/host/db'
 import type { Emit } from '@workbench/host/emit'
 import { IpcError, opResult } from '@workbench/host/result'
 import * as nginx from './nginx.ts'
+import { frontendBuildCmd } from './plm-scripts.ts'
 import { killPortHolder, listPorts, portOwners } from './ports.ts'
 
 /** 服务实例运行器 — 启停服务实例（连带子进程树）、日志环形缓冲、事件推送与资源采样。对齐 daix-gui 的 src-tauri/src/procman.rs。 */
@@ -88,6 +89,13 @@ function baseEnv(): NodeJS.ProcessEnv {
   }
   delete env.NO_COLOR
   return env
+}
+
+/** v11 固定用 node 18：把 nvm 的 v18 目录前置到本子进程 PATH，不动全局 nvm 选择；返回所用目录，没找到为 null。 */
+function withNode18(env: NodeJS.ProcessEnv, version: PlmVersion): string | null {
+  const node18 = version === 'v11' ? node18Dir() : null
+  if (node18) env.PATH = node18 + ';' + (process.env.PATH ?? '')
+  return node18
 }
 
 /**
@@ -194,9 +202,7 @@ class PlmRunner {
     for (const line of this.logs.get(key) ?? []) line.progressive = false
 
     const env = baseEnv()
-    // v11 固定用 node 18：把 nvm 的 v18 目录前置到本子进程 PATH，不动全局 nvm 选择
-    const node18 = service.version === 'v11' ? node18Dir() : null
-    if (node18) env.PATH = node18 + ';' + (process.env.PATH ?? '')
+    const node18 = withNode18(env, service.version)
     // npm 在 Windows 是 npm.cmd，必须经 cmd /C 执行；windowsHide 防止弹出控制台窗口
     const child = spawn('cmd', ['/C', service.cmd], {
       cwd: service.projectPath,
@@ -245,12 +251,14 @@ class PlmRunner {
     for (const key of Array.from(this.pids.keys())) this.stop(key)
   }
 
-  /** 一次性任务（如 Maven 编译）：日志写到同一服务键，不进入运行态。 */
-  runOnce(key: string, cmd: string, cwd: string): Promise<number | null> {
+  /** 一次性任务（Maven 编译、前端 build）：日志写到同一服务键，不进入运行态；v11 同样用 node 18。 */
+  runOnce(key: string, cmd: string, cwd: string, version: PlmVersion): Promise<number | null> {
+    const env = baseEnv()
+    withNode18(env, version)
     return new Promise((resolve) => {
       const child = spawn('cmd', ['/C', cmd], {
         cwd,
-        env: baseEnv(),
+        env,
         windowsHide: true,
         stdio: ['ignore', 'pipe', 'pipe'],
       })
@@ -498,6 +506,7 @@ function scanProject(dir: string, version: PlmVersion): Service[] {
       name,
       key,
       cmd: 'npm run ' + key,
+      compileCmd: frontendBuildCmd(scripts, name),
       port,
       project,
       projectPath,
@@ -569,7 +578,7 @@ export class PlmService {
     })
   }
 
-  /** 编译服务（v20 后端）：日志走同一服务键，编译期间不进入运行态。 */
+  /** 编译服务（后端 Maven、前端 npm build）：日志走同一服务键，编译期间不进入运行态。 */
   compile(service: Service): Promise<OpResult<null>> {
     return opResult(async () => {
       const key = service.serviceKey
@@ -579,7 +588,12 @@ export class PlmService {
       this.#compiling.add(key)
       try {
         this.#runner.pushLog(key, '正在编译: ' + service.compileCmd)
-        const code = await this.#runner.runOnce(key, service.compileCmd, service.projectPath)
+        const code = await this.#runner.runOnce(
+          key,
+          service.compileCmd,
+          service.projectPath,
+          service.version,
+        )
         if (code !== 0) {
           const message = code === null ? '编译启动失败' : '编译失败，退出码: ' + String(code)
           // 启动失败时 runOnce 已把底层错误写进日志；非零退出码在这里补一行

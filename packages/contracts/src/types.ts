@@ -225,7 +225,7 @@ export interface Service {
   key: string
   /** 启动命令：前端 npm run <key>，后端 Maven spring-boot:run。 */
   cmd: string
-  /** 编译命令（v20 后端的 Maven compile）；前端服务没有。 */
+  /** 编译命令：v20 后端是 Maven compile，前端是 npm run build:<服务名>（没有时回退 npm run build）；都没有时缺省。 */
   compileCmd?: string
   /** --port= 旗标提取的端口；serve-rpm 固定 8088，后端读本地配置。 */
   port: string

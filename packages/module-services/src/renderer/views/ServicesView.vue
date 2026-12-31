@@ -91,11 +91,7 @@ function onNginx(value: boolean): void {
           label="PLM 版本"
           @update:model-value="onVersion"
         />
-        <label
-          v-if="version === 'v20-backend'"
-          class="services__nginx"
-          title="启动 / 停止本地 nginx（9000 端口后端映射）"
-        >
+        <label class="services__nginx" title="启动 / 停止本地 nginx（9000 端口后端映射）">
           Nginx
           <UiSwitch
             :model-value="nginxRunning"

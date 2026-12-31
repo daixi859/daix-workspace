@@ -135,7 +135,7 @@ async function scan(): Promise<boolean> {
   for (const svc of list)
     if (!logBuffers.value.has(svc.serviceKey)) logBuffers.value.set(svc.serviceKey, [])
   persist()
-  if (version.value === 'v20-backend') await refreshNginx()
+  await refreshNginx()
   return true
 }
 
@@ -208,7 +208,7 @@ export async function compileService(svc: Service): Promise<void> {
   }
 }
 
-/** 查询本地 nginx 状态；仅 v20 后端视图使用。 */
+/** 查询本地 nginx 状态；三个版本的工具栏都显示开关，每次扫描后同步。 */
 export async function refreshNginx(): Promise<void> {
   try {
     nginxRunning.value = await service.services.nginxRunning()
