@@ -5,11 +5,13 @@ import { toast } from '@workbench/shell/shell/state'
 import type { StatusItem } from '@workbench/shell/shell/types'
 import { PLM_VERSIONS } from '@workbench/contracts/types'
 import type {
+  ListeningPort,
   PlmVersion,
   PlmVersionState,
   Service,
   ServiceStats,
   ServicesState,
+  ServicesTab,
 } from '@workbench/contracts/types'
 import { mergeLog } from '@workbench/contracts/log'
 import { parseAnsi, type AnsiSegment } from './ansi'
@@ -34,7 +36,7 @@ function emptySlots(): Record<PlmVersion, PlmVersionState> {
 
 // ── 模块界面状态 ────────────────────────────────────────
 
-export const tab = ref<'logs' | 'proxy'>('logs')
+export const tab = ref<ServicesTab>('logs')
 export const version = ref<PlmVersion>('v20')
 export const services = ref<Service[]>([])
 export const currentKey = ref('')
@@ -43,6 +45,8 @@ export const compiling = ref<Set<string>>(new Set())
 export const nginxRunning = ref(false)
 export const nginxBusy = ref(false)
 export const stats = ref<ServiceStats>({ cpu: 0, mem: 0 })
+export const ports = ref<ListeningPort[]>([])
+export const portsBusy = ref(false)
 
 /** 每个版本槽位的选中状态；切换版本时互不覆盖。 */
 const slots = ref<Record<PlmVersion, PlmVersionState>>(emptySlots())
@@ -152,7 +156,7 @@ export async function refresh(): Promise<void> {
   }
 }
 
-export function setTab(next: 'logs' | 'proxy'): void {
+export function setTab(next: ServicesTab): void {
   if (tab.value === next) return
   tab.value = next
   persist()
@@ -227,6 +231,27 @@ export async function toggleNginx(next: boolean): Promise<void> {
     await refreshNginx()
     nginxBusy.value = false
   }
+}
+
+/** 读三个版本的服务端口里正在监听的那些。 */
+export async function refreshPorts(): Promise<void> {
+  portsBusy.value = true
+  try {
+    ports.value = await service.services.ports()
+  } catch (error) {
+    toast('读取端口失败：' + (error instanceof Error ? error.message : String(error)), 'danger')
+  } finally {
+    portsBusy.value = false
+  }
+}
+
+/** 结束占用端口的进程，然后按真实端口重新拉取。 */
+export async function killPort(pid: number): Promise<void> {
+  const result = await service.services.killProcess(pid)
+  if (!result.ok) toast(result.message ?? '关闭进程失败', 'danger')
+  // taskkill 返回后进程还要一会儿才真正退出，等一下再拉，免得刚关掉的行还在列表里
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  await refreshPorts()
 }
 
 export async function stopService(key: string): Promise<void> {

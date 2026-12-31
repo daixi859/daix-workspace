@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { openWorkbenchDb, type Migration } from '@workbench/host/db'
 import { PLM_VERSIONS } from '@workbench/contracts/types'
-import { loadPaths, projectPaths, savePaths } from '../src/host/plm-config.ts'
+import { loadPaths, loadServicesState, projectPaths, savePaths } from '../src/host/plm-config.ts'
 
 const MIGRATIONS: readonly Migration[] = [
   { version: 1, sql: 'CREATE TABLE app_kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);' },
@@ -36,6 +36,15 @@ describe('项目路径', () => {
     db.kvSet('services.paths', 'not json')
 
     assert.deepEqual(projectPaths(db, 'v20'), [])
+  })
+
+  test('页签读回：只认三个合法值，坏值退回日志', () => {
+    const db = freshDb()
+    db.kvSet('services.state', JSON.stringify({ tab: 'ports' }))
+    assert.equal(loadServicesState(db).tab, 'ports')
+
+    db.kvSet('services.state', JSON.stringify({ tab: 'nope' }))
+    assert.equal(loadServicesState(db).tab, 'logs')
   })
 
   test('库里的值形状不对（缺版本键）时也补齐成空列表', () => {

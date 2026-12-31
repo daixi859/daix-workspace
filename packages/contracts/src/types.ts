@@ -266,11 +266,27 @@ export interface PlmVersionState {
   selectedServiceKeys: string[]
 }
 
+/** 服务管理的页签：日志、代理配置、端口。 */
+export const SERVICES_TABS = ['logs', 'proxy', 'ports'] as const
+export type ServicesTab = (typeof SERVICES_TABS)[number]
+
 /** 服务管理模块的持久化状态：版本、页签与各版本槽位。 */
 export interface ServicesState {
   version: PlmVersion
-  tab: 'logs' | 'proxy'
+  tab: ServicesTab
   versions: Record<PlmVersion, PlmVersionState>
+}
+
+/** 本机正在监听的 TCP 端口及其占用进程。 */
+export interface ListeningPort {
+  port: number
+  pid: number
+  /** 进程名；tasklist 里取不到时为空串。 */
+  process: string
+  /** 占用方是工作台自己（主进程或父进程），不能关闭。 */
+  self: boolean
+  /** 端口对应的服务：版本 · 项目 · 服务名；同端口多个服务用「、」连接。 */
+  owner: string
 }
 
 /** 按版本配置的 PLM 项目根目录列表；v20 后端填各后端仓库的上一级目录。 */

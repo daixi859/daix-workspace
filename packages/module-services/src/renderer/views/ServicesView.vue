@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { Check, Import, Play, RefreshCw, Square } from '@lucide/vue'
 import { onMounted } from 'vue'
-import { PLM_VERSIONS, type PlmVersion } from '@workbench/contracts/types'
+import {
+  PLM_VERSIONS,
+  SERVICES_TABS,
+  type PlmVersion,
+  type ServicesTab,
+} from '@workbench/contracts/types'
 import UiButton from '@workbench/shell/ui/UiButton.vue'
 import UiIconButton from '@workbench/shell/ui/UiIconButton.vue'
 import UiSegmented from '@workbench/shell/ui/UiSegmented.vue'
@@ -9,13 +14,17 @@ import UiSwitch from '@workbench/shell/ui/UiSwitch.vue'
 import Content from '@workbench/shell/shell/components/Content.vue'
 import LogsPane from '../components/LogsPane.vue'
 import ModuleSidebar from '../components/ModuleSidebar.vue'
+import PortsPane from '../components/PortsPane.vue'
 import ProxyPane from '../components/ProxyPane.vue'
 import { initProxy, importFromProjects, syncToProjects } from '../proxyState'
 import {
   initServices,
   nginxBusy,
   nginxRunning,
+  ports,
+  portsBusy,
   refresh,
+  refreshPorts,
   runningCount,
   selectedCount,
   setTab,
@@ -31,6 +40,7 @@ import {
 const TAB_OPTIONS = [
   { value: 'logs', label: '日志' },
   { value: 'proxy', label: '代理配置' },
+  { value: 'ports', label: '端口' },
 ]
 const VERSION_OPTIONS = [
   { value: 'v20', label: 'PLM v20' },
@@ -44,7 +54,11 @@ onMounted(() => {
 })
 
 function onTab(value: string): void {
-  if (value === 'logs' || value === 'proxy') setTab(value)
+  if (isServicesTab(value)) setTab(value)
+}
+
+function isServicesTab(value: string): value is ServicesTab {
+  return (SERVICES_TABS as readonly string[]).includes(value)
 }
 
 function onVersion(value: string): void {
@@ -104,6 +118,17 @@ function onNginx(value: boolean): void {
           启动已选 {{ selectedCount }}
         </UiButton>
       </template>
+      <template v-else-if="tab === 'ports'">
+        <span class="services__sub">关闭 = 结束占用该端口的进程（含子进程）</span>
+        <span class="content__toolbar-spacer"></span>
+        <span class="services__sub">{{ ports.length }} 个服务端口</span>
+        <UiIconButton
+          :icon="RefreshCw"
+          label="刷新端口列表"
+          :disabled="portsBusy"
+          @click="refreshPorts()"
+        />
+      </template>
       <template v-else>
         <span class="services__sub">proxy-url-list-new.json · 未锁定条目随所选主机批量切换</span>
         <span class="content__toolbar-spacer"></span>
@@ -113,6 +138,7 @@ function onNginx(value: boolean): void {
     </template>
     <div class="services__body">
       <LogsPane v-if="tab === 'logs'" />
+      <PortsPane v-else-if="tab === 'ports'" />
       <ProxyPane v-else />
     </div>
   </Content>

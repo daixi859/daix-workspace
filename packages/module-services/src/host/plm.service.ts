@@ -5,9 +5,11 @@ import { join, basename } from 'node:path'
 import { cpus, freemem, totalmem, type CpuInfo } from 'node:os'
 import type { Readable } from 'node:stream'
 import { mergeLog } from '@workbench/contracts/log'
+import { PLM_VERSIONS } from '@workbench/contracts/types'
 import type {
   OpResult,
   LogLine,
+  ListeningPort,
   PlmPaths,
   PlmVersion,
   Service,
@@ -26,6 +28,7 @@ import type { WorkbenchDb } from '@workbench/host/db'
 import type { Emit } from '@workbench/host/emit'
 import { IpcError, opResult } from '@workbench/host/result'
 import * as nginx from './nginx.ts'
+import { killPortHolder, listPorts, portOwners } from './ports.ts'
 
 /** 服务实例运行器 — 启停服务实例（连带子进程树）、日志环形缓冲、事件推送与资源采样。对齐 daix-gui 的 src-tauri/src/procman.rs。 */
 
@@ -628,6 +631,20 @@ export class PlmService {
   /** 系统资源占用（CPU / 内存百分比）。 */
   stats(): ServiceStats {
     return sampleStats()
+  }
+
+  /** 三个版本的服务端口里正在监听的那些。 */
+  ports(): Promise<ListeningPort[]> {
+    const services = PLM_VERSIONS.flatMap((version) => scanServices(this.db, version))
+    return listPorts(portOwners(services))
+  }
+
+  /** 结束占用端口的进程（避免端口被占）。 */
+  killProcess(pid: number): Promise<OpResult<null>> {
+    return opResult(async () => {
+      await killPortHolder(pid)
+      return null
+    })
   }
 
   /** PLM 项目路径配置。 */

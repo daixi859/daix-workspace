@@ -97,7 +97,7 @@ packages/
 │     └─ modules/      概览与设置（locked，随外壳走）
 ├─ module-docs/     文档：renderer（文档树、四张概览卡）+ host（Store、Documents/Tags 服务、演示数据、建表 DDL）
 ├─ module-crm/      CRM：renderer（任务、工时、加班）+ host（CrmService）
-├─ module-services/ 服务管理：renderer（服务、日志、代理）+ host（PlmService、ProxyService、nginx 与 PLM 配置）
+├─ module-services/ 服务管理：renderer（服务、日志、代理、端口）+ host（PlmService、ProxyService、nginx、端口扫描与 PLM 配置）
 ├─ module-community/ 里海的朋友们：renderer（动态流、评论、拉取，含专属设计变量）+ host（CommunityService、归档 DDL）
 └─ module-2dgd/     2D 游戏开发：renderer（译文、28 个 React/Canvas 交互实验，静态内容无 host）
 src/

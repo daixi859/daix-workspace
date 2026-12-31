@@ -1,6 +1,6 @@
 /** PLM 项目路径与模块界面状态的持久化：存 workbench.db 的 app_kv（ADR 0007）。 */
 import { parsePathList } from '@workbench/contracts/plm-paths'
-import { PLM_VERSIONS } from '@workbench/contracts/types'
+import { PLM_VERSIONS, SERVICES_TABS } from '@workbench/contracts/types'
 import type { PlmPaths, PlmVersion, PlmVersionState, ServicesState } from '@workbench/contracts/types'
 import type { WorkbenchDb } from '@workbench/host/db'
 
@@ -54,7 +54,7 @@ export function loadServicesState(db: WorkbenchDb): ServicesState {
     }
   }
   const version: PlmVersion = PLM_VERSIONS.find((v) => v === saved.version) ?? 'v20'
-  const tab: ServicesState['tab'] = saved.tab === 'proxy' ? 'proxy' : 'logs'
+  const tab = SERVICES_TABS.find((candidate) => candidate === saved.tab) ?? 'logs'
   const versions = {} as Record<PlmVersion, PlmVersionState>
   for (const v of PLM_VERSIONS) {
     versions[v] = emptyVersionState()
